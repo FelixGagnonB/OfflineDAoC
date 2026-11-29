@@ -40,6 +40,17 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ThePlayersPiecesAreItsClasssToWear()
+        {
+            // The owner's Hero (44) with the Champion's shield (45), 2026-11-29.
+            Assert.That(PvpPlayerReady.ClassMayWear("45", 44), Is.False);
+            Assert.That(PvpPlayerReady.ClassMayWear("45", 45), Is.True);
+            Assert.That(PvpPlayerReady.ClassMayWear("1;2;19", 2), Is.True);
+            Assert.That(PvpPlayerReady.ClassMayWear("", 44), Is.True, "no list: every class");
+            Assert.That(PvpPlayerReady.ClassMayWear(null, 44), Is.True);
+        }
+
+        [Test]
         public void ALargeShieldIsShownAsASmallOne()
         {
             // The owner, 2026-11-29: "The Midgard Troll large shield is bigger than the model".

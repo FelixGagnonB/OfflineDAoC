@@ -210,6 +210,39 @@ namespace DOL.GS
         }
 
         /// <summary>
+        /// Whether a class may wear an item with this list of classes: the game's own rule
+        /// (AbstractServerRules.CheckAbilityToUseItem), asked when a player puts a piece on. A bot's gear is drawn
+        /// without it, and <c>/8v8 ready</c> copies a bot's gear onto the player without asking either: the piece was
+        /// worn, and could not be put back on once taken off. The owner, 2026-11-29: "My hero is using a shield that
+        /// he cannot use. I just took it off to apply emblem and I cannot equip it anymore". Its shield was the
+        /// Champion's ("Offline level 50 Champion 42/11", classes: 45), and its gloves a Druid's; its Cleric wore a
+        /// Mercenary's hauberk.
+        /// </summary>
+        public static bool ClassMayWear(string allowedClasses, int classId) =>
+            string.IsNullOrEmpty(allowedClasses) || Util.SplitCSV(allowedClasses, true).Contains(classId.ToString());
+
+        /// <summary>
+        /// The pieces <c>/8v8 ready</c> gave the player, worn or carried, that its class may not wear are made its
+        /// class's to wear (<see cref="ClassMayWear"/>): each is the player's own copy, and nothing else of it
+        /// changes. How many were mended.
+        /// </summary>
+        public static int MendGear(GamePlayer player)
+        {
+            if (player?.Inventory == null || player.CharacterClass == null)
+                return 0;
+            int mended = 0;
+            foreach (DbInventoryItem item in player.Inventory.AllItems.Where(item => item != null && item.SlotPosition <= (int)eInventorySlot.LastBackpack &&
+                         item.Template is DbItemUnique && item.Level == PvpTemplateGenerator.ItemLevel &&
+                         !ClassMayWear(item.AllowedClasses, player.CharacterClass.ID)).ToList())
+            {
+                item.AllowedClasses = string.Empty;
+                GameServer.Database.SaveObject(item.Template);
+                mended++;
+            }
+            return mended;
+        }
+
+        /// <summary>
         /// The gear of a bot of the build, copied piece by piece. Each copy is the player's own
         /// item (a unique template of its own, saved with the character), not the bot's.
         /// </summary>
@@ -236,6 +269,9 @@ namespace DOL.GS
                     item.Color = worn.Color;
                     item.SlotPosition = (int)plan.Slot;
                     PvpTemplateOutfitter.Apply(item, plan);
+                    // (Its own copy, and its class's to wear whatever class the piece was made for: ClassMayWear.)
+                    if (!ClassMayWear(item.AllowedClasses, player.CharacterClass.ID))
+                        item.AllowedClasses = string.Empty;
                     if (player.Inventory.AddItem(plan.Slot, item))
                         pieces++;
                 }

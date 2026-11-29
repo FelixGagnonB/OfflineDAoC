@@ -104,6 +104,9 @@ namespace DOL.GS
                 player.TempProperties.SetProperty(BeginsProperty, GameLoop.GameLoopTime);
                 // (Its cloak and shields wear its guild's emblem, whatever it has put on since.)
                 PvpGuildEmblem.Wear(player);
+                // (And the pieces /8v8 ready gave it are its class's to wear: PvpPlayerReady.MendGear.)
+                if (PvpPlayerReady.MendGear(player) is > 0 and int mended)
+                    Say($"{mended} of your pieces were another class's: you can put them on again now.");
                 PvpPlayerSetting kept = PvpPlayerSettings.Get(AppContext.BaseDirectory, player.InternalID);
                 // Where the player stands when that is a frontier zone; else where its last evening began. The player is not moved.
                 PvpRoamMap zone = PvpRoam.FrontierUnder(player) ?? (kept.Zone == null ? null : PvpRoam.MapFor(kept.Zone));

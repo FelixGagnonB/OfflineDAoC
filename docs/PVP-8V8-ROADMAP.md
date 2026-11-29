@@ -3873,8 +3873,30 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
+  rule); an evening of bots ran on the build; installed (`v0.1.16`); what a player's client shows has not been
+  seen: an evening of bots has no client.* The owner: "we can see all enemies name / guild. Could we change that for the engine
+  behavior, display the enemy realm rank instead? You can leave the guild name if you want." The game as it was
+  already shows a gamebot of another realm by its race with its rank's title where a guild would be
+  (`AutonomousNameMask`, goal 12), over its head and in the lines of a fight. The same now for an 8v8 bot of
+  another realm, by its realm rank's title ("Skiltvakten", "Elding Herra"; by its race should it have none),
+  with the guild it roams with left under it (`AutonomousNameMask.ShownName`, `ShownGuild`). Its own realm's
+  bots and its companions keep their names. The lines that tell of a death ("... was just killed by ...") and
+  of realm points name the dead as before, as the game does of players. `PvpRealWeights.EnemyNamesHidden`, on
+  as built; off puts the names back.
+- [ ] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
+  owner; built; unit-tested (the rule); installed (`v0.1.16`); the mending at login has not run with a
+  player.* The owner: "My hero is using a shield that he cannot use. I just took it off to apply
+  emblem and I cannot equip it anymore". A bot's gear is drawn without the item's list of classes, and
+  `/8v8 ready` copies a bot's gear onto the player without asking the game whether its class may wear it; the
+  game asks when a piece is put on by hand. In the played game: the Hero's shield was the Champion's ("Offline
+  level 50 Champion 42/11") and its gloves a Druid's, and the Cleric wore a Mercenary's hauberk. Now a copy
+  `/8v8 ready` makes is the player's class's to wear (`PvpPlayerReady.ClassMayWear`), and when an evening
+  begins at login the pieces it gave before, worn or carried, are mended and the player is told how many
+  (`PvpPlayerReady.MendGear`). Nothing else of a piece changes. Bots draw their gear as before: what a bot
+  wears it never takes off.
 - [ ] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
-  on the scrim copy, see RESULT; not installed yet (the played server was up); not seen by the owner.* The
+  on the scrim copy, see RESULT; installed (`v0.1.16`); not seen by the owner.* The
   owner: "could you change all bot large shield for small shield? They just need a shield to slam. The Midgard
   Troll large shield is bigger than the model, it's quite hilarious". The look only
   (`PvpTemplateOutfitter.ShownShieldModel`): an 8v8 bot's large shield is shown as the small round shield of the
@@ -3886,8 +3908,8 @@ kept; a way for a dead player to tell the group "just die".
   size 3, the 5 with a medium one are unchanged.
 - [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
   switch that is off as built; unit-tested; two evenings of bots on the scrim copy with the switch on, see
-  RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; not installed yet (the
-  played server was up); not played.* The owner: "I think the sorc never charm a pet", and then
+  RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; installed and turned
+  on there (`v0.1.16`, `"SorcererCharms": true` in its `pvp-weights.json`); not played.* The owner: "I think the sorc never charm a pet", and then
   "before allowing the sorc to charm a pet, let's figure what's going on with the pet". M13.25 took the charm
   from the 8v8 bots because the Sorcerer began it every ten seconds, and said "not found: why the pet was lost
   each time". No pet was lost; none was ever had. In the recording of 2026-11-25 five Sorcerers began the charm
