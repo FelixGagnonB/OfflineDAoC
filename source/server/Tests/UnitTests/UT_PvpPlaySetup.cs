@@ -40,6 +40,15 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ALargeShieldIsShownAsASmallOne()
+        {
+            // The owner, 2026-11-29: "The Midgard Troll large shield is bigger than the model".
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(3, 1123), Is.EqualTo(PvpTemplateOutfitter.SmallShieldModel));
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(2, 61), Is.EqualTo(61), "a medium shield as it is");
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(1, 1047), Is.EqualTo(1047), "a small shield as it is");
+        }
+
+        [Test]
         public void An8v8BotDoesNotMakeItselfAMonsterToCharm()
         {
             // The owner, 2026-11-25: "sorc seems to have issue with it's controlled pet and losing speed".

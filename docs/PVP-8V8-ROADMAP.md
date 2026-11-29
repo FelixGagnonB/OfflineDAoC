@@ -3873,9 +3873,21 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
+  on the scrim copy, see RESULT; not installed yet (the played server was up); not seen by the owner.* The
+  owner: "could you change all bot large shield for small shield? They just need a shield to slam. The Midgard
+  Troll large shield is bigger than the model, it's quite hilarious". The look only
+  (`PvpTemplateOutfitter.ShownShieldModel`): an 8v8 bot's large shield is shown as the small round shield of the
+  old gear (model 59) and stays the large shield it is, because a shield on this server blocks as many attackers
+  a round as its size (`GameLiving.TryBlock`), and a Paladin, or a Warrior or Hero beside its ward, would block
+  one where it blocks three. The owner, told so: "ah ok, it's fine". Medium and small shields, the player's own
+  shield, gamebots and the companions of the game as it was are as before. RESULT: `audit-builds` now says each
+  item's model and each shield's size; of the 19 builds with a shield, the 4 with a large one show model 59 at
+  size 3, the 5 with a medium one are unchanged.
 - [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
-  switch that is off; unit-tested; one evening of bots on the scrim copy with the switch on, see RESULT; not
-  installed; the switch is the owner's to turn.* The owner: "I think the sorc never charm a pet", and then
+  switch that is off as built; unit-tested; two evenings of bots on the scrim copy with the switch on, see
+  RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; not installed yet (the
+  played server was up); not played.* The owner: "I think the sorc never charm a pet", and then
   "before allowing the sorc to charm a pet, let's figure what's going on with the pet". M13.25 took the charm
   from the 8v8 bots because the Sorcerer began it every ten seconds, and said "not found: why the pet was lost
   each time". No pet was lost; none was ever had. In the recording of 2026-11-25 five Sorcerers began the charm
@@ -3896,7 +3908,9 @@ kept; a way for a dead player to tell the group "just die".
   is as near its group as without a pet (401 units from the middle of the others in the middle case, 410 in an
   evening without the charm). The pets struck 319 blows, 205 of them hits for 73 damage each, on Runemasters
   (92), Healers (66), Berserkers (53) and Blademasters (35) the most, and woke 2 of the 35 enemies that were
-  woken from a mez. Not known: what it does to the balance of the realms (Albion's group of bots wins nine in
+  woken from a mez. A second evening, of 8 minutes, on the build with M13.61: again 10 charms begun and 10
+  finished, a pet in 92% of a living Sorcerer's seconds, more than 1,500 units off in 7% of them. Not known:
+  what it does to the balance of the realms (Albion's group of bots wins nine in
   ten in lanes as it is, and this gives it a pet the others have not), how it plays with a player, and whether
   the monster drawn should be one a Sorcerer would choose.
 - [ ] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the

@@ -82,7 +82,8 @@ namespace DOL.GS
                     .OrderBy(name => name).ToList(),
                 (bot.Inventory?.EquippedItems ?? Enumerable.Empty<DbInventoryItem>())
                     .OrderBy(item => item.SlotPosition)
-                    .Select(item => $"{(eInventorySlot)item.SlotPosition}: {item.Name} ({(eObjectType)item.Object_Type}, level {item.Level}, quality {item.Quality}, dps/af {item.DPS_AF}, spd/abs {item.SPD_ABS})")
+                    .Select(item => $"{(eInventorySlot)item.SlotPosition}: {item.Name} ({(eObjectType)item.Object_Type}, level {item.Level}, quality {item.Quality}, dps/af {item.DPS_AF}, spd/abs {item.SPD_ABS}, model {item.Model}" +
+                                    $"{(item.Object_Type == (int)eObjectType.Shield ? $", size {item.Type_Damage}" : string.Empty)})")
                     .ToList(),
                 ResistProperties.ToDictionary(property => Name(property).Replace("Resist_", ""), property => bot.GetModified(property)),
                 (bot.PvpTemplate?.Totals ?? new Dictionary<eProperty, int>())
