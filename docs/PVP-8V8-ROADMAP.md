@@ -3873,6 +3873,68 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
+  rule); an evening of bots ran on the build; installed (`v0.1.16`); what a player's client shows has not been
+  seen: an evening of bots has no client.* The owner: "we can see all enemies name / guild. Could we change that for the engine
+  behavior, display the enemy realm rank instead? You can leave the guild name if you want." The game as it was
+  already shows a gamebot of another realm by its race with its rank's title where a guild would be
+  (`AutonomousNameMask`, goal 12), over its head and in the lines of a fight. The same now for an 8v8 bot of
+  another realm, by its realm rank's title ("Skiltvakten", "Elding Herra"; by its race should it have none),
+  with the guild it roams with left under it (`AutonomousNameMask.ShownName`, `ShownGuild`). Its own realm's
+  bots and its companions keep their names. The lines that tell of a death ("... was just killed by ...") and
+  of realm points name the dead as before, as the game does of players. `PvpRealWeights.EnemyNamesHidden`, on
+  as built; off puts the names back.
+- [ ] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
+  owner; built; unit-tested (the rule); installed (`v0.1.16`); the mending at login has not run with a
+  player.* The owner: "My hero is using a shield that he cannot use. I just took it off to apply
+  emblem and I cannot equip it anymore". A bot's gear is drawn without the item's list of classes, and
+  `/8v8 ready` copies a bot's gear onto the player without asking the game whether its class may wear it; the
+  game asks when a piece is put on by hand. In the played game: the Hero's shield was the Champion's ("Offline
+  level 50 Champion 42/11") and its gloves a Druid's, and the Cleric wore a Mercenary's hauberk. Now a copy
+  `/8v8 ready` makes is the player's class's to wear (`PvpPlayerReady.ClassMayWear`), and when an evening
+  begins at login the pieces it gave before, worn or carried, are mended and the player is told how many
+  (`PvpPlayerReady.MendGear`). Nothing else of a piece changes. Bots draw their gear as before: what a bot
+  wears it never takes off.
+- [ ] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
+  on the scrim copy, see RESULT; installed (`v0.1.16`); not seen by the owner.* The
+  owner: "could you change all bot large shield for small shield? They just need a shield to slam. The Midgard
+  Troll large shield is bigger than the model, it's quite hilarious". The look only
+  (`PvpTemplateOutfitter.ShownShieldModel`): an 8v8 bot's large shield is shown as the small round shield of the
+  old gear (model 59) and stays the large shield it is, because a shield on this server blocks as many attackers
+  a round as its size (`GameLiving.TryBlock`), and a Paladin, or a Warrior or Hero beside its ward, would block
+  one where it blocks three. The owner, told so: "ah ok, it's fine". Medium and small shields, the player's own
+  shield, gamebots and the companions of the game as it was are as before. RESULT: `audit-builds` now says each
+  item's model and each shield's size; of the 19 builds with a shield, the 4 with a large one show model 59 at
+  size 3, the 5 with a medium one are unchanged.
+- [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
+  switch that is off as built; unit-tested; two evenings of bots on the scrim copy with the switch on, see
+  RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; installed and turned
+  on there (`v0.1.16`, `"SorcererCharms": true` in its `pvp-weights.json`); not played.* The owner: "I think the sorc never charm a pet", and then
+  "before allowing the sorc to charm a pet, let's figure what's going on with the pet". M13.25 took the charm
+  from the 8v8 bots because the Sorcerer began it every ten seconds, and said "not found: why the pet was lost
+  each time". No pet was lost; none was ever had. In the recording of 2026-11-25 five Sorcerers began the charm
+  391 times and finished none, and no cast was stopped either. An 8v8 bot and the world leave each other alone
+  (`GameBot.IsWorldAgainstPvpBot`, for the keep guards that shot at matches), a charm is a spell on an enemy,
+  and the game asks whether the caster may attack its target before the cast begins: it may not, the cast is
+  dropped with no word, the monster made for it is taken away, and ten seconds later the next is made. Each
+  try stopped the Sorcerer on the road, which is what the owner saw. A monster made for a bot to charm and not
+  charmed yet is no longer the world to an 8v8 bot (`AutonomousPetSupport.IsMadeToBeCharmed`); charmed, it is
+  its Sorcerer's pet, which guards and monsters leave alone as they did. Whether an 8v8 Sorcerer makes itself
+  one is `PvpRealWeights.SorcererCharms`, off as built. A bot's row in a recording has its pet now (`petName`,
+  `petGap`, `petSpeed`, `petHp`). RESULT, the switch on: 10 minutes, 12 groups a realm, 0 faults, the game loop
+  at 98% of its rate; 10 Sorcerers began the charm once each and finished it (a monster of level 48 of their
+  realm: defiled skeleton, moorlich, cliff yale, orc tracking hound and others); a Sorcerer that was alive had
+  its pet in 94% of its seconds; one lost its pet in a fight and had not charmed again 70 seconds later, when
+  the evening ended. The pet was more than 1,500 units from its Sorcerer in 16% of those seconds (it runs at
+  162 to 300 of its own and at 507 with the group's speed on it; 3,500 at the most). On the road the Sorcerer
+  is as near its group as without a pet (401 units from the middle of the others in the middle case, 410 in an
+  evening without the charm). The pets struck 319 blows, 205 of them hits for 73 damage each, on Runemasters
+  (92), Healers (66), Berserkers (53) and Blademasters (35) the most, and woke 2 of the 35 enemies that were
+  woken from a mez. A second evening, of 8 minutes, on the build with M13.61: again 10 charms begun and 10
+  finished, a pet in 92% of a living Sorcerer's seconds, more than 1,500 units off in 7% of them. Not known:
+  what it does to the balance of the realms (Albion's group of bots wins nine in
+  ten in lanes as it is, and this gives it a pet the others have not), how it plays with a player, and whether
+  the monster drawn should be one a Sorcerer would choose.
 - [ ] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
   rule); an evening of bots on the scrim copy, see RESULT; installed (`v0.1.15`); not seen by the owner.* The
   owner, on its Cleric: "I am not sure the rule to attack pet when caster are unable to cast worked. One of our
@@ -4515,7 +4577,8 @@ kept; a way for a dead player to tell the group "just die".
   player for 44% of the way. A pet class of the game as it was makes itself a monster to charm when it has no pet
   (`AutonomousPetSupport`): right for a gamebot, wrong on the road of an 8v8 group. Not for an 8v8 bot any more
   (`MakesItsOwnCharmPet`); gamebots and the companions of the game as it was are as before. In the scrim evening
-  after it no 8v8 bot began a charm. Not found: why the pet was lost each time.
+  after it no 8v8 bot began a charm. Not found: why the pet was lost each time. (Found 2026-11-29, M13.60: no
+  pet was lost, the charm was refused before it began.)
 - [x] **M13.24** (M) A companion at the wheel of the player's group. *Built 2026-11-25; automated tests only: an
   evening of bots has no player to drive for.* The owner: "Would there be a way that when I do not play
   bard/sorc/minstrel/skald, 1 of the bot drive? It could say in group chat 'Stick moving out' so we when we are

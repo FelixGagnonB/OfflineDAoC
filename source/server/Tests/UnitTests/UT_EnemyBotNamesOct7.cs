@@ -15,5 +15,15 @@ namespace DOL.UnitTests
         [TestCase(true, eRealm.None, eRealm.Albion, 1, false, ExpectedResult = false, TestName = "Realmless bot is not masked")]
         public bool MaskOnlyEnemyGamebots(bool autonomous, eRealm bot, eRealm viewer, int priv, bool sameRealm) =>
             AutonomousNameMask.ShouldMask(autonomous, bot, viewer, priv, sameRealm);
+
+        [Test]
+        public void An8v8EnemyIsShownByItsRealmRank()
+        {
+            // The owner, 2026-11-29: "display the enemy realm rank instead".
+            Assert.That(new PvpRealWeights().EnemyNamesHidden, Is.True);
+            Assert.That(AutonomousNameMask.ShownAs(true, "Elding Herra", "Troll"), Is.EqualTo("Elding Herra"));
+            Assert.That(AutonomousNameMask.ShownAs(true, "", "Troll"), Is.EqualTo("Troll"), "no title to show: its race");
+            Assert.That(AutonomousNameMask.ShownAs(false, "Elding Herra", "Troll"), Is.EqualTo("Troll"), "a gamebot by its race, as before");
+        }
     }
 }

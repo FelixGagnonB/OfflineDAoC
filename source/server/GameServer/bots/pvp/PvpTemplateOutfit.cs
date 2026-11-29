@@ -109,6 +109,9 @@ namespace DOL.GS
                              eInventorySlot.ArmsArmor or eInventorySlot.Cloak))
                     item.Color = colour;
             }
+            // A large shield is shown as a small one (ShownShieldModel). Looks only: it blocks as the shield it is.
+            foreach (DbInventoryItem shield in worn.Where(item => item.Object_Type == (int)eObjectType.Shield))
+                shield.Model = ShownShieldModel(shield.Type_Damage, shield.Model);
             // Only the weapons in hand count, and a new bot may start with its bow out: put the
             // build's own weapons in hand (this also recounts the item bonuses).
             bot.SwitchWeapon(twoHanded ? eActiveWeaponSlot.TwoHanded : eActiveWeaponSlot.Standard);
@@ -116,6 +119,19 @@ namespace DOL.GS
             bot.BroadcastLivingEquipmentUpdate();
             return template;
         }
+
+        /// <summary>The small round shield of the three realms' old gear, which takes a guild's emblem.</summary>
+        public const int SmallShieldModel = 59;
+
+        /// <summary>
+        /// What an 8v8 bot's shield looks like: a large shield (size 3) as a small one, any other as it is. The owner,
+        /// 2026-11-29: "could you change all bot large shield for small shield? They just need a shield to slam. The
+        /// Midgard Troll large shield is bigger than the model, it's quite hilarious". The look only: on this server a
+        /// shield blocks as many attackers a round as its size (GameLiving.TryBlock), and the fighters that guard
+        /// (a Paladin, a Warrior or Hero beside its ward) would block one where they block three, so the item stays
+        /// the large shield it is.
+        /// </summary>
+        public static int ShownShieldModel(int size, int model) => size >= 3 ? SmallShieldModel : model;
 
         /// <summary>Albion red, Midgard blue, Hibernia green: the old dyes, which take on cloth, leather and metal alike.</summary>
         public static int RealmColour(eRealm realm) => realm switch

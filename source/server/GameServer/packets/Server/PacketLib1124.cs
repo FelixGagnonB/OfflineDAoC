@@ -271,8 +271,9 @@ namespace DOL.GS.PacketHandler
 					// Enemy-realm gamebots: race and realm rank title, never the real name (goal 12).
 					if (AutonomousNameMask.Hides(m_gameClient.Player, npc))
 					{
-						name = AutonomousNameMask.RaceName(m_gameClient.Player, (GameBot)npc);
-						guildName = AutonomousNameMask.RankTitle(m_gameClient.Player, (GameBot)npc);
+						// (An 8v8 bot: its realm rank's title, over the guild it roams with: AutonomousNameMask.ShownName.)
+						name = AutonomousNameMask.ShownName(m_gameClient.Player, (GameBot)npc);
+						guildName = AutonomousNameMask.ShownGuild(m_gameClient.Player, (GameBot)npc, guildName);
 					}
 
 					if (deadBot)

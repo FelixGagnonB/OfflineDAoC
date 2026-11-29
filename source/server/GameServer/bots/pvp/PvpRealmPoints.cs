@@ -27,6 +27,21 @@ namespace DOL.GS
         /// Twelve since 2026-11-25 (eight before): the owner, "I feel like the population is low".
         /// </summary>
         public bool EveningAtLogin { get; set; } = true;
+
+        /// <summary>
+        /// On: a player sees an 8v8 bot of another realm by its realm rank's title ("Elding Herra"), not by its name,
+        /// as the game shows an enemy player (AutonomousNameMask.ShownName); its guild stays under it. The owner,
+        /// 2026-11-29. Off: names as before.
+        /// </summary>
+        public bool EnemyNamesHidden { get; set; } = true;
+
+        /// <summary>
+        /// On: an 8v8 Sorcerer makes itself a monster and charms it, as a gamebot does (AutonomousPetSupport). Off as
+        /// built: since 2026-11-25 no 8v8 bot charms (AutonomousPetSupport.MakesItsOwnCharmPet), and the owner,
+        /// 2026-11-29: "before allowing the sorc to charm a pet, let's figure what's going on with the pet". A switch
+        /// to try it on the scrim copy with.
+        /// </summary>
+        public bool SorcererCharms { get; set; }
         public int EveningGroups { get; set; } = 12;
 
         /// <summary>

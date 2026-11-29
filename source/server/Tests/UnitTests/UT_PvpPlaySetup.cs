@@ -40,12 +40,36 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ThePlayersPiecesAreItsClasssToWear()
+        {
+            // The owner's Hero (44) with the Champion's shield (45), 2026-11-29.
+            Assert.That(PvpPlayerReady.ClassMayWear("45", 44), Is.False);
+            Assert.That(PvpPlayerReady.ClassMayWear("45", 45), Is.True);
+            Assert.That(PvpPlayerReady.ClassMayWear("1;2;19", 2), Is.True);
+            Assert.That(PvpPlayerReady.ClassMayWear("", 44), Is.True, "no list: every class");
+            Assert.That(PvpPlayerReady.ClassMayWear(null, 44), Is.True);
+        }
+
+        [Test]
+        public void ALargeShieldIsShownAsASmallOne()
+        {
+            // The owner, 2026-11-29: "The Midgard Troll large shield is bigger than the model".
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(3, 1123), Is.EqualTo(PvpTemplateOutfitter.SmallShieldModel));
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(2, 61), Is.EqualTo(61), "a medium shield as it is");
+            Assert.That(PvpTemplateOutfitter.ShownShieldModel(1, 1047), Is.EqualTo(1047), "a small shield as it is");
+        }
+
+        [Test]
         public void An8v8BotDoesNotMakeItselfAMonsterToCharm()
         {
             // The owner, 2026-11-25: "sorc seems to have issue with it's controlled pet and losing speed".
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(isABot: true, isAn8v8Bot: true), Is.False);
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(true, false), Is.True, "a gamebot, and a companion of the game as it was, as before");
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(false, false), Is.False, "never a player");
+            // The switch to try it with (PvpRealWeights.SorcererCharms), off as built.
+            Assert.That(new PvpRealWeights().SorcererCharms, Is.False);
+            Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(true, true, theSettingsLetIt: true), Is.True);
+            Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(false, true, true), Is.False, "never a player");
         }
 
         [Test]

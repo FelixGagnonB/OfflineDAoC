@@ -302,6 +302,9 @@ namespace DOL.GS
         {
             static GameLiving Root(GameLiving living) =>
                 living is GameNPC { Brain: IControlledBrain brain } and not GameBot ? brain.GetLivingOwner() ?? living : living;
+            // (Not a monster made for a bot to charm: AutonomousPetSupport.IsMadeToBeCharmed.)
+            if (AutonomousPetSupport.IsMadeToBeCharmed(first) || AutonomousPetSupport.IsMadeToBeCharmed(second))
+                return false;
             GameLiving a = Root(first), b = Root(second);
             bool botA = a is GameBot { IsPvpBot: true }, botB = b is GameBot { IsPvpBot: true };
             return botA && !botB && b is not GamePlayer || botB && !botA && a is not GamePlayer;
