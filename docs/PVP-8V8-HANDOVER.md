@@ -105,6 +105,7 @@ built. The ones you are most likely to want, with what is built in:
         "EnemyKeepsUp": true,
         "EightZone": "thid",
         "EightZoneGroups": 4,
+        "SorcererCharms": false,
         "EightZoneRestSeconds": 120,
         "CleanZonesHaveNoAdds": true
       },
@@ -123,7 +124,7 @@ realm points a kill is worth. `EnemyKeepsUp`: no enemy fights below your group's
 `zone163.nav` in `runtime\server\navmesh`, which the game does not ship: see the roadmap, M13.27; since `v0.1.13` several words with commas between, `"agramon, collory"`, make a pool of
 which each evening has one, not the one of the evening before: M13.56); `EightZoneGroups`:
 guilds of each realm in it at the most (a third of the realm's; 4 since `v0.1.14`, 2 before); `EightZoneRestSeconds`: how long a group that has just
-fought is left alone there. Restart the server after a change. Not in that file (they are in the code): the size of a pack
+fought is left alone there; `SorcererCharms`: on, an 8v8 Sorcerer makes itself a monster of level 48 and charms it before it sets off (off as built: tried in one evening of bots only, roadmap M13.60). Restart the server after a change. Not in that file (they are in the code): the size of a pack
 (`PvpTeamPool.PackMost`, 3), what each kind is like (`PvpPrimeTime.cs`, `PvpStyles.cs`), the five
 levels of play (`PvpNotice.cs`).
 

@@ -440,6 +440,11 @@ namespace DOL.GS
                     casting = bot.IsCasting ? bot.castingComponent?.SpellHandler?.Spell?.Name : null,
                     target = (bot.TargetObject as GameLiving)?.Name,
                     state = brain?.FSM?.GetCurrentState()?.StateType.ToString(),
+                    // The pet it controls, how far it is from it and how fast the pet may run: a pet that falls behind, or is gone.
+                    petName = bot.ControlledBrain?.Body?.Name,
+                    petGap = bot.ControlledBrain?.Body is { } itsPet ? (int?)bot.GetDistanceTo(itsPet) : null,
+                    petSpeed = bot.ControlledBrain?.Body?.MaxSpeed,
+                    petHp = bot.ControlledBrain?.Body?.HealthPercent,
                 });
             }
             // What each group has decided, so any second of the fight can be read on its own.

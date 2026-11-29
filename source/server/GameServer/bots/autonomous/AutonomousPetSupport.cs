@@ -442,7 +442,9 @@ public static class AutonomousPetSupport
             bool ownerHasAggro = owner is GameBot { Brain: BotBrain botBrain } && botBrain.HasAggro;
             GeneratedCharmProfile charmProfile = default;
             // (Not an 8v8 bot: MakesItsOwnCharmPet.)
-            bool mayCreateSyntheticCharm = MakesItsOwnCharmPet(owner is GameBot, owner is GameBot { IsPvpBot: true }) &&
+            bool mayCreateSyntheticCharm = MakesItsOwnCharmPet(owner is GameBot, owner is GameBot { IsPvpBot: true },
+                                               ownerClass == eCharacterClass.Sorcerer && owner is GameBot { IsPvpBot: true } charmer &&
+                                               PvpWeights.Of(charmer).Real.SorcererCharms) &&
                                            CanCreateSyntheticCharmInRegion(owner.CurrentRegion?.IsCapitalCity == true) &&
                                            !owner.InCombat && !owner.IsAttacking && !ownerHasAggro &&
                                            TryGetGeneratedCharmProfile(ownerClass, out charmProfile) &&
@@ -1694,7 +1696,19 @@ public static class AutonomousPetSupport
     /// where the six others ran 503, and was more than 1,500 units behind the player for 44% of
     /// the way.
     /// </summary>
-    public static bool MakesItsOwnCharmPet(bool isABot, bool isAn8v8Bot) => isABot && !isAn8v8Bot;
+    /// <param name="theSettingsLetIt">An 8v8 Sorcerer with PvpRealWeights.SorcererCharms on.</param>
+    public static bool MakesItsOwnCharmPet(bool isABot, bool isAn8v8Bot, bool theSettingsLetIt = false) =>
+        isABot && (!isAn8v8Bot || theSettingsLetIt);
+
+    /// <summary>
+    /// A monster made for a bot to charm, not charmed yet. To an 8v8 bot it is not the world its match leaves alone
+    /// (GameBot.IsWorldAgainstPvpBot): a charm is a spell on an enemy, and the game asks whether the caster may attack
+    /// its target before the cast begins. It may not attack a monster, so every charm of an 8v8 Sorcerer was dropped
+    /// before it began, with no word: in the owner's evening of 2026-11-25 five Sorcerers began the charm 391 times,
+    /// each on a monster newly made, and finished none. No pet was lost; none was ever had.
+    /// </summary>
+    public static bool IsMadeToBeCharmed(GameLiving living) =>
+        living is GameNPC { Brain: not IControlledBrain } monster && monster.TempProperties.GetProperty<bool>(SyntheticCharmPetProperty);
 
     /// <summary>The Sorcerer's charm for the target level: highest value, then highest level, the first listed among equals.</summary>
     private static Spell BestSorcererCharm(GameLiving owner, IReadOnlyList<(Spell Spell, SpellLine Line)> spells, int targetLevel)

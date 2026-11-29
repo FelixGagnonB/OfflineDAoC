@@ -3873,6 +3873,32 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
+  switch that is off; unit-tested; one evening of bots on the scrim copy with the switch on, see RESULT; not
+  installed; the switch is the owner's to turn.* The owner: "I think the sorc never charm a pet", and then
+  "before allowing the sorc to charm a pet, let's figure what's going on with the pet". M13.25 took the charm
+  from the 8v8 bots because the Sorcerer began it every ten seconds, and said "not found: why the pet was lost
+  each time". No pet was lost; none was ever had. In the recording of 2026-11-25 five Sorcerers began the charm
+  391 times and finished none, and no cast was stopped either. An 8v8 bot and the world leave each other alone
+  (`GameBot.IsWorldAgainstPvpBot`, for the keep guards that shot at matches), a charm is a spell on an enemy,
+  and the game asks whether the caster may attack its target before the cast begins: it may not, the cast is
+  dropped with no word, the monster made for it is taken away, and ten seconds later the next is made. Each
+  try stopped the Sorcerer on the road, which is what the owner saw. A monster made for a bot to charm and not
+  charmed yet is no longer the world to an 8v8 bot (`AutonomousPetSupport.IsMadeToBeCharmed`); charmed, it is
+  its Sorcerer's pet, which guards and monsters leave alone as they did. Whether an 8v8 Sorcerer makes itself
+  one is `PvpRealWeights.SorcererCharms`, off as built. A bot's row in a recording has its pet now (`petName`,
+  `petGap`, `petSpeed`, `petHp`). RESULT, the switch on: 10 minutes, 12 groups a realm, 0 faults, the game loop
+  at 98% of its rate; 10 Sorcerers began the charm once each and finished it (a monster of level 48 of their
+  realm: defiled skeleton, moorlich, cliff yale, orc tracking hound and others); a Sorcerer that was alive had
+  its pet in 94% of its seconds; one lost its pet in a fight and had not charmed again 70 seconds later, when
+  the evening ended. The pet was more than 1,500 units from its Sorcerer in 16% of those seconds (it runs at
+  162 to 300 of its own and at 507 with the group's speed on it; 3,500 at the most). On the road the Sorcerer
+  is as near its group as without a pet (401 units from the middle of the others in the middle case, 410 in an
+  evening without the charm). The pets struck 319 blows, 205 of them hits for 73 damage each, on Runemasters
+  (92), Healers (66), Berserkers (53) and Blademasters (35) the most, and woke 2 of the 35 enemies that were
+  woken from a mez. Not known: what it does to the balance of the realms (Albion's group of bots wins nine in
+  ten in lanes as it is, and this gives it a pet the others have not), how it plays with a player, and whether
+  the monster drawn should be one a Sorcerer would choose.
 - [ ] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
   rule); an evening of bots on the scrim copy, see RESULT; installed (`v0.1.15`); not seen by the owner.* The
   owner, on its Cleric: "I am not sure the rule to attack pet when caster are unable to cast worked. One of our
@@ -4515,7 +4541,8 @@ kept; a way for a dead player to tell the group "just die".
   player for 44% of the way. A pet class of the game as it was makes itself a monster to charm when it has no pet
   (`AutonomousPetSupport`): right for a gamebot, wrong on the road of an 8v8 group. Not for an 8v8 bot any more
   (`MakesItsOwnCharmPet`); gamebots and the companions of the game as it was are as before. In the scrim evening
-  after it no 8v8 bot began a charm. Not found: why the pet was lost each time.
+  after it no 8v8 bot began a charm. Not found: why the pet was lost each time. (Found 2026-11-29, M13.60: no
+  pet was lost, the charm was refused before it began.)
 - [x] **M13.24** (M) A companion at the wheel of the player's group. *Built 2026-11-25; automated tests only: an
   evening of bots has no player to drive for.* The owner: "Would there be a way that when I do not play
   bard/sorc/minstrel/skald, 1 of the bot drive? It could say in group chat 'Stick moving out' so we when we are
