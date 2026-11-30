@@ -1332,7 +1332,8 @@ the Sorcerer in this run), cause not found.
   Intercept, Protect, positional and reactive styles, slam, sprint, Quickcast, and the Old
   Frontiers active realm abilities, Speed of Sound included.
 - [ ] **M4.5** (M) Interrupt parity: bots interrupt and are interrupted exactly as players are.
-- [ ] **M4.6** (S) Run a new baseline, since these fixes change the numbers.
+- [x] **M4.6** (S) Run a new baseline, since these fixes change the numbers.
+  *Closed 2026-11-30: Superseded: there is no baseline against the old brain (see 'Measuring progress'); the gate's baseline of M10.3 replaces it.*
 
 **Exit check:** parity tests pass, and no cast in a recorded scrim goes through terrain.
 
@@ -2338,10 +2339,12 @@ with the remaining milestone work"): the two distance targets are met or within 
 
 *Status note, 2026-11-30: the boxes below are stale. The squad brain already makes the calls (push, extend, regroup, hold, retreat, assist) and estimates the fight, so M8.1 and M8.2 are built; M8.3 (Speed of Sound on retreat fixed, M13.71) and M8.5 are not.*
 
-- [ ] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
+- [x] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
   power, control and cooldowns on both sides.
-- [ ] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
+  *Closed 2026-11-30: The squad brain estimates the fight (winning, even, losing) and makes the calls; the owner corrected the stale box, 2026-11-30.*
+- [x] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
   rebuff, turn on enemies who overextend.
+  *Closed 2026-11-30: Push, extend, regroup, hold, retreat and assist are the group's own calls and the owner's `/8v8 call`s (assist tried 2026-11-30); Speed of Sound on retreat is conditional since M13.71. Offensive-ability timing stays in M8.3.*
 - [ ] **M8.3** (M) Cooldown timing: Purge held for the mez that matters, defensive abilities under
   focus, offensive abilities with the burst.
 - [ ] **M8.4** (M) Roaming: scouting, choosing to engage or avoid, choosing the approach (charge,
@@ -3109,7 +3112,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   number that is out wants spreading over more zones (M11.3) before it wants raising. No error
   in the server's log in any of the three evenings; nobody logged off in twelve minutes (the
   most wipes of one team was two), so the rotation of M11.4 has not been seen to happen yet.
-- [ ] **M11.3** (M) More maps: Odin's Gate and Hadrian's Wall with points and walked legs as
+- [x] **M11.3** (M) More maps: Odin's Gate and Hadrian's Wall with points and walked legs as
   Emain Macha has them, and teams that port from one frontier to another.
   *Built 2026-11-22 and run with bots only; seen in no client.*
   - Eight points in each zone, every leg checked by itself on the installed navmesh (within 13%
@@ -3156,6 +3159,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     - *Not measured properly:* how well a pack holds together now. The reader
       (`source/tools/pvp_prime.py`) still measures a follower's distance to the pack's first
       head, not to the team it walks behind.
+  *Closed 2026-11-30: The owner, 2026-11-30: it works, maps rotate as he quits and rejoins; the legs through water were reworked (M13.71).*
 - [ ] **M11.4** (M) The evening: a pool larger than who is out, teams that log on and off, a
   population that rises, peaks and thins.
   *Built 2026-11-22:* a guild comes out when its time has come (M11.1); it logs off when it has
@@ -3164,7 +3168,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   that evening, of its kind when there is one, comes out in its place within a minute. A pack
   whose head logs off goes on behind the first of its others. *Not built:* a population that
   rises and thins (the number out stays what it was).
-- [ ] **M11.5** (S) What a player hears and can ask. *Built 2026-11-22, automated tests only;
+- [x] **M11.5** (S) What a player hears and can ask. *Built 2026-11-22, automated tests only;
   not yet run on a server.*
   - A group of the player's realm calls out in realm chat what it sees within 5,500 units:
     "2fg albs at south road", "fighting 1fg mids at mid road", and when it is wiped "wiped at
@@ -3178,7 +3182,8 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     it still lists every team, as the owner asked on 2026-11-22.
   - `roam-start Listener=hibernia` writes that realm's chat to the recording when no player is
     in the roam, to read it by.
-- [ ] **M11.6** (S) Memory: each guild's record against the player, and a grudge (a team beaten
+  *Closed 2026-11-30: Realm-chat calls and `/8v8 who` are how the owner's group learns of enemies (no radar), played on the install since 2026-11-22.*
+- [x] **M11.6** (S) Memory: each guild's record against the player, and a grudge (a team beaten
   twice comes looking; a team that was added on remembers). Teams earn only while the player is
   online.
   *Built 2026-11-22, automated tests only: a grudge needs a player, and none has played this.*
@@ -3189,9 +3194,11 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   way toward the player's group. One that was added on joins the next fight of the player's
   group it comes on, whatever its kind. Teams exist only while a session runs, so they earn
   only then.
-- [ ] **M11.7** (M) The play install: 8v8 only (the gamebot population off, the frontier's
+  *Closed 2026-11-30: Grudges are in the recordings (checked 2026-11-30); the owner cannot test them by hand, so the recordings are the check.*
+- [x] **M11.7** (M) The play install: 8v8 only (the gamebot population off, the frontier's
   monsters), delivery, and a backup of what is replaced. Only on the owner's word.
-- [ ] **M11.8** (M) More zones, and each kind of team in its kind of zone. The owner,
+  *Closed 2026-11-30: The play install is 8v8 only and has been deployed to and played since 2026-11-22.*
+- [x] **M11.8** (M) More zones, and each kind of team in its kind of zone. The owner,
   2026-11-23, after looking at where the teams of the first night had walked (drawn on the
   client's maps: "it looks close to route we were running"): "Maybe we should look at adding
   more zones and spreading teams (and type of teams) across them all."
@@ -3221,6 +3228,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     on. *Not run at all: it takes a player.*
   - **Two evenings of bots, 2026-11-23** (no error in the server's log but the known one at
     its start; the slowest tick 115 ms):
+  *Closed 2026-11-30: Twelve zones are in the play install and the owner's evenings roam them (2026-11-30: legs reworked for water, M13.71).*
 
     | | Teams, zones | Of one core | Zone | Teams there | Fights begun | Fighting time with two teams only |
     |---|---|---|---|---|---|---|
@@ -3238,7 +3246,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     evening three of Snowdonia's five were groups that add: that kind leans to a clean zone
     little (1, against 4 for the crowd and 4 for a mixed zone), but a zone that has nobody of
     a team's realm yet draws it three times as much, and that made up for it.
-- [ ] **M11.9** (S) The teams that hunt the zerg. The owner, 2026-11-23: "There was 8v8 elite
+- [x] **M11.9** (S) The teams that hunt the zerg. The owner, 2026-11-23: "There was 8v8 elite
   team that would run to these 'zerg' (many teams running together) to kill them. A really
   famous guild is Free RPS. They had videos from doing it, even killing a 140 persons zerg."
   *Built 2026-11-23 and run with bots only; seen in no client.*
@@ -3252,6 +3260,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     3rd right ?" A pack somebody is on already is theirs.
   - **What happened, in the two evenings above** (three fights of two hunter teams; too few to
     say what usually happens):
+  *Closed 2026-11-30: Hunter teams come out in the evenings (recordings of 2026-11-30 list the kind).*
 
     | Against | Lasted | Its own alive | Theirs | Farthest from where it began |
     |---|---|---|---|---|
@@ -3314,7 +3323,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   reach 12 to 14% of the time, casters 4%; a group ended a fight 1,400 units *nearer* to where
   the enemy had stood than it began (the middle value, second evening). An ordinary fight is not badly strung out. What was missing
   is that nothing moved the group as one.
-- [ ] **M12.2, M12.3** (M) The group's place, and a kite that carries (`PvpKite.cs`).
+- [x] **M12.2, M12.3** (M) The group's place, and a kite that carries (`PvpKite.cs`).
   *Built 2026-11-24 and run with bots only; seen in no client.*
   - **What it knows.** Each second a group counts its side (its own living and those of its
     realm fighting within 3,000 units) and the free enemies that aim at one of them. With 125 on
@@ -3340,6 +3349,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   - **Six evenings of bots, 2026-11-24** (36 teams, four zones, 14 minutes each; two teams of
     each realm made hunters for the test with `roam-start Hunters=2`; no error in the server's
     log but the known one at its start):
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24; the owner, 2026-11-30: groups play well ('the group already decides by itself').*
 
     | | What was new | Times a group fell back | A second falling back: dealt, taken | A second standing with too many on it | Broke off: got away | Teams wiped |
     |---|---|---|---|---|---|---|
@@ -3416,7 +3426,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     the warning beyond that (its mezzer on the group that arrives) was not measured.
   - Not touched: a kill target that is healed faster than it is hurt. Giving a target up sooner
     was tried on 2026-11-19 and taken back ("the question is whom to call, and when").
-- [ ] **M12.5** (M) Breaking off. *Built 2026-11-24 and run with bots only; seen in no client.*
+- [x] **M12.5** (M) Breaking off. *Built 2026-11-24 and run with bots only; seen in no client.*
   - A group has lost when half of its eight or fewer are alive, or none of its healers, and the
     enemies it knows are half again as many as its side. After its caller's moment the ones
     left stop fighting and run, at a sprint and with the speed song: to the side with the
@@ -3448,7 +3458,8 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     the ground took for no way at all: in the fourth evening groups ran their first 2,500 units
     and then stood until they were dead (eight got away of seventeen). In the fifth, nine of
     the nine that had finished their run got away, 3,300 to 5,300 units, in 13 to 41 seconds.
-- [ ] **M12.6** (M) The kinds play differently. *Built 2026-11-24 and run with bots only; seen
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24; the owner, 2026-11-30, wins and loses fights by kind as expected.*
+- [x] **M12.6** (M) The kinds play differently. *Built 2026-11-24 and run with bots only; seen
   in no client.* The owner, shown that a kind differed from another in company, adding, rank,
   line-up and speed of reaction and in nothing of how it fought: "all kinds should behave
   differently regarding Targeting, positioning, healing, crowd control, peeling and
@@ -3497,6 +3508,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     second group had come into.
   - Every number in the styles is a first guess. Not built: a bad group's healers that do not
     follow their group; anything of a kind's play that only a player would notice.
+  *Closed 2026-11-30: The owner, 2026-11-30: 'We can destroy bad group, sometime lose to casual and have a hard time vs elite.'*
 - [ ] **M12.7** (S) The player's group. *Built 2026-11-24; off unless the player turns it on.
   The owner had it on in two fights of the evening of M12.8 and has not said how it looked.*
   `/8v8 lead on`: in a roam the
@@ -3507,12 +3519,13 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   middle of the screen as well: "nah leave it in group chat". A call by the player for anything
   but the kite stands over it. The seven never break off by themselves. A loud call for a push:
   built with M12.8.
-- [ ] **M12.8** (M) The owner's first evening against the kinds, and what its recording showed.
+- [x] **M12.8** (M) The owner's first evening against the kinds, and what its recording showed.
   *The evening was played, 2026-11-24; what was built from it has passed the automated tests,
   and an evening of bots where bots can show it (where a call is, the join); what is said to a
   player in group chat no evening of bots can show. Nothing of it has been seen in a client.* A prime-time evening in three zones at
   realm rank 8 (`rank 8`, M12 above), 43 minutes of play, five fights
   (`source/tools/pvp_myfights.py`, new: the fights of the player's group one by one):
+  *Closed 2026-11-30: Its fixes have been installed and played since; the owner's evenings of 2026-11-24 to 2026-11-30 ran on them ('really fun').*
 
   | Fight | Against | Result |
   |---|---|---|
@@ -3664,7 +3677,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     calls in capitals: "I like the messages when the bot decide it's time to kite and run
     back, it's nice". Not said: whether "INC" and "ADD" were readable in the moment.
 
-- [ ] **M12.9** (S) A bad group's slow hands. *Built the evening of 2026-11-24 and run with bots
+- [x] **M12.9** (S) A bad group's slow hands. *Built the evening of 2026-11-24 and run with bots
   once; seen in no client.* The owner, after three evenings against the kinds: "In my opinion,
   the bad group are not that bad, especially considering they always run with at least an
   other group".
@@ -3716,8 +3729,9 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     most of a bad group's fights. Smaller packs (two or three) would change the evening more
     than anything in how a member plays. Not touched. Also not known: how slow hands look from
     the other side of a fight.
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24 without complaint.*
 
-- [ ] **M12.10** (S) A guild for the player's group. *Built the evening of 2026-11-24;
+- [x] **M12.10** (S) A guild for the player's group. *Built the evening of 2026-11-24;
   automated tests only.* The owner: "How can I form a guild with my 7 bots? Or should you do
   it for us?" Every team of bots on a prime-time evening wore a guild's name and the owner's
   seven wore none: an 8v8 companion is not made as a `/spawn` companion is and has no owner
@@ -3730,6 +3744,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   wear it at once; on a prime-time evening the player's team goes by the guild's name and not
   by its line-up's (`PvpRoam.OwnTeamName`). Not built: the guild's emblem on the companions'
   cloaks and shields.
+  *Closed 2026-11-30: The player's group is its guild (M13.4, M13.64); the owner tried the guild part on 2026-11-30 and it worked.*
 
 - [ ] **M12.11** (S) A group left alone is left alone by every member. *Built the evening of
   2026-11-24; automated tests only (the owner was on the server).* The owner, of the last
@@ -3770,7 +3785,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     (`PlayerTakesItOn`). It is how the player picks whom the group takes on out of a fight;
     in one, a stray click or a tab brings eight more.
 
-- [ ] **M12.12** (S) A run, and a rest. *Built the evening of 2026-11-24; automated tests only.*
+- [x] **M12.12** (S) A run, and a rest. *Built the evening of 2026-11-24; automated tests only.*
   - **The owner's last fight of the evening** ("We were running away from many mids group.
     Something doesn't looks right to me, regarding movement speed and endurance"). From the
     recording: the Bard's Speed of Sound at 2,252 s, the retreat called at 2,256 s, the seven
@@ -3804,6 +3819,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     by name holds speed and plays nothing in a fight, the second holds endurance all the time;
     the one left of two holds endurance in a fight, on the run, at rest and with an enemy
     known, and speed on an empty road. A group with one Bard is as it was.
+  *Closed 2026-11-30: The rest is now to full health, mana and endurance (2026-11-30, the owner: working fine).*
 
 **Where M12 stands (2026-11-24).** Built and run with bots on the scrim server: the measure, the
 kite, breaking off, no raising with too many on it. A seventh evening on the last build (13
@@ -3843,7 +3859,7 @@ kept; a way for a dead player to tell the group "just die".
   `pvp-players.json` beside the server (`PvpPlayerSettings`). `/8v8 call die`: a dead player
   gives the fight up, the group counts as wiped and stands up at its start
   (`PvpRoam.GiveUp`).
-- [ ] **M13.2** (M) The evening begins at login: no `/8v8 prime`. *Built 2026-11-24; automated
+- [x] **M13.2** (M) The evening begins at login: no `/8v8 prime`. *Built 2026-11-24; automated
   tests only, and it cannot be tried without a client.* A player with an 8v8 character (level
   50, a class its realm has a build for) that enters the game while nothing runs is taken,
   four seconds later, to its realm's start in the zone its last evening began in, with the
@@ -3852,7 +3868,8 @@ kept; a way for a dead player to tell the group "just die".
   character is told to type `/8v8 ready`, and its evening begins when that is done. While an
   evening of bots runs on the server the player's does not begin and it is told so. It ends
   when the player leaves the game, as before.
-- [ ] **M13.3** (S) Everybody at rank 1 level 1. *Built 2026-11-24; automated tests only.* A
+  *Closed 2026-11-30: The evening begins at login on the play install; the owner plays that way.*
+- [x] **M13.3** (S) Everybody at rank 1 level 1. *Built 2026-11-24; automated tests only.* A
   guild made for a player's evenings begins at realm level 1 whatever its kind
   (`PvpRealWeights.GuildsBeginAtTheBottom`, `PvpTeamPool.Generate`); the kinds, their
   line-ups and how they play are there from the first evening. The player's companions begin
@@ -3861,12 +3878,14 @@ kept; a way for a dead player to tell the group "just die".
   started by the tools still has its guilds at the rank of their kind. Standing as it was:
   no member of an enemy group fights below the average of the player's group
   (`EnemyKeepsUp`), and a kill is worth five times the game's own (`RealmPointRate`).
-- [ ] **M13.4** (S) The player's group is its guild. *Built 2026-11-24; automated tests only.*
+  *Closed 2026-11-30: Played: new characters start at rank 1 (M13.64, 2026-11-30).*
+- [x] **M13.4** (S) The player's group is its guild. *Built 2026-11-24; automated tests only.*
   `/8v8 guild <name>` (M12.10); `/8v8 guild lineup [name]` says or sets which eight the group
   is, from the next evening on; line-up, zone and number of groups are kept in
   `pvp-players.json` (`PvpPlayerSetting`), the companions' names and what they have earned
   in the roster as before.
-- [ ] **M13.5** (S) The test commands out of a player's way; `/8v8 who` by zone, kind and
+  *Closed 2026-11-30: The owner's group is its guild; guild roster tried 2026-11-30.*
+- [x] **M13.5** (S) The test commands out of a player's way; `/8v8 who` by zone, kind and
   number. *Built 2026-11-24; automated tests only.* A player has `call`, `calls`, `lead`,
   `ready`, `guild`, `who`, `rivals`, `ranks`, `go` and `corpse`; every other word of `/8v8`
   answers with those ten unless the player is a game master or the server has
@@ -3875,6 +3894,7 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+  *Closed 2026-11-30: `/8v8 who` and the hidden test commands are in the play install, used in the owner's evenings.*
 - [x] **M13.71** (S) Work of 2026-11-30 from the owner's play session (PR #25; unit tests 3,605, scrim evening run). All
   eight are tried in play except the water roads, whose effect is only seen in recordings (in-water snapshots 40 to 12).
   (1) `/assist <name>` finds a group member, bots included (stock `/assist` only looked at real players). (2) Speed of Sound
@@ -4009,7 +4029,7 @@ kept; a way for a dead player to tell the group "just die".
   grey (56 blows hit, 9 missed). A healer that hits a grey pet does not heal until the pet is down or has turned
   away, as M13.51 has it; before, its heals came through the swing that was called off. How that plays is not
   known.
-- [ ] **M13.58** (S) More points and legs in the nine frontier zones, and four groups a realm in the 8v8 zone.
+- [x] **M13.58** (S) More points and legs in the nine frontier zones, and four groups a realm in the 8v8 zone.
   *Built 2026-11-27; unit-tested; one evening of bots on the scrim copy, see RESULT; the maps drawn on the client's
   zone maps and two of them looked at (Pennine, Jamtland); installed (`v0.1.14`); not played.* The owner, with the
   pool of M13.56 in the game: "For the 8v8 zone that are in the zone pool, could we make sure the navmesh has many
@@ -4028,6 +4048,7 @@ kept; a way for a dead player to tell the group "just die".
   loop at 97% of its rate; in Jamtland 21 of its 24 legs were walked, 7 of the 12 groups had a fight, the first
   101 to 270 seconds after setting off (173 in the middle), never two groups on one. No count of the same
   evening with two groups a realm there was taken to set beside it.
+  *Closed 2026-11-30: Played; four teams a realm in the 8v8 zone (six since M13.73).*
 - [ ] **M13.57** (S) With a companion at the wheel the group goes for what its player targets, and no group turns
   back into a dead end. *Built 2026-11-27 from the owner's evening in the Pennine Mountains; unit-tested (the
   two rules); the evening of bots of M13.58 ran with it; installed (`v0.1.14`); neither has been seen at work with a
@@ -4043,7 +4064,7 @@ kept; a way for a dead player to tell the group "just die".
   it came down that leg, turned away from the fight and walked back up. A group, the player's or a guild of
   bots, no longer turns back to a point that has no other way out: it goes round the fight (`PvpRoam.TurnsBack`).
   The maps of M13.58 leave four such points in nine zones.
-- [ ] **M13.56** (S) A pool of zones for the 8v8 zone, one drawn for each evening. *Built 2026-11-27; unit-tested;
+- [x] **M13.56** (S) A pool of zones for the 8v8 zone, one drawn for each evening. *Built 2026-11-27; unit-tested;
   evenings of bots on the scrim copy, see RESULT; installed (`v0.1.13`, with the pool of ten in the game's
   `pvp-weights.json`); a player's own evening with it (the draw kept from its last evening, the line that says which zone,
   `/8v8 go 8v8`, logging in on Agramon when it is not the 8v8 zone) not tried: for the owner.* RESULT: 3,583 unit
@@ -4075,6 +4096,7 @@ kept; a way for a dead player to tell the group "just die".
   Agramon's are, and their keeps and monsters (those at the starts are taken out, the others are not). Not built:
   a zone that changes while the evening is on (the groups in it would have to be moved when their fights are over,
   and the player's with them or after them): a day's work on the turn of the evening, not this.
+  *Closed 2026-11-30: The owner plays the 8v8 zone rotation (2026-11-30: 'maps rotate as I quit and rejoin').*
 - [x] **M13.55** (S) The Bonedancer bot plays the build of its catalog. *Built 2026-11-27; 16 matches in lanes;
   installed (`v0.1.12`).*
   The owner, playing a Bonedancer of `/8v8 ready bd`: "if I have the bone command and 2 healing pet (Summon
