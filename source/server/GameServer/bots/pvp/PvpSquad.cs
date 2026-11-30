@@ -959,6 +959,21 @@ namespace DOL.GS
         private Point3D _restCalledAt;
         private bool _restUntilFull;
 
+        /// <summary>Health, power and endurance full, a member that keeps a pulsing song or chant up excepted for the last two (PvpCalls.IsFullForRest).</summary>
+        private static bool IsFullForRest(GameBot member) =>
+            PvpCalls.IsFullForRest((int)member.HealthPercent, member.MaxMana > 0, (int)member.ManaPercent, member.EndurancePercent,
+                member.effectListComponent.GetSpellEffects().Any(effect => effect?.SpellHandler is { Spell.IsPulsing: true } handler && handler.Caster == member));
+
+        /// <summary>Whether somebody of the group carries a disease, poison or nearsight that a living member of its bots can take off (BotBrain.TryPvpRestCure).</summary>
+        private bool CurePending() =>
+            _allies.Any(ally => ally.IsAlive && PvpHealPlan.RestCure(ally.IsDiseased, ally.IsPoisoned, ally.effectListComponent.ContainsEffectForEffectType(eEffect.Nearsight)) is { } kind &&
+                _members.Any(bot => bot.IsAlive && kind switch
+                {
+                    eSpellType.CureDisease => bot.CureDisease != null || bot.CureDiseaseGroup != null,
+                    eSpellType.CurePoison => bot.CurePoison != null || bot.CurePoisonGroup != null,
+                    _ => bot.CureNearsight != null,
+                }));
+
         /// <summary>
         /// True while the group rests: the player called it (PvpCalls.RestStands), or a team of
         /// bots took it between two fights and somebody is still not full.
@@ -975,10 +990,12 @@ namespace DOL.GS
                 // (A rest of a team of bots lasts while somebody is not full, and for its first half minute while a timer
                 // is still to be cast again: a group that rests for its timers alone is full. BotBrain.RestsForItsTimers.)
                 bool stands = PvpCalls.RestStands(GameLoop.GameLoopTime, _restUntil, combat, moved) &&
-                    (!_restUntilFull || _members.Any(member => member.IsAlive &&
-                        (member.HealthPercent < 95 || member.MaxMana > 0 && member.ManaPercent < 95)) ||
+                    (!_restUntilFull || _members.Any(member => member.IsAlive && !IsFullForRest(member)) || CurePending() ||
                      GameLoop.GameLoopTime - _restSince < BotBrain.TimersHoldARestMilliseconds && _members.Any(member => member.IsAlive &&
                         member.Brain is BotBrain timers && timers.PvpLeastTimerShare() < BotBrain.TimerCastAgainBelowShare));
+                if (!stands && _restUntilFull && _restUntil != 0 && GameLoop.GameLoopTime < _restUntil && !combat && moved <= PvpCalls.RestEndsBeyond && _restCalledAt != null &&
+                    _members.FirstOrDefault(member => member.IsAlive) is { } voice)
+                    Call(voice, "answer", PvpCalls.RestedFull);
                 if (!stands)
                     _restUntil = 0;
                 return stands;
@@ -1014,9 +1031,9 @@ namespace DOL.GS
             _caller = caller;
             _restCalledAt = new Point3D(caller.X, caller.Y, caller.Z);
             RestsAt = null;   // (its companions are about their player as they follow it)
-            _restUntilFull = false;
+            _restUntilFull = true;
             _restSince = GameLoop.GameLoopTime;
-            _restUntil = GameLoop.GameLoopTime + PvpCalls.PlayerRestSeconds * 1_000L;
+            _restUntil = GameLoop.GameLoopTime + PvpCalls.PlayerRestUntilFullSeconds * 1_000L;
             _retreatUntil = 0;
             _calledOrder = null;
             _calledTarget = null;

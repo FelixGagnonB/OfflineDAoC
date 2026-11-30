@@ -38,6 +38,10 @@ namespace DOL.GS
         public readonly HashSet<GameBot> StoodAtRange = [];
         /// <summary>Drivers standing to let their group catch up on the road.</summary>
         public readonly HashSet<GameBot> DriversWaiting = [];
+        /// <summary>When the group last came to see an enemy (PvpOpening), who has had the move away over and the role written to the recording.</summary>
+        private long _sightedAt;
+        private readonly HashSet<GameBot> _awayDone = [];
+        private readonly HashSet<GameBot> _openingRecorded = [];
 
         /// <summary>Everybody in it, the player too.</summary>
         public IReadOnlyList<GameLiving> Members => Leader == null ? Bots : Bots.Cast<GameLiving>().Append(Leader).ToList();
@@ -50,6 +54,9 @@ namespace DOL.GS
             HungBack.Clear();
             StoodAtRange.Clear();
             DriversWaiting.Clear();
+            _awayDone.Clear();
+            _openingRecorded.Clear();
+            _sightedAt = 0;
         }
 
         /// <summary>
@@ -244,6 +251,18 @@ namespace DOL.GS
             bool sawBefore = SawEnemy;
             bool sighted = seen.Count > 0 && !sawBefore;
             SawEnemy = seen.Count > 0;
+            // The moment the enemy comes into sight each member is given a place of its own (PvpOpening); nobody stops.
+            PvpPositionWeights opening = PvpWeights.Of(members[0]).Position;
+            bool opens = seen.Count > 0 && contactTick == 0 && opening.OpeningMoves;
+            if (sighted)
+            {
+                _sightedAt = GameLoop.GameLoopTime;
+                _awayDone.Clear();
+                _openingRecorded.Clear();
+            }
+            double sinceSight = (GameLoop.GameLoopTime - _sightedAt) / 1000.0;
+            if (opens && places != null)
+                places = OpeningPlaces(members, places, goal, sinceSight, opening);
             foreach (GameBot bot in Bots)
             {
                 if (!bot.IsAlive || bot.IsCasting || bot.IsIncapacitated)
@@ -257,7 +276,7 @@ namespace DOL.GS
                         weights.HealsFirstBelowFor(bot.PvpBuild.Id, PvpMember.ClassOf(bot)) > 100;
                     int nearestSeen = (int)seen.Min(enemy => bot.GetDistanceTo(enemy));
                     // Before the first blow the whole back row stops at range and its fighters go on (PvpPositionWeights.BackRowStopsAt).
-                    if (weights.Position.BackRowStops(PvpMember.ArchetypeOf(bot) == PvpBuffArchetype.Melee, nearestSeen, contactTick != 0))
+                    if (!opening.OpeningMoves && weights.Position.BackRowStops(PvpMember.ArchetypeOf(bot) == PvpBuffArchetype.Melee, nearestSeen, contactTick != 0))
                     {
                         if (StoodAtRange.Add(bot))
                             PvpRecorder.Decision(bot, new { kind = "StopAtRange", score = nearestSeen }, [], null);
@@ -268,7 +287,7 @@ namespace DOL.GS
                         }
                         continue;
                     }
-                    if (weights.Position.HealerHangsBack(onlyHeals, nearestSeen,
+                    if (!opening.OpeningMoves && weights.Position.HealerHangsBack(onlyHeals, nearestSeen,
                             contactTick == 0 ? -1 : (GameLoop.GameLoopTime - contactTick) / 1000.0))
                     {
                         if (HungBack.Add(bot))
@@ -326,10 +345,59 @@ namespace DOL.GS
                     }
                 }
                 // The moment the enemy comes into sight the order to take the rows goes out at once.
-                if (!sighted && !turned && bot.IsMoving && GameLoop.GameLoopTime % 4_000 >= 1_000)
+                // A member that ran the other way is sent back in the moment that is over, not at the next turn of the four seconds.
+                bool comesBack = opens && PvpMember.ArchetypeOf(bot) != PvpBuffArchetype.Melee &&
+                    PvpOpening.AwayIsOver(PvpOpening.RoleOf(PvpOpening.Mix(bot.Name, _sightedAt), opening), sinceSight, opening) && _awayDone.Add(bot);
+                if (!sighted && !turned && !comesBack && bot.IsMoving && GameLoop.GameLoopTime % 4_000 >= 1_000)
                     continue;
                 bot.PathTo(places != null && places.TryGetValue(bot, out Vector3 place) ? place : goal, bot.MaxSpeed);
             }
+        }
+
+        /// <summary>
+        /// The row slots of <see cref="SpreadPlaces"/>, turned into a place for each member (PvpOpening): fighters short of
+        /// their slot by their own amount, healers and casters a standoff from the enemy, wide of each other, some of them
+        /// first running the other way. A shield fighter stays beside the member it guards.
+        /// </summary>
+        private Dictionary<GameBot, Vector3> OpeningPlaces(List<GameBot> members, Dictionary<GameBot, Vector3> slots, Vector3 enemyAt, double sinceSight,
+            PvpPositionWeights weights)
+        {
+            var own = new Vector2((float)members.Average(bot => bot.X), (float)members.Average(bot => bot.Y));
+            var enemy = new Vector2(enemyAt.X, enemyAt.Y);
+            Vector2 toward = enemy - own;
+            if (toward.LengthSquared() < 1)
+                return slots;
+            toward = Vector2.Normalize(toward);
+            var across = new Vector2(-toward.Y, toward.X);
+            var nav = PathfindingProvider.Instance;
+            var places = new Dictionary<GameBot, Vector3>(slots);
+            Vector3 Ground(Vector2 point, float z) =>
+                nav.GetFloorBeneath(members[0].CurrentZone, new Vector3(point.X, point.Y, 20_000), 20_000, nav.DefaultFilters) is { } floor && floor.Z < 19_999
+                    ? floor : new Vector3(point.X, point.Y, z);
+            foreach (GameBot bot in members)
+            {
+                if (!slots.TryGetValue(bot, out Vector3 slot) || Squad?.WardOf(bot) != null)
+                    continue;
+                uint mix = PvpOpening.Mix(bot.Name, _sightedAt);
+                var slotPoint = new Vector2(slot.X, slot.Y);
+                Vector2 point;
+                if (PvpMember.ArchetypeOf(bot) == PvpBuffArchetype.Melee)
+                    point = PvpOpening.FighterPlace(slotPoint, enemy, own, mix, weights);
+                else
+                {
+                    PvpOpeningRole role = PvpOpening.RoleOf(mix, weights);
+                    point = PvpOpening.BackPlace(enemy, own, Vector2.Dot(slotPoint - enemy, across), role, mix, sinceSight, weights);
+                    if (_openingRecorded.Add(bot))
+                        PvpRecorder.Decision(bot, new { kind = "Opening" + role, score = (int)Vector2.Distance(point, enemy) }, [], null);
+                }
+                places[bot] = Ground(point, slot.Z);
+            }
+            foreach (GameBot bot in members)
+            {
+                if (Squad?.WardOf(bot) is GameBot ward && places.TryGetValue(ward, out Vector3 beside))
+                    places[bot] = new Vector3(beside.X + toward.X * 100, beside.Y + toward.Y * 100, beside.Z);
+            }
+            return places;
         }
 
         /// <summary>Out of a fight, everybody goes to a point of the ground and stops there (a place off the road, to rest).</summary>

@@ -28,7 +28,7 @@ from pvp_batch import request  # noqa: E402  (the control-channel helper)
 DEFAULTS = {
     "Pairs": "alb-main:mid-main,mid-main:hib-main,alb-main:hib-main",
     "Matches": "20", "RealmRank": "1", "Limit": "300", "Vary": "0",
-    "BrainA": "squad", "BrainB": "squad",
+    "BrainA": "squad", "BrainB": "squad", "Roam": "0", "Lanes": "1",
 }
 
 
@@ -74,18 +74,24 @@ def main(argv):
     if not lanes["Ok"]:
         print("lane check failed:", lanes["Error"])
         return 1
-    begun = request(runtime, "scrim-start", Lanes="1", Copies="1", **options)
+    begun = request(runtime, "scrim-start", Copies="1", **options)
     if not begun["Ok"]:
         print("scrim-start failed:", (begun["Error"] or "")[:2000])
         return 1
-    print(f"{len(pairs)} lanes fighting, {options['Matches']} matches each, realm rank {options['RealmRank']}. In the game, as a GM:\n")
-    for lane, pair in zip(lanes["Data"], pairs):
-        (ax, ay), (bx, by) = [tuple(int(v) for v in lane[end].split(",")) for end in ("A", "B")]
-        height = int(lane["GroundMiddle"] or lane["GroundA"] or 0) + 100
-        print(f"  lane {lane['Lane']}  {pair.replace(':', ' against ')}:   /8v8 watch {lane['Lane']}     (or /jump to {(ax + bx) // 2} {(ay + by) // 2} {height} 200)")
-    print("\n  then /fly to hover over the fight. The groups start 3,000 units either side of that point and meet near it.")
-    print("  /8v8 watch also turns the feed on: each group's calls in your chat window (/8v8 feed off silences it).")
-    print("  Ctrl+C here ends the fights and removes the bots; the server stays up.\n", flush=True)
+    if options["Lanes"] != "1":
+        print("In the whole basin of Emain Macha (Roam=1: the groups roam from point to point). As a GM, hover over its middle:")
+        print("  /jump to 466042 333720 3698 200      (or /8v8 watch 0, then fly west)")
+        print("  then /fly. /8v8 feed on shows each group's calls in your chat window.")
+        print("  Ctrl+C here ends the fight and removes the bots; the server stays up.\n", flush=True)
+    else:
+        print(f"{len(pairs)} lanes fighting, {options['Matches']} matches each, realm rank {options['RealmRank']}. In the game, as a GM:\n")
+        for lane, pair in zip(lanes["Data"], pairs):
+            (ax, ay), (bx, by) = [tuple(int(v) for v in lane[end].split(",")) for end in ("A", "B")]
+            height = int(lane["GroundMiddle"] or lane["GroundA"] or 0) + 100
+            print(f"  lane {lane['Lane']}  {pair.replace(':', ' against ')}:   /8v8 watch {lane['Lane']}     (or /jump to {(ax + bx) // 2} {(ay + by) // 2} {height} 200)")
+        print("\n  then /fly to hover over the fight. The groups start 3,000 units either side of that point and meet near it.")
+        print("  /8v8 watch also turns the feed on: each group's calls in your chat window (/8v8 feed off silences it).")
+        print("  Ctrl+C here ends the fights and removes the bots; the server stays up.\n", flush=True)
 
     started = time.time()
     seen = {}

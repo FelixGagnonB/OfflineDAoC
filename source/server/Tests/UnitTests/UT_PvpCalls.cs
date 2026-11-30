@@ -226,6 +226,17 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void IsFullForRest_NeedsHealthPowerAndEnduranceExceptForATwister()
+        {
+            Assert.That(PvpCalls.IsFullForRest(100, true, 100, 100, false), Is.True);
+            Assert.That(PvpCalls.IsFullForRest(100, true, 60, 100, false), Is.False, "power not back");
+            Assert.That(PvpCalls.IsFullForRest(100, false, 0, 100, false), Is.True, "no power pool");
+            Assert.That(PvpCalls.IsFullForRest(100, true, 100, 50, false), Is.False, "endurance not back");
+            Assert.That(PvpCalls.IsFullForRest(100, true, 20, 10, true), Is.True, "a twister's power and endurance are spent by its song");
+            Assert.That(PvpCalls.IsFullForRest(80, true, 100, 100, true), Is.False, "health counts for a twister too");
+        }
+
+        [Test]
         public void RetreatIsACallOfItsOwnAndNotARegroup()
         {
             // The owner, 2026-11-21: "retreat: everyone stop doing what they do and follow me".

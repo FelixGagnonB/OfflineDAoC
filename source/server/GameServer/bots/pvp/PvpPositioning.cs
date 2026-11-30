@@ -344,6 +344,26 @@ namespace DOL.GS
         /// </summary>
         public int BackRowStopsAt { get; set; } = 3_200;
 
+        /// <summary>
+        /// On sighting the enemy nobody stops (PvpOpening): the back row and the healers that only heal are
+        /// not stopped at range (<see cref="BackRowStopsAt"/>, <see cref="HealerHangsBackAt"/>); each takes a
+        /// place of its own instead. The owner, 2026-11-29: "No one stops and waits." False = as before.
+        /// </summary>
+        public bool OpeningMoves { get; set; } = true;
+        /// <summary>The share of healers and casters (of a hundred) that run the other way first, and the share that take a flank.</summary>
+        public int OpeningAwayShare { get; set; } = 25;
+        public int OpeningFlankShare { get; set; } = 30;
+        /// <summary>How far from the enemy's middle the rest of the back row stands, and how much that varies from one member to the next.</summary>
+        public int OpeningStandoff { get; set; } = 1_700;
+        public int OpeningStandoffJitter { get; set; } = 350;
+        /// <summary>A flank is this many degrees off the line of approach.</summary>
+        public int OpeningFlankDegrees { get; set; } = 50;
+        /// <summary>A member that goes away runs this far, for this long, then comes back in.</summary>
+        public int OpeningAwayDistance { get; set; } = 1_000;
+        public double OpeningAwaySeconds { get; set; } = 3.5;
+        /// <summary>Fighters stop up to this far short of their slot, each by its own amount.</summary>
+        public int OpeningFighterStagger { get; set; } = 500;
+
         /// <summary>True for a healer or caster that should stop where it is before the first blow.</summary>
         public bool BackRowStops(bool fighter, int nearestEnemy, bool fightStarted) =>
             !fighter && !fightStarted && BackRowStopsAt > 0 && nearestEnemy < BackRowStopsAt;
