@@ -3509,7 +3509,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   - Every number in the styles is a first guess. Not built: a bad group's healers that do not
     follow their group; anything of a kind's play that only a player would notice.
   *Closed 2026-11-30: The owner, 2026-11-30: 'We can destroy bad group, sometime lose to casual and have a hard time vs elite.'*
-- [ ] **M12.7** (S) The player's group. *Built 2026-11-24; off unless the player turns it on.
+- [x] **M12.7** (S) The player's group. *Built 2026-11-24; off unless the player turns it on.
   The owner had it on in two fights of the evening of M12.8 and has not said how it looked.*
   `/8v8 lead on`: in a roam the
   seven fall back as one by themselves, as the teams of bots do, and say so in group chat four
@@ -3519,6 +3519,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   middle of the screen as well: "nah leave it in group chat". A call by the player for anything
   but the kite stands over it. The seven never break off by themselves. A loud call for a push:
   built with M12.8.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
 - [x] **M12.8** (M) The owner's first evening against the kinds, and what its recording showed.
   *The evening was played, 2026-11-24; what was built from it has passed the automated tests,
   and an evening of bots where bots can show it (where a call is, the join); what is said to a
@@ -3746,7 +3747,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   cloaks and shields.
   *Closed 2026-11-30: The player's group is its guild (M13.4, M13.64); the owner tried the guild part on 2026-11-30 and it worked.*
 
-- [ ] **M12.11** (S) A group left alone is left alone by every member. *Built the evening of
+- [x] **M12.11** (S) A group left alone is left alone by every member. *Built the evening of
   2026-11-24; automated tests only (the owner was on the server).* The owner, of the last
   fight of that evening: "A 2nd group ran by, but did not add. They just stood idle. Then at
   some point, they started to run away. Did my team attacked them? I feel like it ran through
@@ -3784,6 +3785,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     within 6,500 it gives that group to the player's companions as an enemy
     (`PlayerTakesItOn`). It is how the player picks whom the group takes on out of a fight;
     in one, a stray click or a tab brings eight more.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
 
 - [x] **M12.12** (S) A run, and a rest. *Built the evening of 2026-11-24; automated tests only.*
   - **The owner's last fight of the evening** ("We were running away from many mids group.
@@ -3948,7 +3950,7 @@ kept; a way for a dead player to tell the group "just die".
   other seven come as they were. The owner, 2026-11-29: realm rank is per character, so a new
   character starts at realm rank 1 (the player's points are credited to the character's own id in the roam, as
   in a scrim). Characters that already formed guilds of their own keep them; there is no merge yet.
-- [ ] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
+- [x] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
   rule); an evening of bots ran on the build; installed (`v0.1.16`); what a player's client shows has not been
   seen: an evening of bots has no client.* The owner: "we can see all enemies name / guild. Could we change that for the engine
   behavior, display the enemy realm rank instead? You can leave the guild name if you want." The game as it was
@@ -3959,7 +3961,8 @@ kept; a way for a dead player to tell the group "just die".
   bots and its companions keep their names. The lines that tell of a death ("... was just killed by ...") and
   of realm points name the dead as before, as the game does of players. `PvpRealWeights.EnemyNamesHidden`, on
   as built; off puts the names back.
-- [ ] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
   owner; built; unit-tested (the rule); installed (`v0.1.16`); the mending at login has not run with a
   player.* The owner: "My hero is using a shield that he cannot use. I just took it off to apply
   emblem and I cannot equip it anymore". A bot's gear is drawn without the item's list of classes, and
@@ -3970,7 +3973,8 @@ kept; a way for a dead player to tell the group "just die".
   begins at login the pieces it gave before, worn or carried, are mended and the player is told how many
   (`PvpPlayerReady.MendGear`). Nothing else of a piece changes. Bots draw their gear as before: what a bot
   wears it never takes off.
-- [ ] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
   on the scrim copy, see RESULT; installed (`v0.1.16`); not seen by the owner.* The
   owner: "could you change all bot large shield for small shield? They just need a shield to slam. The Midgard
   Troll large shield is bigger than the model, it's quite hilarious". The look only
@@ -3981,7 +3985,8 @@ kept; a way for a dead player to tell the group "just die".
   shield, gamebots and the companions of the game as it was are as before. RESULT: `audit-builds` now says each
   item's model and each shield's size; of the 19 builds with a shield, the 4 with a large one show model 59 at
   size 3, the 5 with a medium one are unchanged.
-- [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
   switch that is off as built; unit-tested; two evenings of bots on the scrim copy with the switch on, see
   RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; installed and turned
   on there (`v0.1.16`, `"SorcererCharms": true` in its `pvp-weights.json`); not played.* The owner: "I think the sorc never charm a pet", and then
@@ -4010,7 +4015,8 @@ kept; a way for a dead player to tell the group "just die".
   what it does to the balance of the realms (Albion's group of bots wins nine in
   ten in lanes as it is, and this gives it a pet the others have not), how it plays with a player, and whether
   the monster drawn should be one a Sorcerer would choose.
-- [ ] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
   rule); an evening of bots on the scrim copy, see RESULT; installed (`v0.1.15`); not seen by the owner.* The
   owner, on its Cleric: "I am not sure the rule to attack pet when caster are unable to cast worked. One of our
   caster had a druid grey pet and I just ran to it and auto-attack it". Its recording: a Druid's lynx youth went
@@ -4029,6 +4035,7 @@ kept; a way for a dead player to tell the group "just die".
   grey (56 blows hit, 9 missed). A healer that hits a grey pet does not heal until the pet is down or has turned
   away, as M13.51 has it; before, its heals came through the swing that was called off. How that plays is not
   known.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
 - [x] **M13.58** (S) More points and legs in the nine frontier zones, and four groups a realm in the 8v8 zone.
   *Built 2026-11-27; unit-tested; one evening of bots on the scrim copy, see RESULT; the maps drawn on the client's
   zone maps and two of them looked at (Pennine, Jamtland); installed (`v0.1.14`); not played.* The owner, with the
@@ -4049,7 +4056,7 @@ kept; a way for a dead player to tell the group "just die".
   101 to 270 seconds after setting off (173 in the middle), never two groups on one. No count of the same
   evening with two groups a realm there was taken to set beside it.
   *Closed 2026-11-30: Played; four teams a realm in the 8v8 zone (six since M13.73).*
-- [ ] **M13.57** (S) With a companion at the wheel the group goes for what its player targets, and no group turns
+- [x] **M13.57** (S) With a companion at the wheel the group goes for what its player targets, and no group turns
   back into a dead end. *Built 2026-11-27 from the owner's evening in the Pennine Mountains; unit-tested (the
   two rules); the evening of bots of M13.58 ran with it; installed (`v0.1.14`); neither has been seen at work with a
   player.* The owner: "my current group ignored an Albion group that was coming at us. I clicked on the albion
@@ -4064,6 +4071,7 @@ kept; a way for a dead player to tell the group "just die".
   it came down that leg, turned away from the fight and walked back up. A group, the player's or a guild of
   bots, no longer turns back to a point that has no other way out: it goes round the fight (`PvpRoam.TurnsBack`).
   The maps of M13.58 leave four such points in nine zones.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
 - [x] **M13.56** (S) A pool of zones for the 8v8 zone, one drawn for each evening. *Built 2026-11-27; unit-tested;
   evenings of bots on the scrim copy, see RESULT; installed (`v0.1.13`, with the pool of ten in the game's
   `pvp-weights.json`); a player's own evening with it (the draw kept from its last evening, the line that says which zone,
