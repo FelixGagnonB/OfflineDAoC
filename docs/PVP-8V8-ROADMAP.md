@@ -3873,6 +3873,20 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
+  2026-11-29 and merged (PR #23); first run 2026-11-30 on 8 of the play install's 34 recordings; read-only;
+  the numbers are not checked by hand yet and nothing in the bots depends on them.* It reads roam
+  recordings and compares the tiers (Bad to Elite) on three behaviours that tell a human group from a machine
+  one, instead of tuning by feel (M10.1): (1) the gap between a mez wearing off and the same team mezzing that
+  target again (a machine sits near 0); (2) what a group still does in a hopeless fight (own alive times three
+  at most their alive): the share of those seconds it kites, attacks and holds a kill target; (3) how many of
+  each side are alive when a group switches to Extend or Regroup. `pvp_humanlike.py <file-or-folder> [--json
+  out.json] [--max-mb N]`. First reading, with small samples: the Bad tier mezzes again after 0.37 s (median)
+  and, hopeless, keeps attacking (100%) and never leaves, where the Casual tier leaves 63% of the time; the
+  Seasoned, Sharp and Elite tiers have too few seconds to read (24 to 77). Groups leave at about even numbers
+  (ratio 0.88 to 1.0), where a human group leaves when behind. Not done: check the three measures against a
+  recording by hand; run it on more recordings (Sharp and Elite have almost none); collect human play to compare
+  with (the script's docstring promises it); decide what, if anything, to change in the tiers from it.
 - [ ] **M13.65** (S) The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
   `C:\Workspace\daoc-herald` (not in this repository); run locally on the 30 recordings of the play install, its
   tests pass (6); the Docker image has not been built or run (the owner was playing).* The owner: a webapp, maybe
