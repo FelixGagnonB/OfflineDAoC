@@ -5246,8 +5246,9 @@ namespace DOL.AI.Brain
                     }
 
                     // An 8v8 healer lifts nearsight from a caster or healer of its group (itself too)
-                    // once nobody is below 65% health and nobody is asleep: a fighter does not care, and
-                    // the cast is long (bots/pvp/PvpHealPlan.cs).
+                    // once nobody is below 65% health and it has no sleeper to wake (a healer with a cure for
+                    // mezz casts that first; one without, a Cleric, does not wait for the sleepers): a fighter
+                    // does not care, and the cast is long (bots/pvp/PvpHealPlan.cs).
                     if (spellToCast == null && (spellTarget == null || spellTarget.HealthPercent >= 65) && BotBody.IsPvpBot &&
                         BotBody.CureNearsight is { } cureNearsight &&
                         cureNearsight.CastTime <= PvpWeights.Of(BotBody).Heal.CureNearsightMaxCastTime && CheckHealSpell(cureNearsight))

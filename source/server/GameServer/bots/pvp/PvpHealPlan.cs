@@ -198,14 +198,18 @@ namespace DOL.GS
         public int AnytimeHealPercentOfBig { get; set; } = 50;
         /// <summary>
         /// Cure nearsight (owner, 2026-11-17: if the healers have it, it belongs on their list). It is
-        /// cast on a nearsighted caster or healer of the group once nobody is below 65% health and
-        /// nobody is asleep, and only a version that casts within this many milliseconds: the first one
+        /// cast on a nearsighted caster or healer of the group once nobody is below 65% health and a
+        /// healer with a cure for mezz has no sleeper to wake first, and only a version that casts within this many milliseconds: the first one
         /// takes six seconds, the second three and a half, and neither is shortened by dexterity.
-        /// 0 turns it off, and it is off: measured overnight over 192 matches, with it at 4,000
-        /// Albion won 45% of its matches against 65% without and Hibernia 48% against 62% (Midgard
-        /// 39% either way). The main Cleric cast it four times a match, 14 seconds not spent healing.
+        /// 0 turns it off. It was off from 2026-11-18: measured overnight over 192 matches, with it at
+        /// 4,000 Albion won 45% of its matches against 65% without and Hibernia 48% against 62%
+        /// (Midgard 39% either way). The main Cleric cast it four times a match, 14 seconds not spent
+        /// healing. On again at 4,000 since 2026-11-30, so that only the second version (3.5 seconds)
+        /// is cast and the first (6 seconds) is not. The owner, that day, of a fight in which a Cabalist
+        /// and a Theurgist stayed nearsighted from first blow to last: "Sorc, cleric, caster do need
+        /// to get cured during fight, when possible".
         /// </summary>
-        public int CureNearsightMaxCastTime { get; set; } = 0;
+        public int CureNearsightMaxCastTime { get; set; } = 4_000;
         /// <summary>
         /// A healer built to heal leaves waking a mezzed member to the group's control healer, as
         /// long as that one is able to act, and wakes the control healer itself. The owner,
