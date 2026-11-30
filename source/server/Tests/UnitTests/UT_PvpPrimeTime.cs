@@ -516,6 +516,23 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ARealmThatIsBehindGetsAStrongerTeamInThePlaceOfOneThatLoggedOff()
+        {
+            // The owner, 2026-11-30: "if an elite team are dominating, when one of the realm log off, another elite team would join".
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Bad, 2, 6), Is.EqualTo(PvpTeamKind.Elite), "behind by four");
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Decent, 1, 4), Is.EqualTo(PvpTeamKind.Strong), "behind by three");
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Decent, 3, 4), Is.EqualTo(PvpTeamKind.Decent), "level enough: its own kind");
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Elite, 0, 7), Is.EqualTo(PvpTeamKind.Elite), "never a weaker one");
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Strong, 0, 3), Is.EqualTo(PvpTeamKind.Strong), "the deficit is its own strength");
+            Assert.That(PvpTeamPool.ReplacementKind(PvpTeamKind.Hunter, 0, 9), Is.EqualTo(PvpTeamKind.Hunter), "a hunter is replaced by a hunter");
+            // With no team of the kind left, the nearest in strength comes, not any.
+            List<PvpGuildTeam> pool = PvpTeamPool.Generate(16, new Random(3));
+            var taken = pool.Where(team => team.ToRealm() == eRealm.Albion && team.ToProfile().Kind == PvpTeamKind.Elite).Select(team => team.Id).ToHashSet();
+            PvpGuildTeam next = PvpTeamPool.NextOut(pool, eRealm.Albion, PvpTeamKind.Elite, taken, new Random(1));
+            Assert.That(PvpTeamPool.StrengthOf(next.ToProfile().Kind), Is.GreaterThanOrEqualTo(3), "a strong or hunter team, not a bad one");
+        }
+
+        [Test]
         public void ATeamIsEightBuildsOfItsRealm()
         {
             foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })

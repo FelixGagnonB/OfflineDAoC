@@ -383,11 +383,39 @@ namespace DOL.GS
         public static PvpGuildTeam NextOut(IReadOnlyCollection<PvpGuildTeam> pool, eRealm realm, PvpTeamKind kind, IReadOnlySet<string> outOrGone, Random random,
             IReadOnlyList<string> backLater = null)
         {
+            // Of the kind asked for, else the nearest in strength (a realm with no elite team left gets a strong one before a bad one).
             List<PvpGuildTeam> free = pool.Where(team => team.ToRealm() == realm && !outOrGone.Contains(team.Id)).OrderBy(_ => random.Next()).ToList();
-            if ((free.FirstOrDefault(team => team.ToProfile().Kind == kind) ?? free.FirstOrDefault()) is { } fresh)
+            if ((free.FirstOrDefault(team => team.ToProfile().Kind == kind) ??
+                 free.OrderBy(team => Math.Abs(StrengthOf(team.ToProfile().Kind) - StrengthOf(kind))).FirstOrDefault()) is { } fresh)
                 return fresh;
             List<PvpGuildTeam> back = (backLater ?? []).Select(id => pool.FirstOrDefault(team => team.Id == id && team.ToRealm() == realm)).Where(team => team != null).ToList();
             return back.FirstOrDefault(team => team.ToProfile().Kind == kind) ?? back.FirstOrDefault();
+        }
+
+        /// <summary>How strong a kind of team is, for balancing the realms of a zone: 0 (bad) to 4 (elite, and the hunters).</summary>
+        public static int StrengthOf(PvpTeamKind kind) => kind switch
+        {
+            PvpTeamKind.Bad => 0,
+            PvpTeamKind.Clingy or PvpTeamKind.Adder => 1,
+            PvpTeamKind.Decent => 2,
+            PvpTeamKind.Strong => 3,
+            _ => 4,
+        };
+
+        /// <summary>
+        /// The kind of team that comes out in the place of one that logged off, so that no realm of the zone is left far behind. The
+        /// owner, 2026-11-30: "if an elite team are dominating, when one of the realm log off, another elite team would join to try
+        /// to balance". <paramref name="ownWithout"/> is the strength of the realm's teams in the zone with the leaving one gone,
+        /// <paramref name="strongestOther"/> that of the strongest other realm there. The leaving team's own kind, unless the realm
+        /// is behind by <paramref name="gap"/> or more, then the kind the deficit asks for (never a weaker one). A hunter is
+        /// replaced by a hunter.
+        /// </summary>
+        public static PvpTeamKind ReplacementKind(PvpTeamKind leaving, int ownWithout, int strongestOther, int gap = 3)
+        {
+            int deficit = strongestOther - ownWithout;
+            if (leaving == PvpTeamKind.Hunter || deficit < gap || deficit <= StrengthOf(leaving))
+                return leaving;
+            return Math.Min(4, deficit) switch { 4 => PvpTeamKind.Elite, 3 => PvpTeamKind.Strong, _ => leaving };
         }
 
         /// <summary>
