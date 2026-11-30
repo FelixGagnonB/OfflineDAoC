@@ -86,11 +86,11 @@ namespace DOL.GS
             7,
             [(eRealm.Midgard, 742628, 657113, true, 4, 0), (eRealm.Hibernia, 732664, 610976, false, 2, 1), (eRealm.Albion, 781664, 610976, false, 7, 5)]);
 
-        // Yggdra Forest (region 100, zone 112): 13 points, 37 legs of 9,899 to 25,239 units,
+        // Yggdra Forest (region 100, zone 112): 13 points, 36 legs (one that crossed water, 64% longer dry, left out, 2026-11-30) of 9,899 to 25,239 units,
         // Midgard in front of Arvakr Faste, the three starts 52,281 apart at the least.
         public static readonly PvpRoamMap YggdraForest = Zone("yggdra", "Yggdra Forest", "Yggdra", 100, 112,
             [(660128, 683512, "north-west field"), (667128, 704512, "Grallarhorn"), (681128, 683512, "north field"), (681128, 725512, "south field"), (688128, 704512, "middle"), (702128, 690512, "Arvakr"), (702128, 718512, "south-east field"), (716128, 704512, "east field"), (695128, 697512, "outer middle"), (695128, 711512, "second middle"), (681128, 697512, "third middle"), (702128, 704512, "inner east field"), (688128, 690512, "inner north field")],
-            [(1, 0), (1, 2), (1, 3), (1, 10), (2, 0), (2, 10), (2, 12), (4, 1), (4, 2), (4, 3), (4, 8), (4, 9), (4, 11), (4, 12), (5, 2), (5, 7), (5, 8), (5, 9), (5, 10), (5, 11), (5, 12), (6, 3), (6, 7), (6, 8), (6, 9), (6, 11), (7, 8), (7, 9), (7, 11), (8, 9), (8, 10), (8, 11), (8, 12), (9, 11), (9, 12), (10, 11), (10, 12)],
+            [(1, 0), (1, 2), (1, 10), (2, 0), (2, 10), (2, 12), (4, 1), (4, 2), (4, 3), (4, 8), (4, 9), (4, 11), (4, 12), (5, 2), (5, 7), (5, 8), (5, 9), (5, 10), (5, 11), (5, 12), (6, 3), (6, 7), (6, 8), (6, 9), (6, 11), (7, 8), (7, 9), (7, 11), (8, 9), (8, 10), (8, 11), (8, 12), (9, 11), (9, 12), (10, 11), (10, 12)],
             0,
             [(eRealm.Midgard, 700241, 682703, true, 5, 2), (eRealm.Hibernia, 660128, 718512, false, 1, 3), (eRealm.Albion, 716128, 732512, false, 6, 7)]);
 
@@ -102,11 +102,11 @@ namespace DOL.GS
             3,
             [(eRealm.Albion, 618712, 372019, true, 6, 7), (eRealm.Hibernia, 570016, 364024, false, 0, 1), (eRealm.Midgard, 591016, 413024, false, 2, 5)]);
 
-        // Forest Sauvage (region 1, zone 11): 14 points, 38 legs of 9,899 to 22,136 units,
+        // Forest Sauvage (region 1, zone 11): 14 points, 37 legs (one that crossed water with no dry way left out, 2026-11-30) of 9,899 to 22,136 units,
         // Albion in front of Caer Renaris, the three starts 43,943 apart at the least.
         public static readonly PvpRoamMap ForestSauvage = Zone("sauvage", "Forest Sauvage", "Sauvage", 1, 11,
             [(577016, 443560, "west field"), (584016, 464560, "south-west field"), (591016, 429560, "Renaris"), (598016, 450560, "middle"), (612016, 436560, "north-east field"), (612016, 464560, "south-east field"), (626016, 450560, "east field"), (591016, 443560, "outer middle"), (591016, 457560, "second middle"), (605016, 443560, "third middle"), (605016, 457560, "fourth middle"), (612016, 450560, "inner east field"), (584016, 450560, "inner west field"), (598016, 464560, "south field")],
-            [(0, 7), (0, 12), (1, 0), (1, 7), (1, 8), (1, 10), (1, 12), (1, 13), (2, 0), (2, 7), (2, 9), (2, 12), (3, 0), (3, 2), (3, 7), (3, 8), (3, 9), (3, 12), (3, 13), (4, 6), (4, 7), (4, 9), (5, 6), (5, 8), (5, 10), (5, 11), (5, 13), (6, 10), (6, 11), (7, 8), (7, 9), (7, 12), (7, 13), (8, 12), (8, 13), (9, 12), (10, 11), (10, 13)],
+            [(0, 7), (0, 12), (1, 0), (1, 7), (1, 8), (1, 10), (1, 12), (1, 13), (2, 0), (2, 7), (2, 9), (2, 12), (3, 0), (3, 2), (3, 7), (3, 8), (3, 9), (3, 12), (3, 13), (4, 7), (4, 9), (5, 6), (5, 8), (5, 10), (5, 11), (5, 13), (6, 10), (6, 11), (7, 8), (7, 9), (7, 12), (7, 13), (8, 12), (8, 13), (9, 12), (10, 11), (10, 13)],
             1,
             [(eRealm.Albion, 582677, 429821, true, 2, 0), (eRealm.Hibernia, 626016, 422560, false, 4, 6), (eRealm.Midgard, 626016, 471560, false, 5, 6)]);
 
