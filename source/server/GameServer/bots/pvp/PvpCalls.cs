@@ -215,10 +215,25 @@ namespace DOL.GS
         /// </summary>
         public const int PlayerRestSeconds = 120, RestEndsBeyond = 1_500;
 
+        /// <summary>A rest called by the player lasts until the group is full, but no longer than this.</summary>
+        public const int PlayerRestUntilFullSeconds = 300;
+
+        /// <summary>Health, power and endurance at or above this are full for a rest (regeneration crawls on the last points).</summary>
+        public const int RestFullPercent = 98;
+
+        /// <summary>
+        /// Whether a member is full for a rest: health always; power and endurance too, unless it keeps a pulsing song or
+        /// chant up (Bard, Skald, Minstrel, Paladin), which spends them as fast as they come back.
+        /// </summary>
+        public static bool IsFullForRest(int health, bool hasPower, int power, int endurance, bool twists) =>
+            health >= RestFullPercent && (twists || (!hasPower || power >= RestFullPercent) && endurance >= RestFullPercent);
+
         public static bool IsRestCall(string word) => (word ?? string.Empty).Trim().ToLowerInvariant() is "rest" or "sit" or "buff";
 
-        public const string Resting = "Resting: buffs first, then sitting down.";
+        public const string Resting = "Resting: buffs first, cures, then sitting down until everybody is full.";
         /// <summary>A companion, with its player at the wheel, of a timer of which a quarter is left (BotBrain.RestsForItsTimers): the rest is the player's to call.</summary>
+        /// <summary>Said when a rest the player called ends because everybody is full.</summary>
+        public const string RestedFull = "Rested: everybody is full and the buffs are up.";
         public const string TimersRunLow = "My timers run out soon: a rest, and I cast them again.";
 
         /// <summary>Whether a rest that was called still stands.</summary>
