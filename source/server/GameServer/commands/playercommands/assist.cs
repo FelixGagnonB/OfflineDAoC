@@ -138,6 +138,19 @@ namespace DOL.GS.Commands
                     }
                 }
 
+                // A companion bot of the player's group is an NPC, so the search among players never finds it:
+                // "/assist <name>" in a macro said "no one with that name around" for the group's own Blademaster.
+                // The owner, 2026-11-30. Members of the player's own group are looked up by name too.
+                GameLiving member = FindGroupMember(client.Player, args[1]);
+                if (member != null)
+                {
+                    if (!HasTarget(client, member))
+                        return;
+
+                    YouAssist(client, member.Name, member.TargetObject);
+                    return;
+                }
+
                 client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Players.Assist.MemberNotFound"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
                 return;
             }
@@ -435,6 +448,21 @@ namespace DOL.GS.Commands
 
             client.Out.SendMessage(LanguageMgr.GetTranslation(client.Account.Language, "Scripts.Players.Assist.SelectMember"), eChatType.CT_System, eChatLoc.CL_SystemWindow);
             return;
+        }
+
+        /// <summary>The member of the player's group with that name (its bots included), not the player; null for none.</summary>
+        public static GameLiving FindGroupMember(GamePlayer player, string name)
+        {
+            if (player.Group == null || string.IsNullOrWhiteSpace(name))
+                return null;
+
+            foreach (GameLiving member in player.Group.GetMembersInTheGroup())
+            {
+                if (member != player && member.IsAlive && member.Name.Equals(name, System.StringComparison.CurrentCultureIgnoreCase))
+                    return member;
+            }
+
+            return null;
         }
 
         private static bool HasTarget(GameClient client, GameLiving livingToCheck)
