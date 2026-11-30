@@ -3887,8 +3887,8 @@ kept; a way for a dead player to tell the group "just die".
   on snapshots. (7) The in-fight Cure Nearsight is on for Cure Nearsight II only (`CureNearsightMaxCastTime` 4,000);
   5 casts in a 9-minute evening, nearsighted share 3.0% against 5.7%; its win-rate cost is not measured. (8) The opening
   on sighting (`PvpOpening`, PR #23) had no entry: it is merged and tested by the owner in a basin fight.
-- [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: the 8v8 zone feels empty (`EightZoneGroups` 4 to 6 needs a load
-  check); a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
+- [x] **M13.73** (S) The 8v8 zone is fuller: `EightZoneGroups` 4 to 6 (2026-11-30; a load test on the scrim server with 24 guilds a realm: 60 teams, 18 and 144 bots in the 8v8 zone, 0.1 to 0.3 of a core, no tick fault). The cap is reached at 18 guilds a realm (a third of them).
+- [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
   2026-11-29 and merged (PR #23); first run 2026-11-30 on 8 of the play install's 34 recordings; read-only;

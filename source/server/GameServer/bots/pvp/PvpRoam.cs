@@ -545,7 +545,7 @@ namespace DOL.GS
 
         /// <summary>
         /// How many guilds of a realm are in the 8v8 zone: a third of those that are out, one at the least, and no more
-        /// than the settings say (PvpRealWeights.EightZoneGroups: two until 2026-11-27, four since). The owner, that day,
+        /// than the settings say (PvpRealWeights.EightZoneGroups: two until 2026-11-27, four until 2026-11-30, six since: 18 teams, 144 bots, took 0.3 of a core on the scrim server). The owner, that day,
         /// with twelve groups a realm of which two were in the 8v8 zone: "Could we try to run a little bit more teams, so
         /// roaming before a fight is a little bit shorter? Maybe 3 to 4 teams per realm?" Three of nine to eleven, four of
         /// twelve and more.
