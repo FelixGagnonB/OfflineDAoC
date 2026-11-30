@@ -17,8 +17,11 @@ namespace DOL.GS
         public const double LongerBy = 1.4;
         public const int PlusUnits = 500;
 
+        /// <summary>On unless switched off (control command dry-road On=0), to compare an evening with and without it.</summary>
+        public static bool Enabled { get; set; } = true;
+
         /// <summary>Whether this walker looks for a dry path first: an 8v8 bot out of a fight and out of the water.</summary>
-        public static bool Prefers(GameObject owner) => owner is GameBot { IsPvpBot: true, InCombat: false, PvpInWater: false };
+        public static bool Prefers(GameObject owner) => Enabled && owner is GameBot { IsPvpBot: true, InCombat: false, PvpInWater: false };
 
         /// <summary>Whether a dry path of that length is taken in place of the usual one of that length (0: the usual one found none).</summary>
         public static bool DetourIsFine(double dryLength, double usualLength) =>
