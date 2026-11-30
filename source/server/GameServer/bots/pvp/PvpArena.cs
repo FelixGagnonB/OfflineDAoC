@@ -147,7 +147,7 @@ namespace DOL.GS
                 group.AddMember(player);
             }
             var spawned = new List<GameBot>();
-            List<PvpRosterEntry> roster = PvpRoster.Load(AppContext.BaseDirectory, player.InternalID);
+            List<PvpRosterEntry> roster = PvpRoster.Load(AppContext.BaseDirectory, PvpRoster.OwnerOf(player));
             bool newcomers = false;
             for (int i = 0; i < builds.Count; i++)
             {
@@ -165,7 +165,7 @@ namespace DOL.GS
                     newcomers = true;
                 }
                 if (real)
-                    (bot.PvpRosterOwner, bot.PvpRosterPlace, bot.PvpPoints) = (player.InternalID, place, points);
+                    (bot.PvpRosterOwner, bot.PvpRosterPlace, bot.PvpPoints) = (PvpRoster.OwnerOf(player), place, points);
                 bot.Heading = player.Heading;
                 // A companion wears the guild of the player it is with (/8v8 guild).
                 if (!string.IsNullOrEmpty(player.GuildName))
@@ -184,7 +184,7 @@ namespace DOL.GS
                 lock (Bots) Bots.Add(bot);
             }
             if (newcomers)
-                PvpRoster.Save(AppContext.BaseDirectory, player.InternalID, roster);
+                PvpRoster.Save(AppContext.BaseDirectory, PvpRoster.OwnerOf(player), roster);
             GameBot buffbot = SpawnBuffbot(player.Realm, spawned.Cast<GameLiving>().Prepend(player).ToList(), player.CurrentRegionID, centre);
             all?.Add(buffbot);
             // The player's alchemist stands beside it and goes with it (PvpPotionSeller). The group plays without one that fails.

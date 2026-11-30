@@ -82,6 +82,18 @@ namespace DOL.GS.Commands
             : null;
 
         /// <summary>
+        /// Why a character cannot join the guild of that name with "/8v8 guild join"; null when it can. A second
+        /// character joins the guild the first formed and plays with the same seven companions (the roster is the guild's).
+        /// </summary>
+        public static string JoinProblem(string name, string guildItHas, bool aGuildHasIt, bool sameRealm, bool aTeamOfBotsHasIt, bool ithasCompanions) =>
+            !string.IsNullOrEmpty(guildItHas) ? $"You are in {guildItHas} already. (/gc quit leaves it.)"
+            : string.IsNullOrWhiteSpace(name) ? "/8v8 guild join <name> joins a guild you formed with another character, and plays with its companions."
+            : !aGuildHasIt || aTeamOfBotsHasIt ? $"There is no guild of yours called {name}."
+            : !sameRealm ? $"{name} is a guild of another realm."
+            : !ithasCompanions ? $"{name} has no companions yet: it is not a guild formed with /8v8 guild."
+            : null;
+
+        /// <summary>
         /// What a player has of this command where the game is played and not tried
         /// (docs/PVP-8V8-ROADMAP.md, M13). The owner, 2026-11-24: "I consider the /8v8 as testing
         /// commands, beside the 8v8 calls. Those need to stay in for sure. Same with the /8v8 to
@@ -103,6 +115,7 @@ namespace DOL.GS.Commands
         [
             "/8v8 ready [build]   your character becomes level 50 with that build's class, spec and gear (lists the builds without one)",
             "/8v8 guild [name]    forms your guild: your seven companions wear its name and your group goes by it",
+            "/8v8 guild join <name>   joins the guild another of your characters formed, and plays with its companions",
             "/8v8 guild lineup [name]   which eight your group is, from your next evening on",
             "/8v8 guild emblem    opens the emblem window: your guild's emblem, free, worn by you and your companions",
             "/8v8 call <push|regroup|hold|engage|extend|assist|control|retreat|rest|die>   your call to the group",
@@ -292,6 +305,33 @@ namespace DOL.GS.Commands
                                 kept => kept with { Lineup = PvpBuildCatalog.Groups.Contains(lineup) ? null : lineup.Id });
                         string has = PvpPlayerSettings.Get(System.AppContext.BaseDirectory, player.InternalID).Lineup ?? mine.First().Id;
                         Say(LineupAnswer(args.Length > 3 ? args[3] : null, lineup != null, has, mine.Select(group => $"{group.Id} ({string.Join(", ", group.BuildIds)})").ToList()));
+                        return;
+                    }
+                    // "/8v8 guild join <name>": this character joins the guild another of yours formed, and plays with its companions.
+                    if (args.Length > 2 && args[2].ToLowerInvariant() == "join")
+                    {
+                        string joinName = string.Join(" ", args.Skip(3)).Trim();
+                        Guild joined = string.IsNullOrWhiteSpace(joinName) ? null : GuildMgr.GetGuildByName(joinName);
+                        string rosterKey = joined == null ? null : PvpRoster.OwnerKey(player.InternalID, joined.Name);
+                        // A guild formed before it kept a roster still has its character's: the guild takes it now.
+                        if (rosterKey != null)
+                            PvpRoster.AdoptFromMembers(System.AppContext.BaseDirectory, rosterKey, PvpRoster.MembersOf(joined.Name));
+                        if (JoinProblem(joinName, player.GuildName, joined != null,
+                                joined?.Realm == player.Realm,
+                                joined != null && PvpTeamPool.Load(System.AppContext.BaseDirectory, PvpTeamPool.World)
+                                    .Any(team => string.Equals(team.Guild, joined.Name, System.StringComparison.OrdinalIgnoreCase)),
+                                rosterKey != null && PvpRoster.Load(System.AppContext.BaseDirectory, rosterKey).Count > 0) is { } joinProblem)
+                        {
+                            Say(joinProblem);
+                            return;
+                        }
+                        if (!joined.AddPlayer(player))
+                        {
+                            Say($"You could not join {joined.Name}.");
+                            return;
+                        }
+                        Say($"You are in {joined.Name}. Its companions are yours: the one of your class stands down and the others come with you from your next evening on (/8v8 evening). " +
+                            "Your realm rank stays this character's own: it starts from the rank it has earned, rank 1 for a new one.");
                         return;
                     }
                     string name = string.Join(" ", args.Skip(2)).Trim();
@@ -484,7 +524,7 @@ namespace DOL.GS.Commands
                 case "ranks":
                 {
                     static string Rank(long points) => $"{PvpRealmPoints.RankName(PvpRealmPoints.LevelFor(points))} ({points:N0})";
-                    System.Collections.Generic.List<PvpRosterEntry> mine = PvpRoster.Load(System.AppContext.BaseDirectory, player.InternalID);
+                    System.Collections.Generic.List<PvpRosterEntry> mine = PvpRoster.Load(System.AppContext.BaseDirectory, PvpRoster.OwnerOf(player));
                     Say($"In real fights you are at {Rank(PvpPlayerReady.RealPointsOf(player))}; your character stands at {PvpRealmPoints.RankName(player.RealmLevel)} now.");
                     mine = mine.Where(entry => entry.Build != PvpRealmPoints.PlayerBuild).ToList();
                     Say(mine.Count == 0 ? "You have no companions yet: they come with your first fight."
