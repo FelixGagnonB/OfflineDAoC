@@ -2336,6 +2336,8 @@ with the remaining milestone work"): the two distance targets are met or within 
 
 ## M8. Group tactics and adaptation
 
+*Status note, 2026-11-30: the boxes below are stale. The squad brain already makes the calls (push, extend, regroup, hold, retreat, assist) and estimates the fight, so M8.1 and M8.2 are built; M8.3 (Speed of Sound on retreat fixed, M13.71) and M8.5 are not.*
+
 - [ ] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
   power, control and cooldowns on both sides.
 - [ ] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
@@ -3873,6 +3875,35 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [x] **M13.71** (S) Work of 2026-11-30 from the owner's play session (PR #25; unit tests 3,605, scrim evening run). All
+  eight are tried in play except the water roads, whose effect is only seen in recordings (in-water snapshots 40 to 12).
+  (1) `/assist <name>` finds a group member, bots included (stock `/assist` only looked at real players). (2) Speed of Sound
+  on retreat only when worth it (`PvpRealmAbilities.RetreatIsWorthIt`: four or more alive and an enemy within 1,500), not
+  a rule of `/8v8 call retreat`. (3) Bots out of a fight walk round water (`PvpDryRoad`, `PvpLegWater`, control `dry-road`,
+  `source/tools/pvp_leg_water.py`); two legs that crossed lakes were removed. (4) Decent and Strong teams vary their
+  builds (`PvpLineup.MetaVariant`, `PvpBuildCatalog.PoolVariants`); guilds already in the pool keep their old builds.
+  (5) M11.4 in part: in the 8v8 zone a realm that is behind gets a stronger team when one logs off
+  (`PvpTeamPool.ReplacementKind`); the population that rises and thins is not built. (6) Recordings carry `sw` (in water)
+  on snapshots. (7) The in-fight Cure Nearsight is on for Cure Nearsight II only (`CureNearsightMaxCastTime` 4,000);
+  5 casts in a 9-minute evening, nearsighted share 3.0% against 5.7%; its win-rate cost is not measured. (8) The opening
+  on sighting (`PvpOpening`, PR #23) had no entry: it is merged and tested by the owner in a basin fight.
+- [x] **M13.73** (S) The 8v8 zone is fuller: `EightZoneGroups` 4 to 6 (2026-11-30; a load test on the scrim server with 24 guilds a realm: 60 teams, 18 and 144 bots in the 8v8 zone, 0.1 to 0.3 of a core, no tick fault). The cap is reached at 18 guilds a realm (a third of them).
+- [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
+  first); re-roll compositions of guilds already in the pool.
+- [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
+  2026-11-29 and merged (PR #23); first run 2026-11-30 on 8 of the play install's 34 recordings; read-only;
+  the numbers are not checked by hand yet and nothing in the bots depends on them.* It reads roam
+  recordings and compares the tiers (Bad to Elite) on three behaviours that tell a human group from a machine
+  one, instead of tuning by feel (M10.1): (1) the gap between a mez wearing off and the same team mezzing that
+  target again (a machine sits near 0); (2) what a group still does in a hopeless fight (own alive times three
+  at most their alive): the share of those seconds it kites, attacks and holds a kill target; (3) how many of
+  each side are alive when a group switches to Extend or Regroup. `pvp_humanlike.py <file-or-folder> [--json
+  out.json] [--max-mb N]`. First reading, with small samples: the Bad tier mezzes again after 0.37 s (median)
+  and, hopeless, keeps attacking (100%) and never leaves, where the Casual tier leaves 63% of the time; the
+  Seasoned, Sharp and Elite tiers have too few seconds to read (24 to 77). Groups leave at about even numbers
+  (ratio 0.88 to 1.0), where a human group leaves when behind. Not done: check the three measures against a
+  recording by hand; run it on more recordings (Sharp and Elite have almost none); collect human play to compare
+  with (the script's docstring promises it); decide what, if anything, to change in the tiers from it.
 - [ ] **M13.65** (S) The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
   `C:\Workspace\daoc-herald` (not in this repository); run locally on the 30 recordings of the play install, its
   tests pass (6); the Docker image has not been built or run (the owner was playing).* The owner: a webapp, maybe

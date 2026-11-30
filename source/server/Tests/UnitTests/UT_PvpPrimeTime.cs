@@ -122,7 +122,7 @@ namespace DOL.UnitTests
             // A third of a realm's guilds, two at the most as it is set, one at the least.
             Assert.That(PvpRoam.EightZoneGroups(8, 2), Is.EqualTo(2));
             // (Four at the most since 2026-11-27: three of nine to eleven, four of twelve.)
-            Assert.That(new PvpRealWeights().EightZoneGroups, Is.EqualTo(4));
+            Assert.That(new PvpRealWeights().EightZoneGroups, Is.EqualTo(6));
             Assert.That(PvpRoam.EightZoneGroups(8, 4), Is.EqualTo(2));
             Assert.That(PvpRoam.EightZoneGroups(9, 4), Is.EqualTo(3));
             Assert.That(PvpRoam.EightZoneGroups(11, 4), Is.EqualTo(3));
