@@ -93,6 +93,22 @@ namespace DOL.GS
             try
             {
                 PathfindingResult pathfindingResult = PathfindingProvider.Instance.GetPathStraight(zone, position, target, filters, rentedNodeBuffer);
+                // An 8v8 bot that is not fighting walks round water where the way round is not much longer (PvpDryRoad): in water it
+                // moves at half its speed and the player's character slower still, so a group that crosses a lake leaves its player.
+                if (filters == DefaultFilters && PvpDryRoad.Prefers(Owner))
+                {
+                    WrappedPathfindingNode[] dryNodes = ArrayPool<WrappedPathfindingNode>.Shared.Rent(MAX_PATH_NODES);
+                    try
+                    {
+                        PathfindingResult dry = PathfindingProvider.Instance.GetPathStraight(zone, position, target, PvpLegWater.DryFilters, dryNodes);
+                        if (PvpDryRoad.Takes(dry, dryNodes, pathfindingResult, rentedNodeBuffer, position))
+                        {
+                            Array.Copy(dryNodes, rentedNodeBuffer, Math.Min(dry.NodeCount, MAX_PATH_NODES));
+                            pathfindingResult = dry;
+                        }
+                    }
+                    finally { ArrayPool<WrappedPathfindingNode>.Shared.Return(dryNodes); }
+                }
                 // Not an 8v8 bot: its legs are short and were walked on the mesh, and the road route cost it a
                 // tenth of a second a time for two or three nodes, again at the next (26 of the 31 slow movement
                 // turns of an evening of bots, 2026-11-26: forty path queries each; whole groups at once in Emain

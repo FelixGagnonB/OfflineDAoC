@@ -225,5 +225,14 @@ namespace DOL.UnitTests
                 Assert.That(new PvpHealWeights { ResurrectInFight = false }.Raises(1_200, 1_500, 60, false, 90, 0, false), Is.False, "switched off");
             });
         }
+
+        [Test]
+        public void TheInFightNearsightCureIsOnForTheSecondVersionOnly()
+        {
+            // Cure Nearsight II casts in 3.5 seconds, the first in 6: the owner, 2026-11-30, "only Cure Nearsight II".
+            int limit = new PvpHealWeights().CureNearsightMaxCastTime;
+            Assert.That(3_500, Is.LessThanOrEqualTo(limit));
+            Assert.That(6_000, Is.GreaterThan(limit));
+        }
     }
 }

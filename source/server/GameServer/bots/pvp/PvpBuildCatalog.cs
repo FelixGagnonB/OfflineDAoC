@@ -171,6 +171,26 @@ namespace DOL.GS
                 ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "bonedancer-supp", "savage", "warrior"]),
         ];
 
+        /// <summary>
+        /// More compositions for the Decent and Strong teams of a prime-time evening (PvpLineup.MetaVariant), 2026-11-30, after the
+        /// owner: "work some group composition for the non elite, to add variety". They are not offered in the setup window. Each keeps the
+        /// main group's healers and speed class and changes its damage dealers; the assistant's picks from the builds there are,
+        /// and the owner's to correct.
+        /// </summary>
+        public static readonly IReadOnlyList<PvpGroupTemplate> PoolVariants =
+        [
+            new("alb-wiz", eRealm.Albion,
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "wizard-fire", "paladin", "armsman-polearm"]),
+            new("alb-merc", eRealm.Albion,
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "mercenary", "paladin", "armsman-polearm"]),
+            new("mid-sm", eRealm.Midgard,
+                ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "spiritmaster-dark", "savage", "warrior"]),
+            new("hib-champ", eRealm.Hibernia,
+                ["druid-regrowth", "druid-nurture", "bard", "hero", "champion", "blademaster", "eldritch-light", "enchanter-light"]),
+            new("hib-warden", eRealm.Hibernia,
+                ["druid-regrowth", "druid-nurture", "bard", "hero", "warden", "blademaster", "eldritch-light", "mentalist-light"]),
+        ];
+
         private static readonly Dictionary<string, PvpBuild> _byId =
             Builds.ToDictionary(build => build.Id, StringComparer.OrdinalIgnoreCase);
 

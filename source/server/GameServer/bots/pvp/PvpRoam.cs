@@ -3188,7 +3188,17 @@ namespace DOL.GS
                 .Select(same => (Id: same.Key, Left: same.Max(team => team.LeftAt)))
                 .Where(gone => PvpTeamPool.ComesBack((now - gone.Left) / 1000.0)).OrderBy(gone => gone.Left).Select(gone => gone.Id).ToList();
             string pool = _pool;
-            if (pool == null || PvpTeamPool.NextOut(PvpTeamPool.Load(AppContext.BaseDirectory, pool), leaving.Realm, leaving.Profile.Kind, taken, Random.Shared, back) is not { } guild)
+            // In the 8v8 zone the realms are kept level: a realm that is behind in strength gets a stronger team in the place of the one
+            // that left (PvpTeamPool.ReplacementKind).
+            PvpTeamKind kind = leaving.Profile.Kind;
+            if (leaving.Map == _eight)
+            {
+                int Strength(eRealm realm) => next.Where(team => team.Map == leaving.Map && team.Realm == realm && team.Profile != null)
+                    .Sum(team => PvpTeamPool.StrengthOf(team.Profile.Kind));
+                kind = PvpTeamPool.ReplacementKind(kind, Strength(leaving.Realm),
+                    new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(realm => realm != leaving.Realm).Max(Strength));
+            }
+            if (pool == null || PvpTeamPool.NextOut(PvpTeamPool.Load(AppContext.BaseDirectory, pool), leaving.Realm, kind, taken, Random.Shared, back) is not { } guild)
                 return false;
             {
                 PvpTeamProfile profile = guild.ToProfile();

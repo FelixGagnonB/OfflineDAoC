@@ -430,6 +430,8 @@ namespace DOL.GS
                     // The song a singer has running (its pulse, not what it last cast): a song can be begun and then lost.
                     song = bot.effectListComponent.GetPulseEffects().FirstOrDefault(pulse => pulse?.SpellHandler?.Spell is { IsHarmful: false } && !pulse.IsEnding && !pulse.IsEnded)?.SpellHandler.Spell.Name,
                     alive = bot.IsAlive, mez = bot.IsMezzed, stun = bot.IsStunned,
+                    // In water (PvpWater): a team that is out of a fight should not be (PvpDryRoad).
+                    sw = (bot as GameBot)?.PvpInWater == true ? true : (bool?)null,
                     root = bot.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff) ||
                            bot.effectListComponent.ContainsEffectForEffectType(eEffect.Snare),
                     mezImm = bot.effectListComponent.ContainsEffectForEffectType(eEffect.MezImmunity),

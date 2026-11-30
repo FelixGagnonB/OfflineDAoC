@@ -55,6 +55,9 @@ namespace DOL.GS
 
         /// <summary>Speed of Sound: on a called retreat with the enemy near, or with this many members rooted or snared in a fight.</summary>
         public bool SpeedOfSoundOnRetreat { get; set; } = true;
+        /// <summary>On a retreat it needs at least this many of the group alive (0: any), and the enemy within this of its fighters (0: any distance); see <see cref="PvpRealmAbilities.RetreatIsWorthIt"/>.</summary>
+        public int SpeedOfSoundRetreatMinAlive { get; set; } = 4;
+        public int SpeedOfSoundRetreatEnemyWithin { get; set; } = 1_500;
         public int SpeedOfSoundAtSlowed { get; set; } = 2;
         /// <summary>
         /// A member that is rooted or snared counts for that only when it needs its legs: a fighter
@@ -341,7 +344,7 @@ namespace DOL.GS
                 return false;
             return key switch
             {
-                SpeedOfSound => weights.SpeedOfSoundOnRetreat && view.Retreating ||
+                SpeedOfSound => weights.SpeedOfSoundOnRetreat && view.Retreating && RetreatIsWorthIt(view, weights) ||
                                 weights.SpeedOfSoundAtSlowed > 0 && view.MembersSlowed >= weights.SpeedOfSoundAtSlowed && !OnFewer(view, weights) ||
                                 weights.SpeedOfSoundToCloseBeyond > 0 && view.Order == PvpOrder.Push &&
                                 view.FightersFromEnemy > weights.SpeedOfSoundToCloseBeyond && !OnFewer(view, weights) ||
@@ -361,6 +364,17 @@ namespace DOL.GS
                 _ => false,
             };
         }
+
+        /// <summary>
+        /// Whether a retreat (called, or a group that breaks off) is worth Speed of Sound's thirty minutes: there is a group to
+        /// save (<see cref="PvpRealmAbilityWeights.SpeedOfSoundRetreatMinAlive"/>) and the enemy is on it, not already out of reach
+        /// (<see cref="PvpRealmAbilityWeights.SpeedOfSoundRetreatEnemyWithin"/>, by the fighters' distance to the nearest enemy).
+        /// The owner, 2026-11-30, of a won fight: the last two of the enemy, a healer and a Skald, and the Skald used it for the healer.
+        /// Not told (0 alive): as before.
+        /// </summary>
+        public static bool RetreatIsWorthIt(PvpAbilityView view, PvpRealmAbilityWeights weights) =>
+            view.MembersAlive == 0 || view.MembersAlive >= weights.SpeedOfSoundRetreatMinAlive &&
+            (weights.SpeedOfSoundRetreatEnemyWithin <= 0 || view.FightersFromEnemy <= weights.SpeedOfSoundRetreatEnemyWithin);
 
         /// <summary>The group fights fewer enemies than it has members alive: Speed of Sound is not for that (PvpRealmAbilityWeights.SpeedOfSoundNotToCloseOnFewer).</summary>
         private static bool OnFewer(PvpAbilityView view, PvpRealmAbilityWeights weights) =>

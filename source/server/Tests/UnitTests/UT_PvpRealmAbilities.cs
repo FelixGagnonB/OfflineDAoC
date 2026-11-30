@@ -176,6 +176,18 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void SpeedOfSoundOnARetreatNeedsAGroupToSaveAndAnEnemyOnIt()
+        {
+            // The owner, 2026-11-30: the last two of a lost fight, a healer and a Skald; the Skald used it for the healer.
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(retreating: true, membersAlive: 2, enemiesAlive: 8, fightersFromEnemy: 300)), Is.False, "two left: nothing to save");
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(retreating: true, membersAlive: 3, enemiesAlive: 8, fightersFromEnemy: 300)), Is.False);
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(retreating: true, membersAlive: 5, enemiesAlive: 8, fightersFromEnemy: 300)), Is.True, "a group runs with the enemy on it");
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(retreating: true, membersAlive: 8, enemiesAlive: 8, fightersFromEnemy: 3_000)), Is.False, "the enemy is already far");
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(retreating: true)), Is.True, "not told: as before");
+            Assert.That(Wanted(PvpRealmAbilities.SpeedOfSound, View(slowed: 2, membersAlive: 2, enemiesAlive: 8)), Is.True, "held by the legs is another rule");
+        }
+
+        [Test]
         public void AMemberThatIsHeldCountsForSpeedOfSoundOnlyWhenItNeedsItsLegs()
         {
             // The first Bard's, 2026-11-26: a Druid rooted where it healed, one fighter snared 450 units from its target.

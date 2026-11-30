@@ -250,6 +250,17 @@ namespace DOL.GS
                 case "roam-maps":
                     return PvpRoam.Maps();
 
+                // leg-water Region= X1= Y1= X2= Y2=: how much of the walked path between two points is water, as a team walks it
+                // (the usual filters) and with water left out (PvpLegWater). Read-only.
+                // dry-road On=0|1: whether 8v8 bots out of a fight path round water (PvpDryRoad); on at every start.
+                case "dry-road":
+                    PvpDryRoad.Enabled = Arg("On") != "0";
+                    return new { PvpDryRoad.Enabled };
+
+                case "leg-water":
+                    return PvpLegWater.Check(ushort.Parse(Arg("Region") ?? "200"), int.Parse(Arg("X1")), int.Parse(Arg("Y1")),
+                        int.Parse(Arg("X2")), int.Parse(Arg("Y2")));
+
                 case "nav-route":
                     return PvpScrim.RouteCheck(ushort.Parse(Arg("Region") ?? "200"), int.Parse(Arg("X1")), int.Parse(Arg("Y1")),
                         int.Parse(Arg("X2")), int.Parse(Arg("Y2")));
