@@ -1786,7 +1786,7 @@ namespace DOL.GS
                         List<PvpRoamMap> zones = oneZone || !Frontiers.Contains(map) && map != eight ? null
                             : everyZone ? Frontiers.Append(eight).Where(zone => zone != null).Distinct().ToList()
                             : EveningZones(map, prime, Random.Shared, eight);
-                        Start(2, player.InternalID, player, own, map, null, PvpTeamPool.Tonight(pool, prime, Random.Shared, player.Realm), PvpTeamPool.World, zones);
+                        Start(2, PvpRoster.OwnerOf(player), player, own, map, null, PvpTeamPool.Tonight(pool, prime, Random.Shared, player.Realm), PvpTeamPool.World, zones);
                         bool away = _teams.FirstOrDefault(team => team.Leader == player) is { Absent: true };
                         say($"Prime time{(zones is { Count: > 1 } ? " in " + string.Join(", ", zones.Select(zone => zone.Name)) + (away || elsewhere != null ? string.Empty : "; you are in " + map.Name) : " in " + map.Name)}: " +
                             $"{prime} groups of each realm are out, yours one of them, the others guilds of every kind. " +
@@ -1807,7 +1807,7 @@ namespace DOL.GS
                                 $"The 8v8 zone is {tonight.Name} tonight: /8v8 go 8v8 takes you and your group there.");
                         return;
                     }
-                    Start(2, player.InternalID, player, own, map);
+                    Start(2, PvpRoster.OwnerOf(player), player, own, map);
                     say($"The roam is on: two groups of each realm in {map.Name}, yours with you here. Kills earn realm points that are kept, " +
                         "no timer is reset, and a wipe puts your group back here (so does /release). Your group travels behind you until you " +
                         "target an enemy within sight or one attacks you; then it takes its rows and fights. /8v8 ranks, /8v8 stop.");
@@ -3352,7 +3352,8 @@ namespace DOL.GS
                         {
                             // On the character, and in the roster beside the companions.
                             player.GainRealmPoints(share, false);
-                            earned[(PvpRealmPoints.PlayerBuild, 0)] = share;
+                            // The player's own rank is the character's, kept under its own id; the companions' are the guild's (PvpRoster.OwnerOf).
+                            PvpRoster.Credit(AppContext.BaseDirectory, player.InternalID, new Dictionary<(string, int), long> { [(PvpRealmPoints.PlayerBuild, 0)] = share });
                         }
                         else if (member is GameBot bot)
                         {

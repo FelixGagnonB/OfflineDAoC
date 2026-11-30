@@ -3873,6 +3873,30 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+- [ ] **M13.65** (S) The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
+  `C:\Workspace\daoc-herald` (not in this repository); run locally on the 30 recordings of the play install, its
+  tests pass (6); the Docker image has not been built or run (the owner was playing).* The owner: a webapp, maybe
+  outside this repo, in Docker Desktop, reading all the recordings: top guilds by realm points, realm points
+  per guild per evening, guild rosters, guild against guild with the opponent's profile (bad, casual...).
+  Standard library only; it indexes `logs/roams/*.jsonl` into SQLite (new or grown files only; the index can be
+  thrown away) and serves Overview, Guilds, a guild (record, realm points per evening, roster with rank and
+  realm points, record against each guild and each profile), guild against guild, an evening (realm points
+  through it), and Stats (records, rivalries, results by profile and by build, leaderboards). Kills, realm
+  points, fights and wipes equal a recording's own `end` summary for all 36 teams of one session. It never
+  writes to the install; `docker-compose.yml` mounts the recordings and `pvp-rosters.json` read-only.
+  `source/tools/pvp_herald.py` (one static page) is superseded by it and can go.
+- [x] **M13.64** (S) One guild for all of a player's characters. *Built 2026-11-29; unit tests pass (8 of the
+  roster and command tests, the full set 3,593); the owner tried the guild part in a game on 2026-11-30 and it worked.* The owner: "If I create a druid,
+  I will have to create a new guild and there will be 7 new companion bots. It would be great if instead, it
+  joined that same guild and play with the existing companion bots." The roster (companions, their names and
+  realm points; not the player's own, which stay the character's) is kept under the guild's name when the character has a guild
+  (`PvpRoster.OwnerOf`), otherwise under the character as before; the first time a guild has none it takes
+  the roster of the character that formed it. A second character joins with `/8v8 guild join <name>` (same
+  realm; refused for a guild of bots or one with no companions), or by an ordinary `/gc invite`. The seat of
+  the joining character's class stands down (`SpawnCompanions` already leaves out the player's own class); the
+  other seven come as they were. The owner, 2026-11-29: realm rank is per character, so a new
+  character starts at realm rank 1 (the player's points are credited to the character's own id in the roam, as
+  in a scrim). Characters that already formed guilds of their own keep them; there is no merge yet.
 - [ ] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
   rule); an evening of bots ran on the build; installed (`v0.1.16`); what a player's client shows has not been
   seen: an evening of bots has no client.* The owner: "we can see all enemies name / guild. Could we change that for the engine

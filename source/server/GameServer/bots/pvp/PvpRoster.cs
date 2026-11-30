@@ -32,6 +32,67 @@ namespace DOL.GS
         public static PvpRosterEntry Find(IEnumerable<PvpRosterEntry> roster, string build, int place) =>
             roster.FirstOrDefault(entry => entry.Place == place && string.Equals(entry.Build, build, StringComparison.OrdinalIgnoreCase));
 
+        public const string GuildPrefix = "guild:";
+
+        /// <summary>
+        /// Whose roster a player's companions are kept under: the guild's when it has one (so a second
+        /// character of the same guild plays with the same seven), otherwise the character's own.
+        /// </summary>
+        public static string OwnerKey(string characterId, string guildName) =>
+            string.IsNullOrWhiteSpace(guildName) ? characterId : GuildPrefix + guildName.Trim().ToLowerInvariant();
+
+        /// <summary>
+        /// <see cref="OwnerKey"/> for a player. A guild with no roster yet takes over the one the character
+        /// has kept until now, so forming or joining a guild keeps its companions, names and realm points.
+        /// </summary>
+        public static string OwnerOf(GamePlayer player)
+        {
+            string key = OwnerKey(player.InternalID, player.GuildName);
+            if (key != player.InternalID && !Adopt(AppContext.BaseDirectory, player.InternalID, key))
+                AdoptFromMembers(AppContext.BaseDirectory, key, MembersOf(player.GuildName));
+            return key;
+        }
+
+        /// <summary>The ids of the characters in a guild, online or not; empty when it cannot be read.</summary>
+        public static List<string> MembersOf(string guildName)
+        {
+            try
+            {
+                Guild guild = GuildMgr.GetGuildByName(guildName);
+                return guild == null ? [] : DOLDB<DOL.Database.DbCoreCharacter>
+                    .SelectObjects(DOL.Database.DB.Column("GuildID").IsEqualTo(guild.GuildID)).Select(character => character.ObjectId).ToList();
+            }
+            catch (Exception)
+            {
+                return [];
+            }
+        }
+
+        /// <summary>
+        /// A guild that has no roster yet takes the first one a member of it has kept (a character that formed it and
+        /// has not played since the guild began to keep one). Returns true when it did.
+        /// </summary>
+        public static bool AdoptFromMembers(string folder, string key, IEnumerable<string> memberIds) =>
+            memberIds.Any(id => Adopt(folder, id, key));
+
+        /// <summary>The guild's roster becomes the character's when the guild has none yet. Returns true when it did.</summary>
+        public static bool Adopt(string folder, string characterId, string key)
+        {
+            if (string.IsNullOrEmpty(characterId) || key == characterId)
+                return false;
+            lock (Gate)
+            {
+                Dictionary<string, List<PvpRosterEntry>> all = ReadAll(folder);
+                if (all.TryGetValue(key, out List<PvpRosterEntry> held) && held.Count > 0)
+                    return false;
+                if (!all.TryGetValue(characterId, out List<PvpRosterEntry> own) || own.All(entry => entry.Build == PvpRealmPoints.PlayerBuild))
+                    return false;
+                // (The character's own earned points stay its own: a guild keeps the companions only.)
+                Save(folder, key, own.Where(entry => entry.Build != PvpRealmPoints.PlayerBuild).ToList());
+                return true;
+            }
+        }
+
         /// <summary>The companions kept for a character; empty when there are none, or the file cannot be read.</summary>
         public static List<PvpRosterEntry> Load(string folder, string owner)
         {
