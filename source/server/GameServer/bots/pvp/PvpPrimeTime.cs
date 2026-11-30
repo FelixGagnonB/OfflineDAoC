@@ -40,6 +40,8 @@ namespace DOL.GS
     public enum PvpLineup
     {
         Meta,
+        /// <summary>The realm's main group two times in three, else one of its other compositions (PvpBuildCatalog.Variants).</summary>
+        MetaVariant,
         NearMeta,
         Loose,
         Random,
@@ -79,8 +81,8 @@ namespace DOL.GS
             new(PvpTeamKind.Clingy, "casual, stays near others", 10, PvpCompany.Near, 90, true, 10, 39, PvpSkill.Casual, PvpLineup.Loose, false),
             // (Casual since 2026-11-24: at the level of a decent team it differed from one only in adding, which the owner found "a bit funky".)
             new(PvpTeamKind.Adder, "casual 8v8, adds", 10, PvpCompany.Alone, 80, true, 20, 49, PvpSkill.Casual, PvpLineup.NearMeta, false),
-            new(PvpTeamKind.Decent, "decent 8v8", 25, PvpCompany.Alone, 0, true, 30, 59, PvpSkill.Seasoned, PvpLineup.Meta, false),
-            new(PvpTeamKind.Strong, "strong 8v8", 20, PvpCompany.Alone, 0, true, 50, 79, PvpSkill.Sharp, PvpLineup.Meta, false),
+            new(PvpTeamKind.Decent, "decent 8v8", 25, PvpCompany.Alone, 0, true, 30, 59, PvpSkill.Seasoned, PvpLineup.MetaVariant, false),
+            new(PvpTeamKind.Strong, "strong 8v8", 20, PvpCompany.Alone, 0, true, 50, 79, PvpSkill.Sharp, PvpLineup.MetaVariant, false),
             new(PvpTeamKind.Elite, "elite 8v8", 10, PvpCompany.Alone, 0, true, 70, 95, PvpSkill.Elite, PvpLineup.Meta, true),
             new(PvpTeamKind.Hunter, "elite, hunts the zerg", 5, PvpCompany.Alone, 0, false, 70, 95, PvpSkill.Elite, PvpLineup.Meta, false, true),
         ];
@@ -239,6 +241,12 @@ namespace DOL.GS
             List<string> main = PvpBuildCatalog.Groups.First(group => group.Realm == realm).BuildIds.ToList();
             if (lineup == PvpLineup.Meta)
                 return main;
+            if (lineup == PvpLineup.MetaVariant)
+            {
+                // The main group two times in three, else another composition of the realm (the same to every team of the kind that draws it).
+                List<PvpGroupTemplate> variants = PvpBuildCatalog.Variants.Concat(PvpBuildCatalog.PoolVariants).Where(group => group.Realm == realm).ToList();
+                return variants.Count == 0 || random.Next(3) < 2 ? main : variants[random.Next(variants.Count)].BuildIds.ToList();
+            }
             List<PvpBuild> all = BuildsOf(realm);
             List<PvpBuild> healers = all.Where(build => Healers.Contains(build.Class)).ToList();
             List<PvpBuild> speed = all.Where(build => Speed.Contains(build.Class)).ToList();

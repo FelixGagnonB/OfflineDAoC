@@ -459,7 +459,8 @@ namespace DOL.UnitTests
             foreach (PvpTeamKind kind in new[] { PvpTeamKind.Decent, PvpTeamKind.Strong, PvpTeamKind.Elite })
             {
                 Assert.That(PvpTeamProfile.Of(kind).AddChancePercent, Is.Zero, kind.ToString());
-                Assert.That(PvpTeamProfile.Of(kind).Lineup, Is.EqualTo(PvpLineup.Meta), kind.ToString());
+                // (The owner, 2026-11-30: variety for the teams that are not elite; the elite play the main group.)
+                Assert.That(PvpTeamProfile.Of(kind).Lineup, Is.EqualTo(kind == PvpTeamKind.Elite ? PvpLineup.Meta : PvpLineup.MetaVariant), kind.ToString());
                 Assert.That(PvpTeamProfile.Of(kind).CountsHeads, Is.True, kind.ToString());
             }
             Assert.That(PvpTeamProfile.All.Where(profile => profile.KeepsToQuietGround).Select(profile => profile.Kind), Is.EqualTo(new[] { PvpTeamKind.Elite }));
@@ -494,6 +495,27 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void TheVariantsOfAMainGroupAreEightKnownBuildsOfTheirRealm()
+        {
+            foreach (PvpGroupTemplate group in PvpBuildCatalog.Variants.Concat(PvpBuildCatalog.PoolVariants))
+            {
+                Assert.That(group.BuildIds, Has.Count.EqualTo(8), group.Id);
+                foreach (string id in group.BuildIds)
+                    Assert.That(PvpBuildCatalog.Find(id), Is.Not.Null.And.Property("Class").Not.Null, $"{group.Id}: {id}");
+                Assert.That(group.BuildIds.Select(id => PvpBuildCatalog.RealmOf(PvpBuildCatalog.Find(id).Class)), Has.All.EqualTo(group.Realm), group.Id);
+            }
+            foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })
+            {
+                List<string> main = PvpBuildCatalog.Groups.First(group => group.Realm == realm).BuildIds.ToList();
+                List<List<string>> drawn = Enumerable.Range(0, 300).Select(seed => PvpTeamPool.Compose(realm, PvpLineup.MetaVariant, new Random(seed))).ToList();
+                int ofMain = drawn.Count(team => team.SequenceEqual(main));
+                Assert.That(ofMain, Is.InRange(150, 250), $"{realm}: the main group about two times in three");
+                Assert.That(drawn.Select(team => string.Join(",", team)).Distinct().Count(), Is.GreaterThan(1), $"{realm}: some variety");
+                Assert.That(drawn, Has.All.Count.EqualTo(8));
+            }
+        }
+
+        [Test]
         public void ATeamIsEightBuildsOfItsRealm()
         {
             foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })
@@ -514,7 +536,8 @@ namespace DOL.UnitTests
                         int healers = classes.Count(c => c is eCharacterClass.Cleric or eCharacterClass.Healer or eCharacterClass.Druid);
                         int speed = classes.Count(c => c is eCharacterClass.Minstrel or eCharacterClass.Skald or eCharacterClass.Bard);
                         Assert.That(healers, Is.InRange(1, 2), what);
-                        Assert.That(speed, Is.LessThanOrEqualTo(1), what);
+                        // (A variant may be the owner's old two-Bard group, hib-2bard.)
+                        Assert.That(speed, Is.LessThanOrEqualTo(lineup == PvpLineup.MetaVariant ? 2 : 1), what);
                         Assert.That(builds.GroupBy(id => id).Max(same => same.Count()), Is.LessThanOrEqualTo(2), what);
                         if (lineup == PvpLineup.NearMeta)
                         {
