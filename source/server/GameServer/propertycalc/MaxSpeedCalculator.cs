@@ -24,6 +24,26 @@ namespace DOL.GS.PropertyCalc
         public const double SPEED5 = 2.04;
         private const double SPRINT = 1.3;
 
+        /// <summary>Below this share of its health a monster, or a bot, limps.</summary>
+        public const double LIMPS_BELOW = 0.33;
+
+        /// <summary>
+        /// The share of its speed a hurt monster or bot keeps: all of it from a third of its health up, a fifth with none left.
+        /// <para>The server takes nothing from a player's speed for its health, but the player's own client does: the owner,
+        /// 2026-12-03, "I can't barely move when I have 5-10% hp left", and in six recorded evenings their character moved at
+        /// 20 to 45 units a second with 2 to 5% of its health and at 80 to 150 with 8 to 14% (191 is a run, 248 a sprint),
+        /// which is about this line. From 2026-11-17 an 8v8 bot did not limp ("players do not"), and on 2026-12-03 a Cleric
+        /// with 3% of its health sprinted away from the owner at 248.</para>
+        /// </summary>
+        public static double HurtSpeedShare(double healthShare)
+        {
+            // (Written so that a living with no health to speak of, 0 of 0, keeps its speed, as before.)
+            if (!(healthShare < LIMPS_BELOW))
+                return 1.0;
+
+            return 0.2 + Math.Max(0.0, healthShare) * (0.8 / LIMPS_BELOW);
+        }
+
         public override int CalcValue(GameLiving living, eProperty property)
         {
             if (living.IsCrowdControlled && living.effectListComponent.GetEffects().FirstOrDefault(x => x.GetType() == typeof(SpeedOfSoundECSEffect)) == null)
@@ -137,11 +157,9 @@ namespace DOL.GS.PropertyCalc
                     }
                 }
 
-                double healthPercent = living.Health / (double) living.MaxHealth;
-
-                // Monsters limp when hurt; players, and 8v8 bots, do not.
-                if (healthPercent < 0.33 && !GameBot.UsesPlayerRules(living))
-                    speedIncrease *= 0.2 + healthPercent * (0.8 / 0.33); // 33% HP = full speed, 0% HP = 20% speed
+                // Monsters limp when hurt, and so does every bot, an 8v8 bot too: a player's client makes its character
+                // limp by itself (HurtSpeedShare). 33% HP = full speed, 0% HP = 20% speed.
+                speedIncrease *= HurtSpeedShare(living.Health / (double) living.MaxHealth);
             }
 
             // An 8v8 bot in a fight sprints, as every player in one did (GameBot.PvpSprinting).
