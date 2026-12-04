@@ -1277,7 +1277,8 @@ Fixed, 8v8 bots only:
   a bot cannot cast for 3 seconds, as a player.
 - **Item +skill** counts, in weapon and magic lines (it counted for nothing).
 - **Dual wield** is recognised: the target's evade and block are halved.
-- **No limping** below a third of health.
+- **No limping** below a third of health. (Taken back on 2026-12-03, M13.74: a player's client makes its
+  character limp, so an 8v8 bot limps again.)
 - **Miss chance** by the player formula; template gear carries the to-hit bonus on both sides.
 - **Critical hits:** 10% base chance in melee and for list casters; a critical on a bot adds at
   most 50%.
@@ -3910,6 +3911,19 @@ kept; a way for a dead player to tell the group "just die".
   5 casts in a 9-minute evening, nearsighted share 3.0% against 5.7%; its win-rate cost is not measured. (8) The opening
   on sighting (`PvpOpening`, PR #23) had no entry: it is merged and tested by the owner in a basin fight.
 - [x] **M13.73** (S) The 8v8 zone is fuller: `EightZoneGroups` 4 to 6 (2026-11-30; a load test on the scrim server with 24 guilds a realm: 60 teams, 18 and 144 bots in the 8v8 zone, 0.1 to 0.3 of a core, no tick fault). The cap is reached at 18 guilds a realm (a third of them).
+- [x] **M13.74** (S) A hurt 8v8 bot limps, as the player's character does (2026-12-03; `v0.1.17`). The owner, of a Cleric
+  with 3% of its health that ran away from their Hero: "He was out running me", and "I can't barely move when I have
+  5-10% hp left". The recording: the Cleric sprinted at 248 units a second with 54 of 1,729 health; the owner, out of
+  reach of both Bards' endurance song and with 4 to 14 endurance, ran at 205 on average. The server takes nothing from a
+  player's speed for its health, but the player's client does: in six recorded evenings the owner's character moved at
+  20 to 45 with 2 to 5% of its health and at 80 to 150 with 8 to 14% (some 25 seconds in all; the client's own rule is
+  not known). Since 2026-11-17 an 8v8 bot was freed of the monsters' limp ("No limping", above), so only the player
+  limped. Now it limps as a monster does: all of its speed from 33% of its health up, a fifth with none left, sprint
+  and songs on top (`MaxSpeedCalculator.HurtSpeedShare`). It holds for the player's seven too. *Built; unit-tested
+  (3,607); an eight-minute evening of bots on the scrim copy, no fault: in combat a bot with under 5% of its health moved
+  at 55 in the middle (237 on the build before, in the owner's evening), with 5 to 10% at 89 (244), with 10 to 20% at 126
+  (243), with 20 to 33% at 171 (205), and unchanged above (5, 10, 60 and 48 seconds of bots in those four bands);
+  installed. Not played by the owner; what it does to who wins is not measured.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
