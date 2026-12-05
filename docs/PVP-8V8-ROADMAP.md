@@ -4152,7 +4152,10 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,953); two short evenings and seventy bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,953); three short evenings and seventy bot fights on the scrim copy (the third on the last
+  build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
+  Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
+  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
