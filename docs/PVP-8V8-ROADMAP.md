@@ -4174,7 +4174,7 @@ kept; a way for a dead player to tell the group "just die".
     Enhancement Cleric 63%, the two Healers half each. With a member under half its health a healer that was not
     casting a heal was most often kept from it (being hit: Druids 20%, Clerics 60%, Healers 34% and 64%; asleep or
     stunned: the Mending Healer 41%), standing with nothing begun 1 to 13% of those seconds. A group heal went to
-    0 to 2 members that needed half of it in 22 of 34: the instant one, used on one member in danger.
+    at most two members that needed half of it in 27 of 34.
     *Resists and misses* (the owner: "It does look somewhat high. I think I noticed something similar on my hero").
     A mez on an enemy that was neither asleep nor immune was resisted 40 times in 214 (19%); the recording writes
     an arrival on an immune enemy as a miss too, which is what made an area mez look resisted two times in three.
