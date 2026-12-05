@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using DOL.GS;
 
 namespace DOL.AI.Brain
@@ -72,9 +73,40 @@ namespace DOL.AI.Brain
         }
 
         protected override GameLiving CalculateNextAttackTarget() =>
+            PvpTurret.AppliesTo(Owner) ? PvpAttackTarget() :
             AnimistSingleTargetPolicy.AppliesTo(Owner)
                 ? AnimistSingleTargetPolicy.AssistTarget(Owner)
                 : base.CalculateNextAttackTarget();
+
+        /// <summary>8v8: an enemy in this turret's reach that is awake (bots/pvp/PvpTurret.cs); null when there is none.</summary>
+        protected GameLiving PvpAttackTarget()
+        {
+            if (Owner is not GameBot { Brain: BotBrain owner } || owner.PvpEnemies is not { } enemies || Body is not TurretPet { TurretSpell: { } spell })
+                return null;
+            int reach = spell.CalculateEffectiveRange(Body);
+            List<GameLiving> seen = GameLoop.GetListForTick<GameLiving>();
+            foreach (GameLiving enemy in enemies)
+            {
+                if (enemy.IsAlive && enemy.ObjectState == GameObject.eObjectState.Active && enemy.CurrentRegion == Body.CurrentRegion)
+                    seen.Add(enemy);
+            }
+            int members = seen.Count;
+            foreach (GameNPC npc in Body.GetNPCsInRadius((ushort) reach))
+            {
+                if (npc.IsAlive && npc.Brain is not BomberBrain && npc.Brain is IControlledBrain theirs &&
+                    theirs.GetLivingOwner() is { } master && enemies.Contains(master) && !seen.Contains(npc))
+                    seen.Add(npc);
+            }
+            var views = new List<PvpTurretView>(seen.Count);
+            for (int index = 0; index < seen.Count; index++)
+            {
+                GameLiving enemy = seen[index];
+                views.Add(new PvpTurretView((int) Body.GetDistanceTo(enemy), enemy.IsMezzed, enemy == owner.PvpKillTarget, index >= members,
+                    LivingHasEffect(enemy, spell)));
+            }
+            int chosen = PvpTurret.Choose(views, reach, IsMainPet, count => Util.Random(count - 1));
+            return chosen >= 0 ? seen[chosen] : null;
+        }
 
         protected override GameLiving FindTargetForDefensiveSpell(Spell spell)
         {

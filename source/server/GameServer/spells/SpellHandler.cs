@@ -1102,7 +1102,11 @@ namespace DOL.GS.Spells
 						if (Caster.IsBeingInterrupted)
 							CastState = eCastState.Interrupted;
 						else
+						{
+							// The 8v8 recorder: a cast that was asked for and never began (its start is recorded before this check).
+							PvpRecorder.CastStopped(Caster, this, PvpRecorder.WhyNotBegun(this));
 							CastState = eCastState.Cleanup;
+						}
 					}
 
 					break;

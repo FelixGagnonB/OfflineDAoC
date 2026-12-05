@@ -4070,6 +4070,26 @@ kept; a way for a dead player to tell the group "just die".
     An evening of seven minutes on the scrim copy (18 guilds out): its 27 guilds that named a fighting Warden name
     the healing one, the 14 members that had been out kept their names and realm points, and no roster has a place
     twice. One group of casters was out and did not fall back in that time.
+  - **The Animist's turrets shoot what is in their reach.** The owner, 2026-12-05: "we have to review the Hibernia
+    mentalist and animist shrooms placement". A cast that was asked for and never began left no reason in a recording;
+    it does now (`PvpRecorder.WhyNotBegun`), and a turret's place is recorded (`plant`). In four bot fights 253 of a
+    damage turret's 331 shots and 415 of the main turret's 460 never began: a turret took its target as a monster's pet
+    does, from a list of whoever had been near, and it cannot walk. Now it shoots only at an enemy in its reach
+    (1,000) that is awake (`PvpTurret`): the main turret at the group's kill target when that is in reach and
+    otherwise the nearest, a damage turret at one of those in reach by chance, as it always has.
+    The **placement** was replayed over 61 recorded turrets against six other places (at the Animist's feet, among its
+    own healers and casters, toward the nearest enemy, in the middle of the enemies): where it is put now, toward the
+    kill target and 600 short of it, had an awake enemy in reach for 71% of a turret's time against Midgard's main
+    group and 82% against Albion's; the best of the others, the middle of the enemies within 2,000, 77% and 83%. Left
+    as it is. (A replay: the enemy is taken to move as it did.)
+    The **resistance vents** went: against players one is planted only where three of the group stand in its reach
+    of 350 (`AnimistShroomPlanner.VentWorthPlanting`). The eight planted in four fights had 0.2 of the group in reach
+    on average and nobody for 85% of their two minutes.
+    Four bot fights at each step (two against Midgard's main group, two against Albion's), the Animist's damage a
+    minute: 1,345 before (damage turrets 630, main turret 142, itself 573); 1,890 with the targets; 2,528 with the
+    vents gone as well (1,315, 637 and 575). No sleeping enemy was woken by a turret in any of the twelve. Not
+    watched by the owner; a group that falls back leaves its turrets behind (an enemy in reach about half the time,
+    wherever they were put), and nothing was done about that.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4078,7 +4098,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,946); two short evenings and thirty bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,948); two short evenings and forty-six bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings

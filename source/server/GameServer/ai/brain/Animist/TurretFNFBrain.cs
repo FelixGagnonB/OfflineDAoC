@@ -117,6 +117,9 @@ namespace DOL.AI.Brain
 
         protected override GameLiving CalculateNextAttackTarget()
         {
+            if (PvpTurret.AppliesTo(Owner))
+                return PvpAttackTarget();
+
             if (AnimistSingleTargetPolicy.AppliesTo(Owner))
                 return base.CalculateNextAttackTarget();
 

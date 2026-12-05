@@ -222,7 +222,11 @@ namespace DOL.GS
                         entry.Turret.TurretSpell?.SpellType == family &&
                         AnimistShroomPlanner.StillCovers(entry.ExpiresAt, now) &&
                         Vector3.Distance(Position(entry.Turret), ventSpot) <= PlantSpacing);
-                    if (!covered && Affordable(bot, candidate.Spell) && CanPlantAt(bot, ventSpot))
+                    int reach = Math.Max(100, Payload(candidate.Spell)?.Radius ?? 350);
+                    int there = !bot.IsPvpBot || bot.Group == null ? 0 : bot.Group.GetMembersInTheGroup().Count(member =>
+                        member?.IsAlive == true && member.CurrentRegion == bot.CurrentRegion && Vector3.Distance(Position(member), ventSpot) <= reach);
+                    if (!covered && AnimistShroomPlanner.VentWorthPlanting(bot.IsPvpBot, there) &&
+                        Affordable(bot, candidate.Spell) && CanPlantAt(bot, ventSpot))
                     {
                         vent = candidate;
                         break;

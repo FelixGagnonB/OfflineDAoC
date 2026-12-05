@@ -166,6 +166,17 @@ namespace DOL.GS
         /// </summary>
         public const int MainLeftBehindAgainstPlayers = 2500;
 
+        /// <summary>
+        /// 8v8: a resistance vent is planted only where this many of the group stand in its reach (350). Against monsters a
+        /// group stands at its camp and the vent is kept up; a group of eight against players moves. In four bot fights of
+        /// 2026-12-05 the eight vents an Animist planted (three seconds and about sixty power each) had 0.2 of its group in
+        /// their reach on average, and nobody for 85% of the two minutes they stand.
+        /// </summary>
+        public const int VentMembersAgainstPlayers = 3;
+
+        public static bool VentWorthPlanting(bool againstPlayers, int membersInItsReach) =>
+            !againstPlayers || membersInItsReach >= VentMembersAgainstPlayers;
+
         public static bool MovesMain(bool againstPlayers, bool targetInItsReach, double distanceToOwner) =>
             againstPlayers ? distanceToOwner > MainLeftBehindAgainstPlayers : !targetInItsReach;
 

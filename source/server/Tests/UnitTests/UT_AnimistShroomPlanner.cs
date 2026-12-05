@@ -111,6 +111,17 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AgainstPlayersAVentIsPlantedOnlyWhereTheGroupStands()
+        {
+            // Four bot fights of 2026-12-05: eight vents with 0.2 of the group in their reach on average, nobody for 85% of their time.
+            Assert.That(VentWorthPlanting(againstPlayers: true, membersInItsReach: 0), Is.False);
+            Assert.That(VentWorthPlanting(true, VentMembersAgainstPlayers - 1), Is.False);
+            Assert.That(VentWorthPlanting(true, VentMembersAgainstPlayers), Is.True);
+            // Monsters: a group stands at its camp, and the vent is kept up as before.
+            Assert.That(VentWorthPlanting(againstPlayers: false, membersInItsReach: 0), Is.True);
+        }
+
+        [Test]
         public void AgainstPlayersTheMainTurretStaysWhereItWasPlanted()
         {
             // Monsters: moved whenever its target is out of its reach.
