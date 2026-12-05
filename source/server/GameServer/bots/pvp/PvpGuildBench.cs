@@ -37,6 +37,17 @@ namespace DOL.GS
         public const int MostOfAClass = 2;
 
         /// <summary>
+        /// One Warden in a group and one Friar, whatever their builds. The owner, 2026-12-05, of two Wardens in a group: "Should
+        /// not happen, same for friar."
+        /// </summary>
+        public static int MostOf(eCharacterClass characterClass) =>
+            characterClass is eCharacterClass.Warden or eCharacterClass.Friar ? 1 : MostOfAClass;
+
+        /// <summary>True when a group of these builds can take one more of this class.</summary>
+        public static bool HasRoomFor(IEnumerable<string> builds, eCharacterClass characterClass) =>
+            builds.Count(id => PvpBuildCatalog.Find(id)?.Class == characterClass) < MostOf(characterClass);
+
+        /// <summary>
         /// The elite teams and the hunters have two more than their eight ("core plus a small bench of two, so they stay close
         /// to the main group"), every other guild three; a decent or strong guild one in three times a second healer of the
         /// other kind besides.
@@ -147,44 +158,40 @@ namespace DOL.GS
             List<int> Shuffled(Func<int, bool> which) =>
                 Enumerable.Range(0, members.Count).Where(index => !picked.Contains(index) && which(index)).OrderBy(_ => random.Next()).ToList();
             eCharacterClass ClassOf(int index) => PvpBuildCatalog.Find(members[index])?.Class ?? eCharacterClass.Unknown;
-            void Take(Func<int, bool> which, int count)
+            bool Fits(int index) => picked.Count(other => ClassOf(other) == ClassOf(index)) < MostOf(ClassOf(index));
+            void Take(Func<int, bool> which, int count, bool whoever = false)
             {
-                foreach (int index in Shuffled(which).Take(Math.Max(0, Math.Min(count, GroupSize - picked.Count))))
+                foreach (int index in Shuffled(which))
+                {
+                    if (count <= 0 || picked.Count >= GroupSize)
+                        break;
+                    if (!whoever && !Fits(index))
+                        continue;
                     picked.Add(index);
+                    count--;
+                }
             }
 
             PvpRealmCore core = CoreOf(realm);
             if (core != null && KeepsCore(lineup))
             {
                 foreach (string id in core.Always)
-                    Take(index => Same(members[index], id), 1);
+                    Take(index => Same(members[index], id), 1, whoever: true);
                 Take(index => core.SecondHealer.Any(id => Same(members[index], id)), core.SecondHealer.Count > 0 ? 1 : 0);
                 Take(index => IsFighter(members[index]), FightersAtLeast - picked.Count(index => IsFighter(members[index])));
                 // The other seats: nobody who heals for the group (the core has its healers), unless there is nobody else.
-                bool Seat(int index) => !HealerClasses.Contains(ClassOf(index)) && !core.SecondHealer.Any(id => Same(members[index], id));
-                foreach (int index in Shuffled(Seat))
-                {
-                    if (picked.Count >= GroupSize)
-                        break;
-                    if (picked.Count(other => ClassOf(other) == ClassOf(index)) < MostOfAClass)
-                        picked.Add(index);
-                }
+                Take(index => !HealerClasses.Contains(ClassOf(index)) && !core.SecondHealer.Any(id => Same(members[index], id)), GroupSize);
             }
             else
             {
                 Take(index => HealerClasses.Contains(ClassOf(index)), lineup == PvpLineup.Random ? 1 : 2);
                 if (lineup != PvpLineup.Random)
                     Take(index => SpeedClasses.Contains(ClassOf(index)), 1);
-                foreach (int index in Shuffled(index => !HealerClasses.Contains(ClassOf(index)) || lineup == PvpLineup.Random))
-                {
-                    if (picked.Count >= GroupSize)
-                        break;
-                    if (picked.Count(other => ClassOf(other) == ClassOf(index)) < MostOfAClass)
-                        picked.Add(index);
-                }
+                Take(index => !HealerClasses.Contains(ClassOf(index)) || lineup == PvpLineup.Random, GroupSize);
             }
-            // Short of eight (a guild with too many of one class): anybody who is left.
-            Take(_ => true, GroupSize - picked.Count);
+            // Short of eight (a guild with too many of one class): whoever fits, then anybody who is left.
+            Take(_ => true, GroupSize);
+            Take(_ => true, GroupSize, whoever: true);
             picked.Sort();
             return picked;
         }

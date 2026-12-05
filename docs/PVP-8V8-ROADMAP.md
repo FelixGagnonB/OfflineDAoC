@@ -4024,8 +4024,18 @@ kept; a way for a dead player to tell the group "just die".
     bladeturn, without it 5. Three fights say that both heal as healers, not which pair is better.
   - Also: a one-handed sword build was given its sword twice and the second was refused with an error in the log
     (`savage-sword`, twice in that evening); it is given once now.
+  - **One Warden, one Friar.** The owner, of two Wardens in a group: "Should not happen, same for friar." No group is
+    made with two, and a guild that has two on its list is out with one (`PvpGuildBench.MostOf`); a guild with the
+    healing one out has no fighting one beside it. Unit-tested over every kind of group.
+  - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
+    at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
+    higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
+    is told the stronger of two debuffs of a kind now (`BotBrain.ServantDebuffStrength`; every Necromancer bot, not
+    only the 8v8 ones). Three bot fights each: the Deathsight build cast the one of 201 six times (5 landed), the
+    Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
+    instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,956); a four-minute evening and twelve bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,958); a four-minute evening and eighteen bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings

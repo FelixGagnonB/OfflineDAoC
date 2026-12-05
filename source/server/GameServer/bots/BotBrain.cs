@@ -4223,9 +4223,11 @@ namespace DOL.AI.Brain
             // One command per servant line (the highest learned rank of each payload kind), so every line gets used.
             // Taking the four highest-level commands overall kept out the lower-level area debuffs (Shroud of
             // Affliction, Vortex of Anguish) whenever damage lines had higher ranks (owner report 2026-10-15).
+            // (Of two debuffs of a kind the stronger one, not the one of the higher level: ServantDebuffStrength.)
             Spell[] best = commands
                 .GroupBy(ServantCommandKind)
-                .Select(line => line.OrderByDescending(spell => spell.Level).ThenByDescending(spell => spell.SubSpellID).First())
+                .Select(line => line.OrderByDescending(spell => ServantDebuffStrength(SkillBase.GetSpellByID(spell.SubSpellID)))
+                    .ThenByDescending(spell => spell.Level).ThenByDescending(spell => spell.SubSpellID).First())
                 .ToArray();
             if (best.Length == 0)
                 return false;
@@ -4307,6 +4309,14 @@ namespace DOL.AI.Brain
         public static bool IsServantDebuff(Spell payload) =>
             payload.SpellType == eSpellType.SpeedDecrease ||
             payload.SpellType.ToString().Contains("Debuff", StringComparison.Ordinal);
+
+        /// <summary>
+        /// How strong a servant's debuff is, to pick between two of a kind. The Necromancer has an armor factor debuff in its
+        /// base line (59 at level 49) and one in the Deathsight specialization (201 at 40, 153 at 30); the higher level was
+        /// taken, and in the bot fights of 2026-12-04 and 05 the servant cast the one of 59 seventy-four times and the other
+        /// once. The owner, 2026-12-05: "Regarding necromancer, does it have the AF debuff?" 0 for what is not a debuff.
+        /// </summary>
+        public static double ServantDebuffStrength(Spell payload) => payload != null && IsServantDebuff(payload) ? Math.Abs(payload.Value) : 0;
 
         private SpellLine ResolveKnownSpellLine(Spell spell)
         {

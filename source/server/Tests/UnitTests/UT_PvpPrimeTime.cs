@@ -640,6 +640,39 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void NoGroupHasTwoWardensOrTwoFriars()
+        {
+            // The owner, 2026-12-05, of two Wardens in a group: "Should not happen, same for friar."
+            int Of(IEnumerable<string> builds, eCharacterClass characterClass) => builds.Count(id => PvpBuildCatalog.Find(id).Class == characterClass);
+            // A group as it is made, of every kind.
+            foreach (PvpLineup lineup in Enum.GetValues<PvpLineup>())
+            for (int seed = 0; seed < 300; seed++)
+            {
+                Assert.That(Of(PvpTeamPool.Compose(eRealm.Hibernia, lineup, new Random(seed)), eCharacterClass.Warden), Is.LessThanOrEqualTo(1), $"{lineup} {seed}");
+                Assert.That(Of(PvpTeamPool.Compose(eRealm.Albion, lineup, new Random(seed)), eCharacterClass.Friar), Is.LessThanOrEqualTo(1), $"{lineup} {seed}");
+            }
+            // A guild that has both builds on its list is out with one of them: with the healing one, no fighting one.
+            List<string> hib = ["druid-nurture", "bard", "druid-regrowth", "hero", "blademaster", "blademaster", "eldritch-light", "enchanter-light",
+                "warden-regrowth", "warden", "warden-battle", "champion"];
+            List<string> alb = ["cleric-enhance", "sorcerer-mind", "minstrel", "paladin", "cleric-rejuv", "armsman-polearm", "theurgist-air", "cabalist-tri",
+                "friar-rejuv", "friar-staff", "mercenary"];
+            foreach (PvpLineup lineup in Enum.GetValues<PvpLineup>())
+            for (int evening = 0; evening < 200; evening++)
+            {
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Hibernia, lineup, hib, new Random(evening)).Select(index => hib[index]), eCharacterClass.Warden),
+                    Is.LessThanOrEqualTo(1), $"{lineup} {evening}");
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Albion, lineup, alb, new Random(evening)).Select(index => alb[index]), eCharacterClass.Friar),
+                    Is.LessThanOrEqualTo(1), $"{lineup} {evening}");
+            }
+            // A guild of the old world with two Wardens in its eight leaves one at home, once it has a bench to take from.
+            List<string> two = ["druid-nurture", "bard-battle", "blademaster-blunt", "mentalist-mind", "eldritch-light", "warden", "warden-battle", "enchanter-light",
+                "valewalker-scythe", "hero-blades", "champion-shield"];
+            for (int evening = 0; evening < 100; evening++)
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Hibernia, PvpLineup.Random, two, new Random(evening)).Select(index => two[index]), eCharacterClass.Warden),
+                    Is.EqualTo(1).Or.EqualTo(0));
+        }
+
+        [Test]
         public void AnEliteGuildIsOutWithItsMainEightTwoEveningsInThree()
         {
             // The owner, 2026-12-05: "They could have a smaller bench and rotate less frequently".

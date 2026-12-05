@@ -24,5 +24,17 @@ namespace DOL.UnitTests
             Assert.That(BotBrain.IsServantDebuff(Payload("DamageOverTime", 0, 350)), Is.False);               // Billowing Death
             Assert.That(BotBrain.IsServantDebuff(Payload("DirectDamage", 0, 350)), Is.False);                 // Channeled Anger
         }
+
+        [Test]
+        public void OfTwoDebuffsOfAKindTheStrongerOneIsCommandedNotTheOneOfTheHigherLevel()
+        {
+            // Visions of Death (the base line, level 49, armor factor 59) and Phantasms of Death (Deathsight 40, 201).
+            Spell visions = new(new DbSpell { Type = "ArmorFactorDebuff", Target = "Enemy", Range = 1500, Duration = 30, Value = 59 }, 49);
+            Spell phantasms = new(new DbSpell { Type = "ArmorFactorDebuff", Target = "Enemy", Range = 1500, Duration = 30, Value = 201 }, 40);
+            Assert.That(BotBrain.ServantDebuffStrength(phantasms), Is.GreaterThan(BotBrain.ServantDebuffStrength(visions)));
+            // What is not a debuff is ranked by its level, as before.
+            Assert.That(BotBrain.ServantDebuffStrength(new Spell(new DbSpell { Type = "Lifedrain", Target = "Enemy", Damage = 179, Value = -60 }, 50)), Is.Zero);
+            Assert.That(BotBrain.ServantDebuffStrength(null), Is.Zero);
+        }
     }
 }

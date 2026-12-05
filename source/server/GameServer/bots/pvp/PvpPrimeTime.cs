@@ -264,7 +264,8 @@ namespace DOL.GS
                     .Where(index => others.Any(build => build.Id == main[index])).OrderBy(_ => random.Next()).Take(1 + random.Next(2)).ToList();
                 foreach (int index in changeable)
                 {
-                    List<PvpBuild> choice = others.Where(build => build.Id != main[index] && main.Count(id => id == build.Id) < 2).ToList();
+                    List<PvpBuild> choice = others.Where(build => build.Id != main[index] && main.Count(id => id == build.Id) < 2 &&
+                                                                  PvpGuildBench.HasRoomFor(main.Where((_, at) => at != index), build.Class)).ToList();
                     if (choice.Count > 0)
                         main[index] = choice[random.Next(choice.Count)].Id;
                 }
@@ -274,7 +275,8 @@ namespace DOL.GS
             const int most = 2;
             void Add(List<PvpBuild> from)
             {
-                List<PvpBuild> choice = from.Where(build => builds.Count(id => id == build.Id) < most).ToList();
+                // (And one Warden, one Friar: PvpGuildBench.MostOf.)
+                List<PvpBuild> choice = from.Where(build => builds.Count(id => id == build.Id) < most && PvpGuildBench.HasRoomFor(builds, build.Class)).ToList();
                 if (choice.Count > 0)
                     builds.Add(choice[random.Next(choice.Count)].Id);
             }
