@@ -4172,7 +4172,7 @@ kept; a way for a dead player to tell the group "just die".
       `BotBrain.PvpNukeType`): before the nuke on a fresh target, after it on a hurt one. Twelve bot fights: the
       Mana Enchanter's heat debuff 22 times (16 landed), the Runemaster's cold one 10, the Cabalist's body one 14.
       Under the heat debuff (30%, 8 seconds) Aurora Blast did 208 a hit against 179 and the Light Mentalist's
-      nuke 400 against 315; 20 of the Mentalist's 107 nukes fell inside it.
+      nuke 400 against 315; 11 of the Mentalist's 107 nukes fell inside it.
     - *Instant debuffs.* Nobody cast one: the scored choice had no kind for them (the old random pick had spent a
       Sorcerer's power on them and was switched off). Two kinds now, for any class that has the spell: `Weaken`
       (strength, constitution, attack speed, melee damage) on an enemy fighter that is the kill target or is on
@@ -4180,12 +4180,12 @@ kept; a way for a dead player to tell the group "just die".
       healer or caster that is casting or is the bot's to interrupt, where it stops the cast as any spell does.
       Cast from where the bot stands, never on or beside a sleeper (one that is resisted wakes it), and during
       its nuke's cast, which an instant does not disturb.
-    - *Power.* As first built (six fights) 446 were cast and the casters ran dry: the Light Eldritch under 15% of
+    - *Power.* As first built (six fights) 399 were cast and the casters ran dry: the Light Eldritch under 15% of
       its power 26% of the time where it had never been, the Sorcerer 53 to 71% against 23%. So an instant debuff
       loses half a point for each hundredth of power spent (`InstantDebuffPerPowerSpent`), the Sorcerer leans to
       them a little less than the others, and one from a line trained to under half the bot's level is not on its
       bar (`InstantDebuffIsKept`: the Mana Enchanter's of the seventh level, 7% of attack speed, was resisted 26
-      times in 42). Six fights after: 254 cast, 85% landed, no sleeper woken; the Eldritch under 15% of its power
+      times in 42). Six fights after: 254 cast, 31 of their 269 arrivals resisted, no sleeper woken; the Eldritch under 15% of its power
       13% of the time and its damage 723 a minute (792 before any of it), the Sorcerer 33% and 4%. Casts with a
       cast time for each minute a caster was free to cast: unchanged (Eldritch 16.9 against 18.5, Cabalist 17.0
       and 17.4 against 11.4 and 15.4).
