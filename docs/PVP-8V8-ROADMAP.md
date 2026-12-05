@@ -4232,10 +4232,10 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,948: eight cases fewer with the Mana Enchanter's build); three short evenings and a hundred and two bot fights on the scrim copy (the third on the last
-  build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
+  *Built; unit-tested (3,948: eight cases fewer with the Mana Enchanter's build); three short evenings and a hundred and two bot fights on the scrim copy (the third on the build
+  of that morning, before the debuffs, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
   Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
-  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Installed in the play
+  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn; a fourth evening on the last build, seven minutes: 36 teams, 12 fights, no fault). Installed in the play
   install on 2026-12-05 with M13.75 (`v0.1.18`; the play database copied beside the backup first) and not yet played
   by the owner: there the 108 guilds get their benches the first time an evening begins on this build. Seen and left:
   the Sorcerer under 15% of its power for half of a fight and more, as before the debuffs; a resistance debuff cast
