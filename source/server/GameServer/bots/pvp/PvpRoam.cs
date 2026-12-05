@@ -1661,6 +1661,52 @@ namespace DOL.GS
             Tell(team, $"You are in {ground.Name}: your companions are with you again.");
         }
 
+        /// <summary>The group the player's evening is out with; null when it leads none.</summary>
+        public static PvpGroupTemplate GroupOf(GamePlayer player) => _teams?.FirstOrDefault(team => team.Leader == player)?.Template;
+
+        /// <summary>Why a player's group cannot be changed now; null when it can.</summary>
+        public static string CannotChangeGroup(bool leadsATeam, bool alive, bool inAFight) =>
+            !leadsATeam ? "You are not out on an evening: it begins with this group."
+            : !alive || inAFight ? "Not in a fight: bring them in when it is over."
+            : null;
+
+        /// <summary>
+        /// The player's evening goes on with another seven (the window of <c>/8v8 lineup</c>, "Bring them in"): out of a
+        /// fight the companions that are out leave and the new group is made around the player, as when it comes back
+        /// to the field. Whoever was in it before comes with its name and rank. Returns why not, or null when it is done.
+        /// </summary>
+        public static string ChangeGroup(GamePlayer player, PvpGroupTemplate template)
+        {
+            PvpRoamTeam mine = _teams?.FirstOrDefault(team => team.Leader == player);
+            if (CannotChangeGroup(mine != null && template != null && template.Realm == player.Realm, player.IsAlive,
+                    mine != null && (player.InCombat || mine.ContactTick != 0 || mine.Fighting.Count > 0 || mine.State == "Down")) is { } why)
+                return why;
+            // Off the field its companions wait: they come back as the new group.
+            if (mine.Absent)
+            {
+                mine.Template = template;
+                return null;
+            }
+            NpcService.Instance.Post(_ =>
+            {
+                try
+                {
+                    if (!_teams.Contains(mine) || mine.Absent)
+                        return;
+                    mine.Template = template;
+                    Spawn(mine, GameLoop.GameLoopTime);
+                    PvpRecorder.Regroup(_recording, mine.Name, mine.Team.Members);
+                    Say($"{mine.Name} changes its group", new { what = "lineup", team = mine.Name, builds = mine.Team.Bots.Select(bot => bot.PvpBuild?.Id).ToList() });
+                    Tell(mine, "Your new group is with you.");
+                }
+                catch (Exception exception)
+                {
+                    Tell(mine, "Your group could not be changed: " + exception.Message);
+                }
+            }, 0);
+            return null;
+        }
+
         /// <summary>
         /// <c>/8v8 go</c>: on a prime-time evening over several zones the player's group ports to
         /// its realm's start in another, as a group did from its portal keep. Not out of a fight.

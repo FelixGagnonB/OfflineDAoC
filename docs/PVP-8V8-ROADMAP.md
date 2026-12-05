@@ -4240,6 +4240,33 @@ kept; a way for a dead player to tell the group "just die".
   by the owner: there the 108 guilds get their benches the first time an evening begins on this build. Seen and left:
   the Sorcerer under 15% of its power for half of a fight and more, as before the debuffs; a resistance debuff cast
   on a kill target that was asleep, once.*
+- [ ] **M13.77** (S) The window of the player's seven, made again (2026-12-05; branch `player-lineup`). The owner, of the
+  picker of M13.75 (a line of groups by their ids, `Mine`, a row of places and a flat row of every build's id): "I want
+  to rework that /8v8 guild lineup, I do not find it easy to use nor clear".
+  - **`/8v8 lineup`** (and `/8v8 guild lineup`, as before) opens it. The seven are a list, one companion a line: its
+    place, its build under a name a player reads (its class and what it trained: `Cleric Enhancement`,
+    `Bard Music Nurture`, `PvpLineupWindow.Label`), its own name and its realm rank from the roster, or `new`. Under
+    it what the eight are (healers, fighters, casters, whose speed song) and what they lack (nobody heals, nobody has
+    the speed song).
+  - **A click on a companion** opens its place: the realm's builds in four rows (healers, speed, fighters, casters), a
+    class's builds side by side, the one that has the place in `<>`; a click on a build gives it the place and goes
+    back to the list. `Cancel` changes nothing.
+  - **A whole group** in one click: `Main`, the realm's other ready-made groups, and `My own` once a place has been
+    changed. A place changed in a ready-made group starts the player's own from that group (it started from the
+    main one whatever was shown).
+  - **Companions that are not out** are named under the list with their build and rank: the roster has always kept
+    everybody who was one of the seven, and each comes back with its name and rank when its build is picked.
+  - **In a running evening** the window says whether the group shown is the one that is out, and `Bring them in`
+    changes it there and then, out of a fight (`PvpRoam.ChangeGroup`: the seven are made again around the player, as
+    when it comes back to the field). Until now a pick waited for the next evening (the owner, 2026-12-04, found the
+    old group still out).
+  - **`/8v8 setup`** has one line for the seven, with `Change group` that opens the same window and `Done` that comes
+    back; its window is some 500 bytes shorter for it.
+
+  *Built; unit-tested (3,960; the labels are unique in each realm and are found again from a click, both windows fit
+  in one packet); an evening of bots on the scrim copy to see that nothing else moved (six minutes, 36 teams, 20
+  fights, no fault). No click of it has been made in a game client: how the window looks there, and `Bring them in`
+  in a real evening, are the owner's to try. Not installed in the play install.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built

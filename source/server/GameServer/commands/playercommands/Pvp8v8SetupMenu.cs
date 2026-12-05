@@ -53,46 +53,17 @@ namespace DOL.GS.Commands
             }
         }
 
-        /// <summary>The window's part where the player picks its seven companions: a place, then a build for it.</summary>
-        private string CompanionPicker(Func<string, bool, string> pick, bool saved, IReadOnlyList<string> places, IReadOnlyList<string> builds, bool noHealer)
-        {
-            if (builds == null || places == null)
-                return string.Empty;
-            string text = "Your companions (click a place, then a build; Mine keeps them for /8v8 play, roam and the evening):\n" +
-                          string.Join("   ", places.Select((id, index) => pick($"#{index + 1} {id}", Slot == index + 1))) + "\n";
-            if (Slot > 0)
-                text += $"Place {Slot}:   {string.Join("   ", builds.Select(id => pick(id, places.Count >= Slot && places[Slot - 1] == id)))}\n";
-            if (noHealer)
-                text += "Nobody in your seven heals: a Cleric, Druid, Healer or Shaman would.\n";
-            if (saved)
-                text += $"{pick("Reset", false)}: go back to the realm's own group.\n";
-            return text + "\n";
-        }
+        public const string ChangeWord = "Change group";
 
         /// <param name="realRank">For the Real rules: the rank the character has earned in real fights and the one it stands at, when they differ.</param>
-        /// <param name="custom">The seven builds the player picked for its companions; null when it has not.</param>
-        /// <param name="places">The seven shown in the picker: the picked ones, or the realm's main group's.</param>
-        /// <param name="lineupOnly">Only the group and the companions, for the evening (<c>/8v8 guild lineup</c>): nothing to start.</param>
-        /// <param name="builds">The builds the player's realm offers for a place.</param>
-        /// <param name="noHealer">The player's class and its seven heal nobody: said in the window.</param>
-        public string Text(eRealm own, string realRank = null, IReadOnlyList<string> custom = null, IReadOnlyList<string> builds = null, bool noHealer = false,
-            IReadOnlyList<string> places = null, bool lineupOnly = false)
+        /// <param name="seven">The player's seven companions by their classes, for the line that opens their window (PvpLineupWindow); null: no such line.</param>
+        public string Text(eRealm own, string realRank = null, IReadOnlyList<string> seven = null)
         {
             string Pick(string word, bool chosen) => chosen ? $"<{word}>" : $"[{word}]";
             string realms = string.Join("   ", new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(realm => realm != own)
                 .Select(realm => Pick(GlobalConstants.RealmToName(realm), realm == Enemy)));
-            // The owner, 2026-11-20, having asked for Hibernia with two Bards and started from this window:
-            // "Group setup is hero druid druid bard bm bm eld enchanter". Only a realm with a second group has the line.
-            PvpGroupTemplate main = PvpBuildCatalog.Groups.First(group => group.Realm == own);
-            string groups = string.Concat(PvpBuildCatalog.Variants.Where(group => group.Realm == own).Prepend(main)
-                .Select(group => $"{Pick(group.Id, group.Id == (Own ?? main.Id))}: {string.Join(", ", group.BuildIds)}\n"));
-            string mine = custom == null ? string.Empty : $"{Pick("Mine", PvpCustomGroup.IsCustom(Own))}: {string.Join(", ", custom)}\n";
-            // (The list of groups only when there is another to pick: a realm with one group, and no picks of its own, has no such line.)
-            bool another = lineupOnly || custom != null || PvpBuildCatalog.Variants.Any(group => group.Realm == own);
-            string ownLine = (another ? $"Your group (your class takes its own place):\n{groups}{mine}\n" : string.Empty) + CompanionPicker(Pick, custom != null, places ?? custom, builds, noHealer);
-            if (lineupOnly)
-                return "Your group for the evening. A click is kept at once; your evening takes it up when it next begins " +
-                       "(at login, or /8v8 stop and then /8v8 evening).\n\n" + ownLine + "What is in <> is chosen.";
+            // The seven have a window of their own since 2026-12-05 (the owner, of picking them here: "I do not find it easy to use nor clear").
+            string ownLine = seven == null ? string.Empty : $"Your seven:   {string.Join(", ", seven)}   [{ChangeWord}]\n\n";
             // The window is one packet and the server discards one over 2048 bytes ("Oversized packet detected and discarded (code: 0xAF)
             // (size: 2062)", 2026-12-02, after thane-axe made the Midgard list of builds longer). The explanations go first when it is too long.
             string Window(bool help) =>
@@ -146,6 +117,8 @@ namespace DOL.GS.Commands
         private ECSGameTimer _expirationTimer;
         private bool _closed;
         private readonly bool _lineupOnly;
+        /// <summary>The window shows the player's seven (PvpLineupWindow), not the setup.</summary>
+        private bool _lineupPage;
 
         private Pvp8v8SetupMenu(GamePlayer owner, bool lineupOnly)
         {
@@ -154,11 +127,12 @@ namespace DOL.GS.Commands
             _setup = Pvp8v8Setup.DefaultFor(owner.Realm);
             // (Its own seven, when it has picked them; chosen again when its last evening was played with them.)
             _custom = PvpCustomGroup.SavedFor(owner);
+            _lineupPage = lineupOnly;
             string lineup = PvpPlayerSettings.Get(AppContext.BaseDirectory, owner.InternalID).Lineup;
             if (_custom != null && PvpCustomGroup.IsCustom(lineup))
                 _setup = _setup with { Own = PvpCustomGroup.IdFor(owner) };
             else if (lineupOnly && lineup != null && PvpBuildCatalog.FindGroup(lineup) is { } kept && kept.Realm == owner.Realm)
-                _setup = _setup with { Own = kept.Id };
+                _setup = _setup with { Own = PvpBuildCatalog.Groups.Contains(kept) ? null : kept.Id };
             Name = "8v8 Setup";
             Realm = owner.Realm;
             Level = 1;
@@ -191,60 +165,108 @@ namespace DOL.GS.Commands
             return true;
         }
 
+        private PvpGroupTemplate Main => PvpBuildCatalog.Groups.First(group => group.Realm == _owner.Realm);
+
+        /// <summary>The seven the window shows: the player's own picks when they are chosen, else those of the group that is.</summary>
+        private IReadOnlyList<string> Seven() =>
+            PvpCustomGroup.IsCustom(_setup.Own) && _custom != null ? _custom
+            : PvpCustomGroup.SevenOf(_owner, _setup.Own != null && PvpBuildCatalog.FindGroup(_setup.Own) is { } group && group.Realm == _owner.Realm ? group : Main);
+
+        /// <summary>The seven the player's evening is out with; null when it leads none.</summary>
+        private IReadOnlyList<string> OutWith() =>
+            PvpRoam.GroupOf(_owner) is not { } template ? null
+            : PvpCustomGroup.IsCustom(template.Id) ? template.BuildIds.Take(PvpCustomGroup.Companions).ToList()
+            : PvpCustomGroup.SevenOf(_owner, template);
+
+        private PvpLineupView View()
+        {
+            IReadOnlyList<string> seven = Seven();
+            static string Rank(PvpRosterEntry entry) => PvpRealmPoints.RankName(PvpRealmPoints.LevelFor(entry.RealmPoints));
+            // (The roster keeps everybody who has been one of the seven, by build and by which of that build it is.)
+            List<PvpRosterEntry> roster = PvpRoster.Load(AppContext.BaseDirectory, PvpRoster.OwnerOf(_owner))
+                .Where(entry => entry.Build != PvpRealmPoints.PlayerBuild).ToList();
+            var places = new List<PvpLineupPlace>();
+            for (int index = 0; index < seven.Count; index++)
+            {
+                PvpRosterEntry kept = PvpRoster.Find(roster, seven[index], PvpRoster.PlaceOf(seven, index));
+                roster.Remove(kept);
+                places.Add(new PvpLineupPlace(seven[index], kept?.Name, kept == null ? null : Rank(kept)));
+            }
+            List<PvpLineupPlace> bench = roster.Where(entry => PvpPlayerReady.BuildsFor(_owner.Realm).Contains(PvpBuildCatalog.Find(entry.Build)))
+                .OrderByDescending(entry => entry.RealmPoints).Select(entry => new PvpLineupPlace(entry.Build, entry.Name, Rank(entry))).ToList();
+            var groups = new List<(string Word, bool Chosen)> { (PvpLineupWindow.MainWord, _setup.Own == null) };
+            groups.AddRange(PvpBuildCatalog.Variants.Where(group => group.Realm == _owner.Realm).Select(group => (group.Id, group.Id == _setup.Own)));
+            if (_custom != null)
+                groups.Add((PvpLineupWindow.MineWord, PvpCustomGroup.IsCustom(_setup.Own)));
+            IReadOnlyList<string> outWith = OutWith();
+            string note = outWith != null
+                ? outWith.SequenceEqual(seven, StringComparer.OrdinalIgnoreCase) ? "This is the group that is out with you."
+                    : $"Your evening is out with another group. [{PvpLineupWindow.BringWord}] changes it now, out of a fight; " +
+                      "otherwise your next evening begins with this one."
+                : PvpScrim.IsPlaying(_owner) ? "Your fight is running with the group it began with: the next one begins with this one."
+                : _lineupOnly ? "Kept at each click: your next evening begins with this group."
+                : "Start begins with this group.";
+            return new PvpLineupView(_owner.Realm, PvpCustomGroup.PlayerBuildOf(_owner), ((eCharacterClass)_owner.CharacterClass.ID).ToString(), places, _setup.Slot,
+                groups, bench, note, _lineupOnly ? null : DoneWord);
+        }
+
+        private const string DoneWord = "Done";
+
         private void Show()
         {
             _owner.TargetObject = this;
             _owner.Out.SendChangeTarget(this);
+            if (_lineupPage)
+            {
+                _owner.Out.SendMessage(PvpLineupWindow.Text(View()), eChatType.CT_Say, eChatLoc.CL_PopupWindow);
+                return;
+            }
             int earned = PvpRealmPoints.LevelFor(PvpPlayerReady.RealPointsOf(_owner));
-            IReadOnlyList<string> seven = _custom ?? PvpCustomGroup.Default(_owner);
-            bool Heals(string id) => PvpBuildCatalog.Find(id)?.Class is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman;
-            bool noHealer = _custom != null && !_custom.Any(Heals) &&
-                            (eCharacterClass)_owner.CharacterClass.ID is not (eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman);
             _owner.Out.SendMessage(_setup.Text(_owner.Realm, earned == _owner.RealmLevel ? null
                     : $"Start puts your character at rank {PvpRealmPoints.RankName(earned)}, what it has earned in real fights (it stands at " +
                       $"{PvpRealmPoints.RankName(_owner.RealmLevel)} now){(earned < _owner.RealmLevel ? ", and hands its realm abilities back to be bought again" : string.Empty)}.",
-                    _custom, PvpPlayerReady.BuildsFor(_owner.Realm).Select(build => build.Id).ToList(), noHealer, _custom ?? PvpCustomGroup.Default(_owner), _lineupOnly),
+                    Seven().Select(id => PvpBuildCatalog.Find(id)?.Class.ToString() ?? id).ToList()),
                 eChatType.CT_Say, eChatLoc.CL_PopupWindow);
         }
 
-        /// <summary>A click on one of the companion words: a place, a build for the place picked, Mine or Reset. False for any other word.</summary>
-        private bool PickCompanion(string word)
+        /// <summary>A click in the window of the seven: a companion, a build for its place, a whole group, or a word of the window.</summary>
+        private void LineupClick(string word)
         {
             word = word.Trim();
-            string own = PvpCustomGroup.IdFor(_owner);
-            if (string.Equals(word, "mine", StringComparison.OrdinalIgnoreCase))
+            bool Is(string other) => string.Equals(word, other, StringComparison.OrdinalIgnoreCase);
+            if (_setup.Slot > 0)
             {
-                if (_custom != null)
-                    _setup = _setup with { Own = own, Slot = 0 };
-                return true;
+                // A build for the place that is open; anything else closes it and changes nothing.
+                string[] seven = Seven().ToArray();
+                if (PvpLineupWindow.Find(_owner.Realm, word) is { } build && _setup.Slot <= seven.Length &&
+                    !string.Equals(seven[_setup.Slot - 1], build.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    seven[_setup.Slot - 1] = build.Id;
+                    if (PvpCustomGroup.Save(_owner, seven) != null)
+                        (_custom, _setup) = (seven, _setup with { Own = PvpCustomGroup.IdFor(_owner) });
+                }
+                _setup = _setup with { Slot = 0 };
             }
-            if (string.Equals(word, "reset", StringComparison.OrdinalIgnoreCase))
+            else if (PvpLineupWindow.PlaceOf(word) is > 0 and int place)
+                _setup = _setup with { Slot = place };
+            else if (Is(PvpLineupWindow.MainWord))
+                _setup = _setup with { Own = null };
+            else if (Is(PvpLineupWindow.MineWord) && _custom != null)
+                _setup = _setup with { Own = PvpCustomGroup.IdFor(_owner) };
+            else if (PvpBuildCatalog.FindGroup(word) is { } group && group.Realm == _owner.Realm)
+                _setup = _setup with { Own = PvpBuildCatalog.Groups.Contains(group) ? null : group.Id };
+            else if (Is(DoneWord) && !_lineupOnly)
+                _lineupPage = false;
+            // (The evening's window keeps each click: the evening reads it when it begins, and "Bring them in" takes what is kept.)
+            if (_lineupOnly)
             {
-                if (_custom == null)
-                    return false;
-                PvpCustomGroup.Clear(_owner);
-                _custom = null;
-                _setup = _setup with { Own = null, Slot = 0 };
-                return true;
+                string kept = _setup.Own;
+                PvpPlayerSettings.Set(AppContext.BaseDirectory, _owner.InternalID, setting => setting with { Lineup = kept });
             }
-            if (word.StartsWith('#'))
-            {
-                string number = word[1..].Split(' ')[0];
-                if (!int.TryParse(number, out int place) || place < 1 || place > PvpCustomGroup.Companions)
-                    return false;
-                _setup = _setup with { Slot = _setup.Slot == place ? 0 : place };
-                return true;
-            }
-            PvpBuild build = _setup.Slot > 0 ? PvpPlayerReady.Find(_owner.Realm, word) : null;
-            if (build == null || !string.Equals(build.Id, word, StringComparison.OrdinalIgnoreCase))
-                return false;
-            string[] seven = (_custom ?? PvpCustomGroup.Default(_owner)).ToArray();
-            seven[_setup.Slot - 1] = build.Id;
-            if (PvpCustomGroup.Save(_owner, seven) == null)
-                return false;
-            _custom = seven;
-            _setup = _setup with { Own = own, Slot = 0 };
-            return true;
+            // The owner, 2026-12-04, picked a Hibernian group while its evening ran and found the old one still out.
+            if (Is(PvpLineupWindow.BringWord) &&
+                PvpRoam.ChangeGroup(_owner, PvpCustomGroup.Resolve(_owner, _setup.Own) ?? Main) is { } why)
+                _owner.Out.SendMessage("[8v8] " + why, eChatType.CT_Important, eChatLoc.CL_SystemWindow);
         }
 
         public override bool WhisperReceive(GameLiving source, string text)
@@ -285,19 +307,12 @@ namespace DOL.GS.Commands
                 return true;
             }
             int rankBefore = _setup.Rank;
-            if (!PickCompanion(text) && (!_lineupOnly || PvpBuildCatalog.FindGroup(text.Trim()) != null))
+            if (_lineupPage)
+                LineupClick(text);
+            else if (string.Equals(text.Trim(), Pvp8v8Setup.ChangeWord, StringComparison.OrdinalIgnoreCase))
+                _lineupPage = true;
+            else
                 _setup = _setup.After(text, _owner.Realm);
-            // (The evening's window keeps each click: the evening reads it when it begins.)
-            if (_lineupOnly)
-            {
-                string kept = _setup.Own;
-                PvpPlayerSettings.Set(AppContext.BaseDirectory, _owner.InternalID, setting => setting with { Lineup = kept });
-                // The owner, 2026-12-04, picked a Hibernian group while its evening ran and found the old one still out: the picks are kept,
-                // and the evening that is running has its group already.
-                if (PvpScrim.IsPlaying(_owner) || PvpRoam.Leads(_owner))
-                    _owner.Out.SendMessage("[8v8] Kept. Your evening is running with the group it began with: /8v8 stop, then /8v8 evening, " +
-                                           "starts it again with this one.", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
-            }
             // A higher rank picked: the player has its points at once, to train before clicking Start.
             if (!_setup.Real && _setup.Rank != rankBefore && PvpPlayerReady.RaiseRealmRank(_owner, (_setup.Rank - 1) * 10) is { } raised)
                 _owner.Out.SendMessage(raised, eChatType.CT_Important, eChatLoc.CL_SystemWindow);

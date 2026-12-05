@@ -107,7 +107,7 @@ namespace DOL.GS.Commands
         /// /8v8 stop ?", and of having it: "I want it on scrim, it makes testing easy, but not on the real server". So
         /// "/8v8 ready" on a character whose evening runs, which used to answer "/8v8 stop first", ends and begins that
         /// evening by itself.)
-        public static readonly string[] PlayerWords = ["call", "calls", "lead", "drive", "ready", "guild", "evening", "who", "rivals", "ranks", "go", "corpse"];
+        public static readonly string[] PlayerWords = ["call", "calls", "lead", "drive", "ready", "guild", "lineup", "evening", "who", "rivals", "ranks", "go", "corpse"];
 
         public const string TestMarker = "pvp-test-commands.txt";
 
@@ -116,7 +116,7 @@ namespace DOL.GS.Commands
             "/8v8 ready [build]   your character becomes level 50 with that build's class, spec and gear (lists the builds without one)",
             "/8v8 guild [name]    forms your guild: your seven companions wear its name and your group goes by it",
             "/8v8 guild join <name>   joins the guild another of your characters formed, and plays with its companions",
-            "/8v8 guild lineup [name]   which eight your group is, from your next evening on",
+            "/8v8 lineup          your seven companions, by name and rank: click one to give its place to another class or spec",
             "/8v8 guild emblem    opens the emblem window: your guild's emblem, free, worn by you and your companions",
             "/8v8 call <push|regroup|hold|engage|extend|assist|control|retreat|rest|die>   your call to the group",
             "/8v8 call abilities   each companion says which active realm abilities it has up, which are down and for how long",
@@ -278,6 +278,12 @@ namespace DOL.GS.Commands
                     Say(off ? "Your companions' calls are off." : "Your companions call in group chat: assist, incoming, orders, out of power.");
                     return;
                 }
+
+                case "lineup":
+                    // The window of the player's seven companions (PvpLineupWindow); "/8v8 guild lineup" opens it too.
+                    if (!Pvp8v8SetupMenu.Open(player, true))
+                        Say("The window could not open here.");
+                    return;
 
                 case "evening":
                     // The evening begins at login. It ends when its player is gone from the frontier (to a trainer, say): this begins it again.

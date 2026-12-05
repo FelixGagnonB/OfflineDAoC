@@ -133,12 +133,7 @@ namespace DOL.GS
                 template = PvpCustomGroup.For(player);
             if (template == null || template.Realm != player.Realm)
                 template = PvpBuildCatalog.Groups.First(group => group.Realm == player.Realm);
-            List<string> builds = template.BuildIds.ToList();
-            // (The build it was made ready as; once it has left the game since, the build its own training is nearest to.)
-            var itsClass = (eCharacterClass)player.CharacterClass.ID;
-            builds.RemoveAt(PvpPlayerReady.SlotOf(builds, itsClass,
-                player.TempProperties.GetProperty<string>(PvpPlayerReady.BuildProperty) ??
-                PvpPlayerReady.BuildOf(builds.Select(PvpBuildCatalog.Find).Where(build => build?.Class == itsClass), player.GetBaseSpecLevel)));
+            List<string> builds = PvpCustomGroup.SevenOf(player, template);
 
             var nav = PathfindingProvider.Instance;
             var centre = new Vector3(player.X, player.Y, player.Z);
