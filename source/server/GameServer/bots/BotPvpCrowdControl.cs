@@ -14,6 +14,8 @@ namespace DOL.GS
         public static bool Protected(GameLiving attacker, GameLiving target)
         {
             if (!PlayerLike(target) || attacker == null || target.Realm == attacker.Realm || target.Realm == eRealm.None) return false;
+            // An Animist's fire-and-forget turret shoots whoever is in its reach, asleep or not, as the game has it: nobody commands it (PvpTurret).
+            if (attacker is TurretFnfPet) return false;
             GameBot bot = attacker as GameBot;
             if (bot == null && attacker is GameNPC npc && npc.Brain is IControlledBrain pet) bot = pet.GetLivingOwner() as GameBot;
             if (bot == null) return false;

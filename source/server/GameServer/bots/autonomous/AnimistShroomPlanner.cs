@@ -127,9 +127,61 @@ namespace DOL.GS
         /// burst (Briar) hits everything on it. Chosen only when the bot knows
         /// the burst and its taunt shroom clearly outranks its damage shroom.
         /// </summary>
-        public static bool PrefersTauntMain(int? tauntLevel, int? damageLevel, bool knowsTurretBurst) =>
-            tauntLevel.HasValue && knowsTurretBurst &&
+        public static bool PrefersTauntMain(int? tauntLevel, int? damageLevel, bool knowsTurretBurst, bool againstPlayers = false) =>
+            tauntLevel.HasValue && knowsTurretBurst && !(againstPlayers && damageLevel.HasValue) &&
             (!damageLevel.HasValue || tauntLevel.Value >= damageLevel.Value + 10);
+
+        /// <summary>
+        /// 8v8: how far from the Animist, toward its target, a turret is planted. Against monsters it is planted at
+        /// the Animist's feet, behind it, and the monsters come; players fight where they choose, and in the three bot
+        /// fights of 2026-12-04 a damage turret at its owner's feet began 434 casts and finished 39. Here it is put
+        /// six tenths of its reach from the target, as far as the summon can be cast, so the target can move four
+        /// tenths of that reach away and still be struck.
+        /// </summary>
+        public static int PlantTowardPlayers(int distanceToTarget, int turretReach, int castRange) =>
+            Math.Clamp(distanceToTarget - turretReach * 6 / 10, 0, Math.Max(0, castRange));
+
+        /// <summary>
+        /// 8v8: how many damage turrets an Animist keeps in reach of its target. Against a camp of monsters it is two,
+        /// so as not to wake the camp. In the three bot fights of 2026-12-04 a damage turret did about 1,000 damage for
+        /// its five-second cast and 65 power, its lifedrain about 255 for 2.5 seconds and 29, and both Animists ran
+        /// out of power in a five-minute fight: the turret is the better use of both.
+        /// </summary>
+        public const int DamageShroomsAgainstPlayers = 3;
+
+        /// <summary>
+        /// 8v8: a main turret or a melee-debuff mushroom is planted only from a line the build is trained in. The
+        /// Verdant build's damage turret (level 24, from thirty Arboreal) was called 15 times in three bot fights,
+        /// five seconds each, for 450 damage in all; its mushroom (level 4) takes seven percent off one enemy.
+        /// </summary>
+        public const int TurretLevelAgainstPlayers = 30;
+
+        /// <summary>
+        /// Whether the main turret is given up and called again where the fight is. Against monsters: whenever its
+        /// target is out of its reach. In 8v8 players move and the target changes: a Creeping Animist called its
+        /// turret 25 times in three bot fights (2026-12-04), then 18 times with thirty seconds between calls, and those
+        /// 18 calls (60 power each, a third of all it spent) did 2,396 damage, where a damage turret does about 1,000
+        /// for 65. There it stays where it was planted for the fight, and is called again only once it has been left
+        /// far behind.
+        /// </summary>
+        public const int MainLeftBehindAgainstPlayers = 2500;
+
+        /// <summary>
+        /// 8v8: a resistance vent is planted only where this many of the group stand in its reach (350). Against monsters a
+        /// group stands at its camp and the vent is kept up; a group of eight against players moves. In four bot fights of
+        /// 2026-12-05 the eight vents an Animist planted (three seconds and about sixty power each) had 0.2 of its group in
+        /// their reach on average, and nobody for 85% of the two minutes they stand.
+        /// </summary>
+        public const int VentMembersAgainstPlayers = 3;
+
+        public static bool VentWorthPlanting(bool againstPlayers, int membersInItsReach) =>
+            !againstPlayers || membersInItsReach >= VentMembersAgainstPlayers;
+
+        public static bool MovesMain(bool againstPlayers, bool targetInItsReach, double distanceToOwner) =>
+            againstPlayers ? distanceToOwner > MainLeftBehindAgainstPlayers : !targetInItsReach;
+
+        public static bool WorthPlanting(int? turretSpellLevel, bool againstPlayers) =>
+            turretSpellLevel.HasValue && (!againstPlayers || turretSpellLevel.Value >= TurretLevelAgainstPlayers);
 
         /// <summary>
         /// Enough damage shrooms to finish the engaged monsters' remaining

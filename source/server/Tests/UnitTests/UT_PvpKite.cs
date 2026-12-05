@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -18,10 +19,46 @@ namespace DOL.UnitTests
         private static readonly PvpKiteWeights Weights = new();
 
         [Test]
+        public void ATurretShootsOnlyAtAnEnemyInItsReach()
+        {
+            // In four bot fights of 2026-12-05, 253 of a damage turret's 331 shots and 415 of the main turret's 460 never began:
+            // their target was out of the turret's reach.
+            static PvpTurretView View(int distance, bool asleep = false, bool kill = false, bool pet = false, bool has = false) => new(distance, asleep, kill, pet, has);
+            Func<int, int> first = _ => 0, last = count => count - 1;
+            // Nobody in reach: no shot. The main turret, which its owner commands, is not sent at a sleeper; a damage turret,
+            // which nobody commands, shoots it as the game has it (the owner, 2026-12-05: "I prefer to stay true to daoc
+            // behavior than modifying it").
+            Assert.That(PvpTurret.Choose([View(1_200), View(1_400)], 1_000, true, first), Is.EqualTo(-1));
+            Assert.That(PvpTurret.Choose([View(1_200), View(1_400)], 1_000, false, first), Is.EqualTo(-1));
+            Assert.That(PvpTurret.Choose([View(1_200), View(400, asleep: true)], 1_000, true, first), Is.EqualTo(-1));
+            Assert.That(PvpTurret.Choose([View(1_200), View(400, asleep: true)], 1_000, false, first), Is.EqualTo(1));
+            // The main turret: the group's kill target when it is in reach, otherwise the nearest member, before a pet.
+            Assert.That(PvpTurret.Choose([View(300), View(900, kill: true), View(100, pet: true)], 1_000, true, first), Is.EqualTo(1));
+            Assert.That(PvpTurret.Choose([View(700), View(1_400, kill: true), View(100, pet: true), View(500)], 1_000, true, first), Is.EqualTo(3));
+            Assert.That(PvpTurret.Choose([View(1_400, kill: true), View(600, pet: true)], 1_000, true, first), Is.EqualTo(1));
+            // A damage turret: one of those in its reach by chance, members and pets alike, whatever the kill target; one
+            // without its effect first.
+            PvpTurretView[] three = [View(300, kill: true), View(1_100), View(800), View(900, pet: true)];
+            Assert.That(PvpTurret.Choose(three, 1_000, false, first), Is.EqualTo(0));
+            Assert.That(PvpTurret.Choose(three, 1_000, false, last), Is.EqualTo(3));
+            Assert.That(PvpTurret.Choose([View(300, has: true), View(800)], 1_000, false, first), Is.EqualTo(1));
+            Assert.That(PvpTurret.Choose([View(300, has: true), View(800, has: true)], 1_000, false, last), Is.EqualTo(1));
+            Assert.That(PvpTurret.Choose([View(1_300), View(800, pet: true)], 1_000, false, first), Is.EqualTo(1));
+        }
+
+        [Test]
         public void AGroupKnowsWhenTooManyAreOnIt()
         {
             // An even fight: five or six of the enemy's eight aim at the group.
             Assert.That(PvpKite.Outnumbered(8, 6, Weights), Is.False);
+            // A group of casters gives ground to two fighters among its healers and casters, whatever the numbers; no other group
+            // does (the owner, 2026-12-05: "kite a lot more").
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 2, Weights), Is.True);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 1, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Mixed, 4, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Train, 4, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(null, 4, Weights), Is.False);
+            Assert.That(PvpKite.TakesLeg(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 2, Weights), 2, 10_000, 1_000, false, 60_000, Weights), Is.True);
             Assert.That(PvpKite.Outnumbered(8, 8, Weights), Is.False);
             // Two groups on one.
             Assert.That(PvpKite.Outnumbered(8, 10, Weights), Is.True);

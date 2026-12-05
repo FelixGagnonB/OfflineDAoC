@@ -30,9 +30,11 @@ namespace DOL.GS
         {
             public (Spell Spell, SpellLine Line) DamageMain, TauntMain, DamageField, Ablative, Spore, Burst, HealMain;
             public readonly List<(Spell Spell, SpellLine Line)> Vents = new();
+            // 8v8: a taunt does nothing to a player (the Verdant build's War Crier cast it 293 times in three fights).
+            public bool AgainstPlayers;
 
             public (Spell Spell, SpellLine Line) PreferredMain =>
-                AnimistShroomPlanner.PrefersTauntMain(TauntMain.Spell?.Level, DamageMain.Spell?.Level, Burst.Spell != null)
+                AnimistShroomPlanner.PrefersTauntMain(TauntMain.Spell?.Level, DamageMain.Spell?.Level, Burst.Spell != null, AgainstPlayers)
                     ? TauntMain
                     : DamageMain.Spell != null ? DamageMain : TauntMain;
         }
@@ -40,6 +42,7 @@ namespace DOL.GS
         // Re-summoning the main shroom costs a 5 s cast, so only move it when
         // the fight has really moved away, and not on every target switch.
         public const long RelocationCooldownMilliseconds = 8_000;
+
         private const long DiagnosticIntervalMilliseconds = 60_000;
         private const int FightScanRadius = 1200;
         private const int PlantSpacing = 700;
@@ -76,6 +79,8 @@ namespace DOL.GS
 
         /// <summary>Shrooms are planted this far inside their reach of the target.</summary>
         public const int ShroomReachMargin = 150;
+        /// <summary>8v8: how far from itself, at most, an Animist plants a turret toward its target.</summary>
+        public const int PlantRangeAgainstPlayers = 900;
 
         /// <summary>
         /// How close an Animist stands to its target: inside the reach of its
@@ -161,7 +166,8 @@ namespace DOL.GS
                 bot.ControlledBrain is TurretBrain { IsMainPet: true } && now >= state.NextRelocation)
             {
                 int radius = UsefulRadius(main.TurretSpell?.CalculateEffectiveRange(main) ?? 0);
-                if ((main.CurrentRegion != bot.CurrentRegion || !main.IsWithinRadius(encounterTarget, radius)) &&
+                if ((main.CurrentRegion != bot.CurrentRegion ||
+                     AnimistShroomPlanner.MovesMain(bot.IsPvpBot, main.IsWithinRadius(encounterTarget, radius), main.GetDistanceTo(bot))) &&
                     InShroomReach(bot, encounterTarget))
                 {
                     state.NextRelocation = now + RelocationCooldownMilliseconds;
@@ -199,8 +205,10 @@ namespace DOL.GS
                 entry.Turret.IsWithinRadius(encounterTarget, Math.Max(500, entry.Turret.TurretSpell?.CalculateEffectiveRange(entry.Turret) ?? 1000)));
             bool crowded = fight.AwakeHostilesNear(bot, damageSpot, PayloadRange(kit.DamageField.Spell, bot)) >= 2;
             Spell damagePayload = Payload(kit.DamageField.Spell);
-            int desired = AnimistShroomPlanner.DesiredDamageShrooms(fight.EngagedHealth, damagePayload?.Damage ?? 0,
-                crowded ? AnimistShroomPlanner.CrowdedCampDamageCap : 10);
+            int desired = bot.IsPvpBot
+                ? AnimistShroomPlanner.DamageShroomsAgainstPlayers
+                : AnimistShroomPlanner.DesiredDamageShrooms(fight.EngagedHealth, damagePayload?.Damage ?? 0,
+                    crowded ? AnimistShroomPlanner.CrowdedCampDamageCap : 10);
 
             (Spell Spell, SpellLine Line) vent = default;
             if (fight.FightWorthBuffing)
@@ -214,7 +222,11 @@ namespace DOL.GS
                         entry.Turret.TurretSpell?.SpellType == family &&
                         AnimistShroomPlanner.StillCovers(entry.ExpiresAt, now) &&
                         Vector3.Distance(Position(entry.Turret), ventSpot) <= PlantSpacing);
-                    if (!covered && Affordable(bot, candidate.Spell) && CanPlantAt(bot, ventSpot))
+                    int reach = Math.Max(100, Payload(candidate.Spell)?.Radius ?? 350);
+                    int there = !bot.IsPvpBot || bot.Group == null ? 0 : bot.Group.GetMembersInTheGroup().Count(member =>
+                        member?.IsAlive == true && member.CurrentRegion == bot.CurrentRegion && Vector3.Distance(Position(member), ventSpot) <= reach);
+                    if (!covered && AnimistShroomPlanner.VentWorthPlanting(bot.IsPvpBot, there) &&
+                        Affordable(bot, candidate.Spell) && CanPlantAt(bot, ventSpot))
                     {
                         vent = candidate;
                         break;
@@ -233,17 +245,23 @@ namespace DOL.GS
             bool burstReady = kit.Burst.Spell != null && hasMain && Affordable(bot, kit.Burst.Spell) &&
                 fight.EngagedNear(main, 350) && fight.AwakeHostilesNear(bot, Position(main), 450, anyCon: true) == 0;
 
-            Vector3 sporeSpot = BehindSpot(bot, encounterTarget, kit.Spore.Spell);
+            // 8v8: beside the groupmate that is being hit, where the fighters on it stand (its pulse reaches 350 around
+            // it), and whoever else is awake nearby. Against monsters: on the Animist's side, with no other camp awake.
+            bool sporeForPlayers = bot.IsPvpBot && beingHit != null;
+            Vector3 sporeSpot = sporeForPlayers ? NearSpot(bot, Position(beingHit), kit.Spore.Spell) : BehindSpot(bot, encounterTarget, kit.Spore.Spell);
+            GameObject sporeAround = sporeForPlayers ? beingHit : encounterTarget;
             bool sporeNeeded = kit.Spore.Spell != null && bot.Group?.MemberCount > 1 && beingHit != null &&
+                AnimistShroomPlanner.WorthPlanting(kit.Spore.Spell.Level, bot.IsPvpBot) &&
                 Affordable(bot, kit.Spore.Spell) && CanPlantAt(bot, sporeSpot) &&
-                fight.AwakeHostilesNear(bot, Position(encounterTarget), 750, anyCon: true) == 0 &&
+                (sporeForPlayers || fight.AwakeHostilesNear(bot, Position(encounterTarget), 750, anyCon: true) == 0) &&
                 !ownedShrooms.Any(entry => entry.Kind == AnimistShroomKind.MeleeDebuff &&
                     AnimistShroomPlanner.StillCovers(entry.ExpiresAt, now) &&
-                    entry.Turret.IsWithinRadius(encounterTarget, 1000));
+                    entry.Turret.IsWithinRadius(sporeAround, sporeForPlayers ? 350 : 1000));
 
             var situation = new AnimistShroomPlanner.Situation(
                 HasMain: hasMain,
-                CanSummonMain: kit.PreferredMain.Spell != null && AutonomousPetSupport.CanCast(bot, kit.PreferredMain.Spell),
+                CanSummonMain: AnimistShroomPlanner.WorthPlanting(kit.PreferredMain.Spell?.Level, bot.IsPvpBot) &&
+                               AutonomousPetSupport.CanCast(bot, kit.PreferredMain.Spell),
                 MainHealthPercent: hasMain ? main.HealthPercent : 100,
                 CanHealMain: kit.HealMain.Spell != null && AutonomousPetSupport.CanCast(bot, kit.HealMain.Spell) &&
                              hasMain && bot.IsWithinRadius(main, kit.HealMain.Spell.CalculateEffectiveRange(bot)),
@@ -301,7 +319,7 @@ namespace DOL.GS
 
         private static Kit ReadKit(GameBot bot, Func<Spell, bool> allowed)
         {
-            var kit = new Kit();
+            var kit = new Kit { AgainstPlayers = bot.IsPvpBot };
             var vents = new Dictionary<eSpellType, (Spell Spell, SpellLine Line)>();
             foreach ((Spell Spell, SpellLine Line) entry in AutonomousPetSupport.KnownSpells(bot))
             {
@@ -362,7 +380,8 @@ namespace DOL.GS
         private static bool InShroomReach(GameBot bot, GameLiving target)
         {
             int standoff = ShroomStandoffRange(bot);
-            return standoff <= 0 || bot.IsWithinRadius(target, standoff + 100);
+            // 8v8: the turret is planted toward the target (TowardSpot), so the Animist may stand a summon's range farther.
+            return standoff <= 0 || bot.IsWithinRadius(target, standoff + 100 + (bot.IsPvpBot ? PlantRangeAgainstPlayers : 0));
         }
 
         private static bool Affordable(GameBot bot, Spell spell) =>
@@ -383,6 +402,13 @@ namespace DOL.GS
         {
             Vector3 owner = Position(bot);
             Vector3 enemy = Position(target);
+            if (bot.IsPvpBot)
+            {
+                float distance = Vector3.Distance(owner, enemy);
+                int toward = AnimistShroomPlanner.PlantTowardPlayers((int)distance, PayloadRange(summon, bot),
+                    Math.Min(PlantRangeAgainstPlayers, Math.Max(100, summon?.CalculateEffectiveRange(bot) ?? 1000) - 40));
+                return ClampToCastRange(bot, owner + (distance < 1 ? Vector3.Zero : Vector3.Normalize(enemy - owner) * toward) + Spread(30, 90), summon);
+            }
             Vector3 away = owner - enemy;
             away = away.LengthSquared() < 1 ? Vector3.UnitX : Vector3.Normalize(away);
             Vector3 desired = owner + away * 90 + Spread(30, 90);

@@ -32,6 +32,26 @@ namespace DOL.GS
         public static PvpRosterEntry Find(IEnumerable<PvpRosterEntry> roster, string build, int place) =>
             roster.FirstOrDefault(entry => entry.Place == place && string.Equals(entry.Build, build, StringComparison.OrdinalIgnoreCase));
 
+        /// <summary>
+        /// A group's roster after builds on its list were given other names (PvpBuildCatalog.Retired): the member at each place
+        /// of the list is who it was, under the build and the place it has there now. Whoever is on no place of the list is
+        /// left as it is. Nothing is written.
+        /// </summary>
+        public static List<PvpRosterEntry> Renamed(IReadOnlyList<PvpRosterEntry> roster, IReadOnlyList<string> before, IReadOnlyList<string> after)
+        {
+            List<PvpRosterEntry> left = roster.ToList();
+            var renamed = new List<PvpRosterEntry>();
+            for (int index = 0; index < before.Count && index < after.Count; index++)
+            {
+                if (Find(left, before[index], PlaceOf(before, index)) is not { } entry)
+                    continue;
+                left.Remove(entry);
+                renamed.Add(entry with { Build = after[index], Place = PlaceOf(after, index) });
+            }
+            renamed.AddRange(left);
+            return renamed;
+        }
+
         public const string GuildPrefix = "guild:";
 
         /// <summary>

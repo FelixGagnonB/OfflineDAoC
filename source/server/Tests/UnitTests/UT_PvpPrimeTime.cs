@@ -516,6 +516,343 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void EveryNewClassIsInACompositionTheDecentAndStrongTeamsDraw()
+        {
+            HashSet<eCharacterClass> fielded = PvpBuildCatalog.PoolVariants.SelectMany(group => group.BuildIds)
+                .Select(id => PvpBuildCatalog.Find(id).Class).ToHashSet();
+            foreach (eCharacterClass added in new[] { eCharacterClass.Friar, eCharacterClass.Necromancer, eCharacterClass.Reaver, eCharacterClass.Thane,
+                         eCharacterClass.Animist, eCharacterClass.Valewalker })
+                Assert.That(fielded, Does.Contain(added));
+        }
+
+        private static readonly eRealm[] Three = [eRealm.Albion, eRealm.Midgard, eRealm.Hibernia];
+
+        private static List<string> MainOf(eRealm realm) => PvpBuildCatalog.Groups.First(group => group.Realm == realm).BuildIds.ToList();
+
+        [Test]
+        public void EveryRealmHasACoreOfKnownBuildsAndItsMainGroupHasIt()
+        {
+            // The owner, 2026-12-05: Albion "Sorc Mind, Minstrel, Paladin, Enhance cleric (healer duo could be enhance cleric with
+            // healing friar)", Midgard its two Healers, Shaman and Skald, Hibernia "Bard, Druid nurture (... nurture druid with
+            // healing warden)".
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Albion).Always, Is.EquivalentTo(new[] { "sorcerer-mind", "minstrel", "paladin", "cleric-enhance" }));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Albion).SecondHealer, Is.EqualTo(new[] { "cleric-rejuv", "friar-rejuv" }));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Midgard).Always, Is.EquivalentTo(new[] { "healer-pac", "healer-mend", "shaman-aug", "skald" }));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Hibernia).Always, Is.EquivalentTo(new[] { "bard", "druid-nurture" }));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Hibernia).SecondHealer, Is.EqualTo(new[] { "druid-regrowth", "warden-regrowth" }));
+            Assert.That(Three.Select(realm => PvpGuildBench.CoreOf(realm).FlexSeats), Is.EqualTo(new[] { 3, 4, 5 }));
+            foreach (PvpRealmCore core in PvpGuildBench.Cores)
+            {
+                foreach (string id in core.Always.Concat(core.SecondHealer))
+                    Assert.That(PvpBuildCatalog.Find(id) is { } build && PvpBuildCatalog.RealmOf(build.Class) == core.Realm, Is.True, id);
+                foreach (string id in core.SecondHealer)
+                    Assert.That(PvpRoles.Of(PvpBuildCatalog.Find(id)), Is.EqualTo(PvpRole.Heal), id);
+                Assert.That(PvpGuildBench.HasCore(core.Realm, MainOf(core.Realm)), Is.True, $"{core.Realm}: the main group");
+                List<PvpBuild> flex = PvpGuildBench.FlexBuilds(core.Realm);
+                Assert.That(flex.Select(build => build.Class).Distinct(), Is.EquivalentTo(core.Flex), $"{core.Realm}: a build for every flex class");
+                Assert.That(flex.Select(PvpRoles.Of), Has.None.EqualTo(PvpRole.Heal));
+                Assert.That(flex.Select(build => build.Id), Has.None.Matches<string>(id => core.Always.Contains(id) || core.SecondHealer.Contains(id)));
+            }
+            // Without a healer of the pair, without the speed class, or with one fighter, a group does not have it.
+            Assert.That(PvpGuildBench.HasCore(eRealm.Hibernia, ["druid-nurture", "bard", "hero", "blademaster", "blademaster", "eldritch-light", "enchanter-light", "champion"]), Is.False);
+            Assert.That(PvpGuildBench.HasCore(eRealm.Hibernia, ["druid-nurture", "warden-regrowth", "bard", "hero", "blademaster", "eldritch-light", "enchanter-light", "champion"]), Is.True);
+            Assert.That(PvpGuildBench.HasCore(eRealm.Midgard, ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "spiritmaster-dark", "bonedancer-supp", "savage"]), Is.False);
+            Assert.That(PvpGuildBench.IsFighter("skald"), Is.False, "the speed class is not counted");
+            Assert.That(PvpGuildBench.IsFighter("warden-regrowth"), Is.False);
+            Assert.That(PvpGuildBench.IsFighter("friar-staff"), Is.True);
+        }
+
+        [Test]
+        public void AKeptGuildGetsABenchOnceAndItsEightKeepTheirPlaces()
+        {
+            List<string> main = MainOf(eRealm.Midgard);
+            // A decent guild of the old world on a group without the Shaman, and a bad one.
+            List<string> noShaman = ["healer-pac", "healer-mend", "skald", "savage", "savage", "warrior", "berserker", "runemaster-rune"];
+            List<string> bad = ["healer-pac", "shaman-aug", "skald", "savage", "savage", "warrior", "warrior", "runemaster-rune"];
+            var kept = new List<PvpGuildTeam>
+            {
+                new("mid-elite", "Elite", "Midgard", "Elite", main.ToList(), 70, Evenings: 4, Kills: 30),
+                new("mid-decent", "Decent", "Midgard", "Decent", noShaman.ToList(), 40, Composed: 1),
+                new("mid-bad", "Bad", "Midgard", "Bad", bad.ToList(), 1, Evenings: 9, Deaths: 80),
+            };
+            List<PvpGuildTeam> now = PvpTeamPool.WithBench(kept, new Random(3));
+            Assert.That(now.Select(team => team.Composed), Has.All.EqualTo(PvpTeamPool.CompositionVersion));
+            for (int index = 0; index < kept.Count; index++)
+            {
+                // The eight it had are its first eight, in their order: each keeps its place, so its name and what it earned.
+                Assert.That(now[index].Builds, Is.EqualTo(kept[index].Builds));
+                Assert.That(now[index].Members.Take(8), Is.EqualTo(kept[index].Builds));
+                Assert.That(now[index].Members.Select(id => PvpBuildCatalog.Find(id)), Has.None.Null);
+            }
+            Assert.That((now[2].Guild, now[2].Kind, now[2].Evenings, now[2].Deaths), Is.EqualTo(("Bad", "Bad", 9, 80)));
+            // An elite guild has two more, the first build of a class it draws its other seats from.
+            Assert.That(now[0].Members, Has.Count.EqualTo(10));
+            Assert.That(now[0].Members.Skip(8), Is.SubsetOf(new[] { "thane-storm", "spiritmaster-dark", "bonedancer-supp" }));
+            // The decent one gets what it lacks of the core, and three more that do not heal.
+            Assert.That(now[1].Members, Has.Count.EqualTo(12));
+            Assert.That(now[1].Members[8], Is.EqualTo("shaman-aug"));
+            Assert.That(now[1].Members.Skip(9), Is.SubsetOf(PvpGuildBench.FlexBuilds(eRealm.Midgard).Select(build => build.Id)));
+            // The bad one gets three of anybody.
+            Assert.That(now[2].Members, Has.Count.EqualTo(11));
+            // Once: asked again, nothing changes.
+            Assert.That(PvpTeamPool.WithBench(now, new Random(4)).Select(team => string.Join(",", team.Members)),
+                Is.EqualTo(now.Select(team => string.Join(",", team.Members))));
+            // A new guild is made with its bench.
+            foreach (PvpGuildTeam made in PvpTeamPool.Generate(20, new Random(5)))
+            {
+                Assert.That(made.Composed, Is.EqualTo(PvpTeamPool.CompositionVersion));
+                Assert.That(made.Members.Take(8), Is.EqualTo(made.Builds), made.Id);
+                Assert.That(made.Members.Count, Is.InRange(10, 13), made.Id);
+            }
+        }
+
+        [Test]
+        public void AGuildThatKeepsACoreFieldsItEveryEveningWithDifferentOthers()
+        {
+            foreach (eRealm realm in Three)
+            foreach (PvpLineup lineup in new[] { PvpLineup.Meta, PvpLineup.MetaVariant })
+            {
+                var seen = new HashSet<int>();
+                var lineups = new HashSet<string>();
+                for (int founding = 0; founding < 20; founding++)
+                {
+                    List<string> members = PvpGuildBench.Founded(realm, lineup, MainOf(realm), new Random(founding));
+                    Assert.That(members.Count, Is.EqualTo(8 + PvpGuildBench.BenchOf(lineup)).Or.EqualTo(9 + PvpGuildBench.BenchOf(lineup)));
+                    seen.Clear();
+                    for (int evening = 0; evening < 60; evening++)
+                    {
+                        List<int> out_ = PvpGuildBench.Fielded(realm, lineup, members, new Random(evening));
+                        Assert.That(out_, Has.Count.EqualTo(8).And.Unique.And.Ordered, $"{realm} {lineup}");
+                        List<string> eight = out_.Select(index => members[index]).ToList();
+                        Assert.That(PvpGuildBench.HasCore(realm, eight), Is.True, $"{realm} {lineup}: {string.Join(",", eight)}");
+                        // One healer of the pair, not both; no more than two of a class.
+                        PvpRealmCore core = PvpGuildBench.CoreOf(realm);
+                        Assert.That(eight.Count(id => core.SecondHealer.Contains(id)), Is.EqualTo(core.SecondHealer.Count > 0 ? 1 : 0));
+                        Assert.That(eight.GroupBy(id => PvpBuildCatalog.Find(id).Class).Max(same => same.Count()), Is.LessThanOrEqualTo(2));
+                        seen.UnionWith(out_);
+                        if (founding == 0)
+                            lineups.Add(string.Join(",", eight));
+                    }
+                    Assert.That(seen, Has.Count.EqualTo(members.Count), $"{realm} {lineup} founding {founding}: never out {string.Join(",", Enumerable.Range(0, members.Count).Where(at => !seen.Contains(at)).Select(at => members[at] + (PvpGuildBench.CanBeOut(realm, members, at) ? " (can)" : " (cannot)")))} of {string.Join(",", members)}");
+                }
+                Assert.That(lineups.Count, Is.GreaterThan(3), $"{realm} {lineup}: different line-ups");
+            }
+        }
+
+        [Test]
+        public void AGroupThatKeepsACoreIsBuiltAroundSomething()
+        {
+            // The owner, 2026-12-05: "it should not randomly pick a class. For example, if albion pick the necro with AF debuff,
+            // they should lean toward heavy fighter assist train. If either realm pick more casters, they should have at least 1
+            // peel fighter ... Similarly with hibernia picking animist."
+            string[] albCore = ["cleric-enhance", "cleric-rejuv", "sorcerer-mind", "minstrel", "paladin"];
+            string[] hibCore = ["druid-nurture", "druid-regrowth", "bard"];
+            PvpLineupStyle? Alb(params string[] open) => PvpGuildBench.StyleOf(albCore.Concat(open).ToList());
+            PvpLineupStyle? Hib(params string[] open) => PvpGuildBench.StyleOf(hibCore.Concat(open).ToList());
+            Assert.That(Alb("armsman-polearm", "mercenary", "necromancer-sight"), Is.EqualTo(PvpLineupStyle.Train), "the Necromancer with fighters");
+            Assert.That(Alb("armsman-polearm", "theurgist-air", "necromancer-sight"), Is.Null, "the Necromancer among casters");
+            Assert.That(Alb("armsman-polearm", "theurgist-air", "cabalist-tri"), Is.EqualTo(PvpLineupStyle.Mixed), "Albion's main group");
+            Assert.That(Alb("wizard-fire", "theurgist-air", "cabalist-tri"), Is.EqualTo(PvpLineupStyle.Casters), "casters behind the Paladin");
+            Assert.That(Hib("hero", "eldritch-light", "enchanter-light", "mentalist-light", "animist-creeping"), Is.EqualTo(PvpLineupStyle.Casters));
+            Assert.That(Hib("hero", "blademaster", "blademaster", "eldritch-light", "animist-creeping"), Is.Null, "the Animist in a fighter train");
+            Assert.That(Hib("blademaster", "eldritch-light", "enchanter-light", "mentalist-light", "animist-creeping"), Is.Null, "casters and nobody to peel for them");
+            Assert.That(Hib("hero", "blademaster", "blademaster", "champion", "valewalker-scythe"), Is.EqualTo(PvpLineupStyle.Train));
+            // Every group of the catalogue is built around something.
+            foreach (PvpGroupTemplate group in PvpBuildCatalog.Groups.Concat(PvpBuildCatalog.Variants).Concat(PvpBuildCatalog.PoolVariants))
+                Assert.That(PvpGuildBench.StyleOf(group.BuildIds), Is.Not.Null, group.Id);
+            // And so is every eight a guild that keeps a core is out with, whatever its bench; over many guilds every style is seen,
+            // the Necromancer only in a train and the Animist only among casters.
+            foreach (eRealm realm in Three)
+            {
+                var seen = new HashSet<PvpLineupStyle>();
+                for (int founding = 0; founding < 40; founding++)
+                {
+                    List<string> members = PvpGuildBench.Founded(realm, PvpLineup.MetaVariant, MainOf(realm), new Random(founding));
+                    for (int at = 0; at < members.Count; at++)
+                        Assert.That(PvpGuildBench.CanBeOut(realm, members, at), Is.True, $"{realm}: {members[at]} of {string.Join(",", members)}");
+                    for (int evening = 0; evening < 40; evening++)
+                    {
+                        List<string> eight = PvpGuildBench.Fielded(realm, PvpLineup.MetaVariant, members, new Random(evening)).Select(index => members[index]).ToList();
+                        PvpLineupStyle? style = PvpGuildBench.StyleOf(eight);
+                        Assert.That(style, Is.Not.Null, $"{realm}: {string.Join(",", eight)}");
+                        seen.Add(style.Value);
+                        if (eight.Any(id => id.StartsWith("necromancer-")))
+                            Assert.That(style, Is.EqualTo(PvpLineupStyle.Train), string.Join(",", eight));
+                        if (eight.Any(id => id.StartsWith("animist-")))
+                            Assert.That(style, Is.EqualTo(PvpLineupStyle.Casters), string.Join(",", eight));
+                        if (style == PvpLineupStyle.Casters)
+                            Assert.That(eight.Count(id => PvpRoles.Of(PvpBuildCatalog.Find(id)) == PvpRole.Peel), Is.EqualTo(1), string.Join(",", eight));
+                    }
+                }
+                Assert.That(seen, Is.EquivalentTo(Enum.GetValues<PvpLineupStyle>()), realm.ToString());
+            }
+        }
+
+        [Test]
+        public void NoGroupHasTwoWardensOrTwoFriars()
+        {
+            // The owner, 2026-12-05, of two Wardens in a group: "Should not happen, same for friar."
+            int Of(IEnumerable<string> builds, eCharacterClass characterClass) => builds.Count(id => PvpBuildCatalog.Find(id).Class == characterClass);
+            // A group as it is made, of every kind.
+            foreach (PvpLineup lineup in Enum.GetValues<PvpLineup>())
+            for (int seed = 0; seed < 300; seed++)
+            {
+                Assert.That(Of(PvpTeamPool.Compose(eRealm.Hibernia, lineup, new Random(seed)), eCharacterClass.Warden), Is.LessThanOrEqualTo(1), $"{lineup} {seed}");
+                Assert.That(Of(PvpTeamPool.Compose(eRealm.Albion, lineup, new Random(seed)), eCharacterClass.Friar), Is.LessThanOrEqualTo(1), $"{lineup} {seed}");
+            }
+            // A guild that has both builds on its list is out with one of them: with the healing one, no fighting one.
+            List<string> hib = ["druid-nurture", "bard", "druid-regrowth", "hero", "blademaster", "blademaster", "eldritch-light", "enchanter-light",
+                "warden-regrowth", "warden", "warden-battle", "champion"];
+            List<string> alb = ["cleric-enhance", "sorcerer-mind", "minstrel", "paladin", "cleric-rejuv", "armsman-polearm", "theurgist-air", "cabalist-tri",
+                "friar-rejuv", "friar-staff", "mercenary"];
+            foreach (PvpLineup lineup in Enum.GetValues<PvpLineup>())
+            for (int evening = 0; evening < 200; evening++)
+            {
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Hibernia, lineup, hib, new Random(evening)).Select(index => hib[index]), eCharacterClass.Warden),
+                    Is.LessThanOrEqualTo(1), $"{lineup} {evening}");
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Albion, lineup, alb, new Random(evening)).Select(index => alb[index]), eCharacterClass.Friar),
+                    Is.LessThanOrEqualTo(1), $"{lineup} {evening}");
+            }
+            // A guild of the old world with two Wardens in its eight leaves one at home, once it has a bench to take from.
+            List<string> two = ["druid-nurture", "bard-battle", "blademaster-blunt", "mentalist-mind", "eldritch-light", "warden", "warden-battle", "enchanter-light",
+                "valewalker-scythe", "hero-blades", "champion-shield"];
+            for (int evening = 0; evening < 100; evening++)
+                Assert.That(Of(PvpGuildBench.Fielded(eRealm.Hibernia, PvpLineup.Random, two, new Random(evening)).Select(index => two[index]), eCharacterClass.Warden),
+                    Is.EqualTo(1).Or.EqualTo(0));
+        }
+
+        [Test]
+        public void TheWardenHasOneBuildAndWhoeverHadAnotherKeepsItsNameUnderIt()
+        {
+            // The owner, 2026-12-05: "I would drop the battle warden and any build that make it fight."
+            Assert.That(PvpBuildCatalog.ForClass(eCharacterClass.Warden).Select(build => build.Id), Is.EqualTo(new[] { "warden-regrowth" }));
+            Assert.That(PvpBuffPlan.ArchetypeOf(PvpBuildCatalog.Find("warden-regrowth")), Is.EqualTo(PvpBuffArchetype.Healer));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Hibernia).Flex, Has.None.EqualTo(eCharacterClass.Warden), "a second healer, not a fighter for an open seat");
+            // A build that is no more is found as its successor; every successor is a build.
+            Assert.That(PvpBuildCatalog.Find("warden").Id, Is.EqualTo("warden-regrowth"));
+            Assert.That(PvpBuildCatalog.Find("Warden-Battle").Id, Is.EqualTo("warden-regrowth"));
+            Assert.That(PvpBuildCatalog.Current("hero"), Is.EqualTo("hero"));
+            // The Mana Enchanter, a spec for monsters (the owner, 2026-12-05: "remove the mana enchanter spec").
+            Assert.That(PvpBuildCatalog.Find("enchanter-mana").Id, Is.EqualTo("enchanter-light"));
+            Assert.That(PvpBuildCatalog.ForClass(eCharacterClass.Enchanter).Select(build => build.Id), Is.EqualTo(new[] { "enchanter-light" }));
+            foreach ((string old, string now) in PvpBuildCatalog.Retired)
+            {
+                Assert.That(PvpBuildCatalog.Builds.Select(build => build.Id), Has.None.EqualTo(old).And.Contains(now));
+                Assert.That(PvpBuildCatalog.Groups.Concat(PvpBuildCatalog.Variants).Concat(PvpBuildCatalog.PoolVariants).SelectMany(group => group.BuildIds), Has.None.EqualTo(old));
+            }
+            // A guild of the old world with the Nurture Warden in its eight, and one with both on its list.
+            var kept = new List<PvpGuildTeam>
+            {
+                new("hib-old", "Old", "Hibernia", "Decent", ["druid-regrowth", "druid-nurture", "bard", "hero", "warden", "blademaster", "eldritch-light", "mentalist-light"], 40, Evenings: 7),
+                new("hib-two", "Two", "Hibernia", "Bad", ["druid-nurture", "bard", "warden", "hero", "warden-battle", "blademaster", "eldritch-light", "champion"], 1, Composed: 2,
+                    Members: ["druid-nurture", "bard", "warden", "hero", "warden-battle", "blademaster", "eldritch-light", "champion", "warden-regrowth", "animist-verdant"]),
+                new("hib-fine", "Fine", "Hibernia", "Elite", MainOf(eRealm.Hibernia), 70),
+            };
+            Assert.That(kept.Select(PvpTeamPool.NamesARetiredBuild), Is.EqualTo(new[] { true, true, false }));
+            List<PvpGuildTeam> now_ = PvpTeamPool.WithCurrentBuilds(kept);
+            Assert.That(now_.Select(PvpTeamPool.NamesARetiredBuild), Has.All.False);
+            Assert.That(now_[0].Builds[4], Is.EqualTo("warden-regrowth"));
+            Assert.That((now_[0].Evenings, now_[0].Members), Is.EqualTo((7, (List<string>)null)));
+            Assert.That(now_[1].Members.Count(id => id == "warden-regrowth"), Is.EqualTo(3));
+            Assert.That(now_[2], Is.SameAs(kept[2]));
+            // Its members keep their names and what they earned, each under the place it has on the list now.
+            var roster = new List<PvpRosterEntry>
+            {
+                new("warden", 0, "Aed", 0, 500), new("warden-battle", 0, "Brigh", 1, 700), new("warden-regrowth", 0, "Cian", 0, 900), new("hero", 0, "Dara", 0, 100),
+            };
+            List<PvpRosterEntry> renamed = PvpRoster.Renamed(roster, kept[1].Members, now_[1].Members);
+            Assert.That(renamed, Has.Count.EqualTo(4));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 0), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 0, "Aed", 0, 500)));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 1), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 1, "Brigh", 1, 700)));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 2), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 2, "Cian", 0, 900)));
+            Assert.That(PvpRoster.Find(renamed, "hero", 0), Is.EqualTo(roster[3]));
+        }
+
+        [Test]
+        public void AnEliteGuildIsOutWithItsMainEightTwoEveningsInThree()
+        {
+            // The owner, 2026-12-05: "They could have a smaller bench and rotate less frequently".
+            Assert.That(PvpGuildBench.BenchOf(PvpLineup.Meta), Is.LessThan(PvpGuildBench.BenchOf(PvpLineup.MetaVariant)));
+            foreach (eRealm realm in Three)
+            {
+                List<string> elite = PvpGuildBench.Founded(realm, PvpLineup.Meta, MainOf(realm), new Random(1));
+                int main = Enumerable.Range(0, 300).Count(evening => PvpGuildBench.Fielded(realm, PvpLineup.Meta, elite, new Random(evening)).SequenceEqual(Enumerable.Range(0, 8)));
+                Assert.That(main, Is.InRange(180, 250), realm.ToString());
+                List<string> decent = PvpGuildBench.Founded(realm, PvpLineup.MetaVariant, MainOf(realm), new Random(1));
+                int same = Enumerable.Range(0, 300).Count(evening => PvpGuildBench.Fielded(realm, PvpLineup.MetaVariant, decent, new Random(evening)).SequenceEqual(Enumerable.Range(0, 8)));
+                Assert.That(same, Is.LessThan(100), $"{realm}: a decent guild draws every evening");
+            }
+        }
+
+        [Test]
+        public void OnlyADecentOrStrongGuildHasTheOtherHealerAndItFieldsOneOfThePair()
+        {
+            foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Hibernia })
+            {
+                string other = PvpGuildBench.CoreOf(realm).SecondHealer[1];
+                List<List<string>> decent = Enumerable.Range(0, 300).Select(seed => PvpGuildBench.Founded(realm, PvpLineup.MetaVariant, MainOf(realm), new Random(seed))).ToList();
+                Assert.That(decent.Count(members => members.Contains(other)), Is.InRange(60, 140), $"{realm}: about one in three");
+                Assert.That(Enumerable.Range(0, 100).Select(seed => PvpGuildBench.Founded(realm, PvpLineup.Meta, MainOf(realm), new Random(seed))),
+                    Has.None.Contains(other), $"{realm}: not an elite guild");
+                List<string> both = decent.First(members => members.Contains(other));
+                List<bool> fieldsOther = Enumerable.Range(0, 100)
+                    .Select(evening => PvpGuildBench.Fielded(realm, PvpLineup.MetaVariant, both, new Random(evening)).Select(index => both[index]).Contains(other)).ToList();
+                Assert.That(fieldsOther.Count(fielded => fielded), Is.InRange(25, 75), $"{realm}: one of the pair, either");
+            }
+        }
+
+        [Test]
+        public void ACasualGuildFieldsTwoHealersAndItsSpeedClassAndABadOneAHealer()
+        {
+            List<string> members = ["healer-pac", "healer-mend", "skald", "savage", "savage", "warrior", "berserker", "runemaster-rune",
+                "thane-storm", "bonedancer-army", "spiritmaster-summ"];
+            for (int evening = 0; evening < 60; evening++)
+            {
+                List<string> casual = PvpGuildBench.Fielded(eRealm.Midgard, PvpLineup.Loose, members, new Random(evening)).Select(index => members[index]).ToList();
+                Assert.That(casual, Has.Count.EqualTo(8).And.Contains("healer-pac").And.Contains("healer-mend").And.Contains("skald"));
+                List<string> bad = PvpGuildBench.Fielded(eRealm.Midgard, PvpLineup.Random, members, new Random(evening)).Select(index => members[index]).ToList();
+                Assert.That(bad, Has.Count.EqualTo(8));
+                Assert.That(bad.Count(id => id.StartsWith("healer-")), Is.GreaterThanOrEqualTo(1));
+            }
+            // A bad guild is sometimes out with one healer, and without its speed class.
+            List<List<string>> evenings = Enumerable.Range(0, 100)
+                .Select(evening => PvpGuildBench.Fielded(eRealm.Midgard, PvpLineup.Random, members, new Random(evening)).Select(index => members[index]).ToList()).ToList();
+            Assert.That(evenings.Any(eight => eight.Count(id => id.StartsWith("healer-")) == 1), Is.True);
+            Assert.That(evenings.Any(eight => !eight.Contains("skald")), Is.True);
+            // A guild of eight, or one kept without members, fields its eight.
+            Assert.That(PvpGuildBench.Fielded(eRealm.Midgard, PvpLineup.Random, members.Take(8).ToList(), new Random(1)), Is.EqualTo(Enumerable.Range(0, 8)));
+        }
+
+        [Test]
+        public void AMemberIsOutUnderItsPlaceInTheGuildNotItsPlaceAmongTheEight()
+        {
+            // Two Savages in the guild: when only the second is out, it is still the second (its name and its realm points).
+            var guild = new PvpGuildTeam("mid-test", "Test", "Midgard", "Decent",
+                ["healer-pac", "healer-mend", "shaman-aug", "skald", "savage", "warrior", "berserker", "runemaster-rune"], 40, Composed: 2,
+                Members: ["healer-pac", "healer-mend", "shaman-aug", "skald", "savage", "warrior", "berserker", "runemaster-rune", "savage", "thane-storm", "spiritmaster-dark"]);
+            bool secondAlone = false;
+            for (int evening = 0; evening < 80; evening++)
+            {
+                (PvpGuildTeam out_, PvpGroupTemplate template) = PvpGuildBench.Tonight(guild, new Random(evening));
+                Assert.That(template.BuildIds, Has.Count.EqualTo(8));
+                Assert.That(out_.Builds, Is.EqualTo(template.BuildIds), "the guild that is out has tonight's eight for its builds");
+                Assert.That((out_.Id, out_.Members), Is.EqualTo((guild.Id, guild.Members)));
+                List<(string, int)> who = Enumerable.Range(0, 8).Select(index => (template.BuildIds[index], template.PlaceOf(index))).ToList();
+                Assert.That(who, Is.Unique);
+                foreach ((string build, int place) in who)
+                    Assert.That(place, Is.LessThan(guild.Members.Count(id => id == build)), build);
+                secondAlone |= who.Contains(("savage", 1)) && !who.Contains(("savage", 0));
+            }
+            Assert.That(secondAlone, Is.True);
+            // A template without places (a scrim's group, the player's own) counts among its eight, as before.
+            var plain = new PvpGroupTemplate("x", eRealm.Midgard, ["savage", "skald", "savage"]);
+            Assert.That(Enumerable.Range(0, 3).Select(plain.PlaceOf), Is.EqualTo(new[] { 0, 0, 1 }));
+            // A guild kept without members is out with its eight.
+            (_, PvpGroupTemplate old) = PvpGuildBench.Tonight(guild with { Members = null }, new Random(1));
+            Assert.That(old.BuildIds, Is.EqualTo(guild.Builds));
+        }
+
+        [Test]
         public void ARealmThatIsBehindGetsAStrongerTeamInThePlaceOfOneThatLoggedOff()
         {
             // The owner, 2026-11-30: "if an elite team are dominating, when one of the realm log off, another elite team would join".

@@ -40,6 +40,16 @@ namespace DOL.GS
         /// </summary>
         public int Leg { get; set; } = 1_800;
         public int LegEveryMilliseconds { get; set; } = 14_000;
+        /// <summary>
+        /// A group of casters behind one shield fighter (<see cref="PvpLineupStyle.Casters"/>) does not wait until it has more on
+        /// it than it can stand against: it falls back once this many free enemy fighters are within
+        /// <see cref="CastersKiteWithin"/> of one of its healers and casters, and turns on whoever followed, as any group that
+        /// falls back does. The owner, 2026-12-05: "If either realm pick more casters, they should have at least 1 peel fighter
+        /// and kite a lot more to assist train which ever class is too close to them". The numbers are the assistant's. 0: it
+        /// falls back as any other group.
+        /// </summary>
+        public int CastersKiteFrom { get; set; } = 2;
+        public int CastersKiteWithin { get; set; } = 700;
         /// <summary>A leg starts from the group's place, or from where the group really is when it has dropped this far behind it.</summary>
         public int ArrivedWithin { get; set; } = 450;
         /// <summary>The kite stands this long after its last leg; then the group decides for itself again.</summary>
@@ -148,6 +158,10 @@ namespace DOL.GS
         /// <param name="onIt">The free enemies that aim at one of them.</param>
         public static bool Outnumbered(int ownSide, int onIt, PvpKiteWeights weights) =>
             weights.Enabled && ownSide > 0 && onIt * 100 >= ownSide * Math.Max(100, weights.OutnumberedPercent);
+
+        /// <summary>True for a group of casters with enemy fighters among its healers and casters (<see cref="PvpKiteWeights.CastersKiteFrom"/>): it gives ground whatever the numbers.</summary>
+        public static bool CastersGiveGround(PvpLineupStyle? style, int fightersOnItsBackLine, PvpKiteWeights weights) =>
+            weights.Enabled && style == PvpLineupStyle.Casters && weights.CastersKiteFrom > 0 && fightersOnItsBackLine >= weights.CastersKiteFrom;
 
         /// <summary>
         /// Whether the group's place goes back another leg now. The first leg is taken once the

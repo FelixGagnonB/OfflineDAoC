@@ -161,8 +161,7 @@ namespace DOL.AI.Brain
             return subordinates is { Length: > 0 } && subordinates.Any(servant => servant == null) && Has(eSpellType.SummonMinion);
         }
 
-        private bool PvpIsHealer() => BotBody?.CharacterClass != null &&
-            PvpBuffPlan.ArchetypeOf((eCharacterClass)BotBody.CharacterClass.ID) == PvpBuffArchetype.Healer;
+        private bool PvpIsHealer() => BotBody?.CharacterClass != null && PvpMember.ArchetypeOf(BotBody) == PvpBuffArchetype.Healer;
 
         /// <summary>
         /// True for a spell this 8v8 bot does not begin once its group's fight has started
@@ -174,7 +173,8 @@ namespace DOL.AI.Brain
             if (spell == null || spell.IsHarmful || !PvpGroupIsFighting() || PvpWeights.Of(BotBody).BuffsInFight || _pvpRebuffing)
                 return false;
             if (spell.SpellType.ToString().StartsWith("Summon", StringComparison.Ordinal))
-                return IsBuffHeldBackInFight(spell.CastTime, false, 0, 0, PvpIsHealer() && AutonomousPetSupport.IsMainPetSummon(spell.SpellType));
+                return IsBuffHeldBackInFight(spell.CastTime, false, 0, 0, PvpIsHealer() && AutonomousPetSupport.IsMainPetSummon(spell.SpellType)) ||
+                       PvpServant.CallWaits(AutonomousPetSupport.IsMainPetSummon(spell.SpellType), Body.IsBeingInterrupted);
             // Speed is for the run to the fight. It is a pulsing spell, so the rule below lets it through; in the
             // night of 2026-11-19 a Theurgist, Sorcerer, Runemaster or Healer still stopped to cast it about once
             // a match, with the nearest enemy 600 to 1,300 units away.
@@ -226,7 +226,7 @@ namespace DOL.AI.Brain
                     // Only 8v8 bots cast from the plan; a human member is buffed but never told what to cast.
                     GameBot caster = member as GameBot is { IsPvpBot: true } pvpBot ? pvpBot : null;
                     // Free concentration, not the maximum: what is already cast stays where it is.
-                    planMembers.Add(new(id, PvpBuffPlan.ArchetypeOf((eCharacterClass)classId), caster?.Concentration ?? 0));
+                    planMembers.Add(new(id, classId == 0 ? PvpBuffPlan.ArchetypeOf((eCharacterClass)classId) : PvpMember.ArchetypeOf(member), caster?.Concentration ?? 0));
                     if (caster == null || caster.MaxConcentration > 100_000)
                         continue;
                     foreach ((PvpBuffKind kind, Spell spell) in PvpBuffSpells(caster))

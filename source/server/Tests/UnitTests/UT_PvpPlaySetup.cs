@@ -70,6 +70,10 @@ namespace DOL.UnitTests
             Assert.That(new PvpRealWeights().SorcererCharms, Is.False);
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(true, true, theSettingsLetIt: true), Is.True);
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(false, true, true), Is.False, "never a player");
+            // The owner, 2026-12-05, of the Mentalist: "Should charm a pet, like the sorcerer". The same switch lets both.
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Sorcerer), Is.True);
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Mentalist), Is.True);
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Minstrel), Is.False);
         }
 
         [Test]
@@ -201,6 +205,22 @@ namespace DOL.UnitTests
             Assert.That(setup.After("Rank", eRealm.Albion), Is.EqualTo(setup));
             Assert.That(setup.After("anything", eRealm.Albion), Is.EqualTo(setup));
             Assert.That(setup.After(null, eRealm.Albion), Is.EqualTo(setup));
+        }
+
+        // The client's packets stop at 2048 bytes and the server discards a longer one ("Oversized packet detected and discarded
+        // (code: 0xAF) (size: 2062)", 2026-12-02, when thane-axe was added to the Midgard builds): the widest window must stay under it.
+        [TestCase(eRealm.Albion)]
+        [TestCase(eRealm.Midgard)]
+        [TestCase(eRealm.Hibernia)]
+        public void TheWidestWindowFitsInOnePacket(eRealm realm)
+        {
+            List<string> builds = PvpPlayerReady.BuildsFor(realm).Select(build => build.Id).ToList();
+            List<string> seven = builds.Take(7).ToList();
+            int Size(Pvp8v8Setup setup, bool picked) => System.Text.Encoding.UTF8.GetByteCount(
+                setup.Text(realm, "Your rank is 7, the one earned is 3.", picked ? seven : null, builds, true, picked ? seven : null));
+            var closed = new Pvp8v8Setup(eRealm.Albion, "basin", 5, true, null, true, PvpSkill.Sharp, PvpSkill.Sharp, 0);
+            Assert.That(new[] { Size(closed, false), Size(closed, true), Size(closed with { Slot = 1 }, true) }, Has.All.LessThanOrEqualTo(1900),
+                $"{realm}: {Size(closed, false)} / {Size(closed, true)} / {Size(closed with { Slot = 1 }, true)} bytes (no picks, picks, a place open) with {builds.Count} builds");
         }
 
         [Test]

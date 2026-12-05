@@ -108,14 +108,21 @@ namespace DOL.GS
     }
 
     /// <summary>
-    /// One team of the world: a guild's eight, the same from evening to evening. Its members'
+    /// One team of the world: a guild, the same from evening to evening. Its members'
     /// names and realm points are kept under its id in the roster file (PvpRoster); this is who
     /// it is and what it has done.
     /// </summary>
+    /// <param name="Builds">The eight of its making; for a guild that is out (PvpGuildBench.Tonight), the eight it fields this evening.</param>
     /// <param name="SeedLevel">The realm level its members had on their first evening; what they earn comes on top.</param>
     /// <param name="WipedByPlayer">How often the player's group has wiped it, over all evenings; and how often it was in the fight that wiped the player's.</param>
+    /// <param name="Composed">The rules its members were drawn by (PvpTeamPool.CompositionVersion); 0 for a team kept from before there were any.</param>
+    /// <param name="Members">
+    /// Everybody in the guild, the eight of its making first: more than eight, of whom eight are out on an evening
+    /// (PvpGuildBench). Null for a guild kept from before guilds had a bench.
+    /// </param>
     public sealed record PvpGuildTeam(string Id, string Guild, string Realm, string Kind, List<string> Builds, int SeedLevel,
-        int Evenings = 0, int Fights = 0, int Kills = 0, int Deaths = 0, int Wipes = 0, int WipedByPlayer = 0, int WipedPlayer = 0)
+        int Evenings = 0, int Fights = 0, int Kills = 0, int Deaths = 0, int Wipes = 0, int WipedByPlayer = 0, int WipedPlayer = 0, int Composed = 0,
+        List<string> Members = null)
     {
         public eRealm ToRealm() => Enum.TryParse(Realm, true, out eRealm realm) ? realm : eRealm.None;
         public PvpTeamProfile ToProfile() => PvpTeamProfile.Of(Kind);
@@ -257,7 +264,8 @@ namespace DOL.GS
                     .Where(index => others.Any(build => build.Id == main[index])).OrderBy(_ => random.Next()).Take(1 + random.Next(2)).ToList();
                 foreach (int index in changeable)
                 {
-                    List<PvpBuild> choice = others.Where(build => build.Id != main[index] && main.Count(id => id == build.Id) < 2).ToList();
+                    List<PvpBuild> choice = others.Where(build => build.Id != main[index] && main.Count(id => id == build.Id) < 2 &&
+                                                                  PvpGuildBench.HasRoomFor(main.Where((_, at) => at != index), build.Class)).ToList();
                     if (choice.Count > 0)
                         main[index] = choice[random.Next(choice.Count)].Id;
                 }
@@ -267,7 +275,8 @@ namespace DOL.GS
             const int most = 2;
             void Add(List<PvpBuild> from)
             {
-                List<PvpBuild> choice = from.Where(build => builds.Count(id => id == build.Id) < most).ToList();
+                // (And one Warden, one Friar: PvpGuildBench.MostOf.)
+                List<PvpBuild> choice = from.Where(build => builds.Count(id => id == build.Id) < most && PvpGuildBench.HasRoomFor(builds, build.Class)).ToList();
                 if (choice.Count > 0)
                     builds.Add(choice[random.Next(choice.Count)].Id);
             }
@@ -293,6 +302,38 @@ namespace DOL.GS
             return builds;
         }
 
+        /// <summary>
+        /// The rules a guild's members were drawn by. A guild is kept from evening to evening, so one made before a class had
+        /// a build never fields it: the owner's world of 108 guilds, on 2026-12-04, had the 29 builds of its making and none
+        /// of the 37 added since ("make sure the bot team can use these classes"; and of 2026-11-30, composition variety).
+        /// When this number is raised, every kept guild of an older one gets its members by the new rules
+        /// (<see cref="WithBench"/>), once: the eight it has stay its first eight, in their places, so nobody's name or realm
+        /// points move. 1: the second specs and six new classes, for which kept teams drew their eight again (2026-12-04, on
+        /// the scrim copy only). 2: a guild has a bench and picks its eight each evening, and the decent, strong and elite
+        /// ones keep their realm's core (PvpGuildBench; the owner, 2026-12-05).
+        /// </summary>
+        public const int CompositionVersion = 2;
+
+        /// <summary>The teams with those of older rules given their members: the eight they have, what they lack of their realm's core, and a bench. Nothing is written.</summary>
+        public static List<PvpGuildTeam> WithBench(IEnumerable<PvpGuildTeam> teams, Random random) =>
+            teams.Select(team => team.Composed >= CompositionVersion && team.Members is { Count: > 0 } || !Realms.Contains(team.ToRealm()) ? team : team with
+            {
+                Composed = CompositionVersion,
+                Members = PvpGuildBench.Founded(team.ToRealm(), team.ToProfile().Lineup, team.Builds, random),
+            }).ToList();
+
+        /// <summary>True when a guild's lists name a build that is no more (PvpBuildCatalog.Retired).</summary>
+        public static bool NamesARetiredBuild(PvpGuildTeam team) =>
+            team.Builds.Concat(team.Members ?? []).Any(id => PvpBuildCatalog.Current(id) != id);
+
+        /// <summary>The teams with every build that is no more named as its successor. Nothing is written.</summary>
+        public static List<PvpGuildTeam> WithCurrentBuilds(IEnumerable<PvpGuildTeam> teams) =>
+            teams.Select(team => !NamesARetiredBuild(team) ? team : team with
+            {
+                Builds = team.Builds.Select(PvpBuildCatalog.Current).ToList(),
+                Members = team.Members?.Select(PvpBuildCatalog.Current).ToList(),
+            }).ToList();
+
         /// <summary>A short id for a guild's team: the realm and the letters of its name ("hib-thewildhunt").</summary>
         public static string IdOf(eRealm realm, string guild) =>
             (realm switch { eRealm.Albion => "alb-", eRealm.Midgard => "mid-", _ => "hib-" }) +
@@ -314,8 +355,10 @@ namespace DOL.GS
                 for (int index = 0; index < kinds.Count && index < names.Count; index++)
                 {
                     PvpTeamProfile profile = PvpTeamProfile.Of(kinds[index]);
+                    List<string> eight = Compose(realm, profile.Lineup, random);
                     teams.Add(new PvpGuildTeam(IdOf(realm, names[index]), names[index], PvpRoam.NameOf(realm), profile.Kind.ToString(),
-                        Compose(realm, profile.Lineup, random), fromTheBottom ? 1 : random.Next(profile.MinRealmLevel, profile.MaxRealmLevel + 1)));
+                        eight, fromTheBottom ? 1 : random.Next(profile.MinRealmLevel, profile.MaxRealmLevel + 1),
+                        Composed: CompositionVersion, Members: PvpGuildBench.Founded(realm, profile.Lineup, eight, random)));
                 }
             }
             return teams;
@@ -475,6 +518,26 @@ namespace DOL.GS
             lock (Gate)
             {
                 List<PvpGuildTeam> teams = Load(folder, pool);
+                // A build that is no more: the guild's lists name its successor, and whoever had it keeps its name and what it earned.
+                if (teams.Any(NamesARetiredBuild))
+                {
+                    foreach (PvpGuildTeam team in teams.Where(NamesARetiredBuild))
+                    {
+                        List<string> before = team.Members is { Count: > 0 } all ? all : team.Builds;
+                        string roster = PvpRealmPoints.EnemyRoster(pool ?? World, team.Id);
+                        List<PvpRosterEntry> members = PvpRoster.Load(folder, roster);
+                        if (members.Count > 0)
+                            PvpRoster.Save(folder, roster, PvpRoster.Renamed(members, before, before.Select(PvpBuildCatalog.Current).ToList()));
+                    }
+                    teams = WithCurrentBuilds(teams);
+                    Save(folder, pool, teams);
+                }
+                // Guilds kept from before they had a bench get one. Their rosters are not touched: the eight keep their places.
+                if (teams.Any(team => team.Composed < CompositionVersion || team.Members is not { Count: > 0 }))
+                {
+                    teams = WithBench(teams, random);
+                    Save(folder, pool, teams);
+                }
                 int missing = Realms.Max(realm => Math.Min(perRealm, MostPerRealm) - teams.Count(team => team.ToRealm() == realm));
                 if (missing <= 0)
                     return teams;

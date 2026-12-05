@@ -97,6 +97,19 @@ namespace DOL.GS
             set => _kitesOnItsOwn = value;
         }
         private bool _kitesOnItsOwn;
+
+        /// <summary>What the group is built around, by its members' builds (PvpGuildBench.StyleOf); null for one built around nothing.</summary>
+        public PvpLineupStyle? Style
+        {
+            get
+            {
+                if (_styleOf != _members.Count)
+                    (_styleOf, _style) = (_members.Count, PvpGuildBench.StyleOf(_members.Select(PvpMember.BuildOf).ToList()));
+                return _style;
+            }
+        }
+        private PvpLineupStyle? _style;
+        private int _styleOf = -1;
         /// <summary>Set for the player's group in a roam: it falls back by itself too once the player has said so (/8v8 lead on).</summary>
         public bool LeadsOnThePlayersWord { get; set; }
         /// <summary>Where the group came into the zone: of two ways back that are as good, it takes the one nearer this.</summary>
@@ -382,6 +395,9 @@ namespace DOL.GS
             int pressed = foes.Count(enemy => !enemy.IsMezzed && !enemy.IsStunned && body.Any(bot => bot.IsWithinRadius(enemy, weights.PressedWithin)));
             bool outnumbered = PvpKite.Outnumbered(OwnSide, OnIt, weights);
             TooManyOnIt = outnumbered;
+            // A group of casters gives ground to the fighters that are among its healers and casters, whatever the numbers.
+            bool castersGive = PvpKite.CastersGiveGround(Style, foes.Count(enemy => !enemy.IsMezzed && !enemy.IsStunned && IsFighter(enemy) &&
+                body.Any(bot => bot.IsWithinRadius(enemy, weights.CastersKiteWithin))), weights);
             TellIfLost(weights, alive, foes);
             // It has lost: after its caller's moment it breaks off, and everybody runs.
             int healers = _members.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal), healersAlive = alive.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal);
@@ -410,7 +426,7 @@ namespace DOL.GS
                 if (Leaving)
                     return true;
             }
-            if (!outnumbered || pressed < weights.PressedBy)
+            if (!(outnumbered || castersGive) || pressed < weights.PressedBy)
                 _pressedSince = 0;
             else if (_pressedSince == 0)
             {
@@ -446,7 +462,7 @@ namespace DOL.GS
             bool overrun = PvpKite.Outnumbered(OwnSide, come, weights);
             if (KiteStands && come > 0)
                 _kiteUntil = Math.Max(_kiteUntil, now + weights.StaysForPreyMilliseconds);
-            if (now >= _corneredUntil && PvpKite.TakesLeg(kiting ? overrun : outnumbered, pressed, _pressedSince == 0 ? 0 : now - _pressedSince, _kiteCalledAfter,
+            if (now >= _corneredUntil && PvpKite.TakesLeg((kiting ? overrun : outnumbered) || castersGive, pressed, _pressedSince == 0 ? 0 : now - _pressedSince, _kiteCalledAfter,
                     kiting, now - _lastLeg, weights, Prey != null))
             {
                 (Prey, KiteStands) = (null, false);
@@ -493,7 +509,8 @@ namespace DOL.GS
                     (_kiteWay, _place, _lastLeg) = (way, new Vector2(next.X, next.Y), now);
                     _kiteUntil = now + weights.StandsSeconds * 1_000L;
                     KiteLegs++;
-                    PvpRecorder.Decision(alive[0], new { kind = kiting ? "KiteLeg" : "KiteCalled", score = OnIt, side = OwnSide, pressed, legs = KiteLegs }, [], null);
+                    PvpRecorder.Decision(alive[0], new { kind = kiting ? "KiteLeg" : "KiteCalled", score = OnIt, side = OwnSide, pressed, legs = KiteLegs,
+                        casters = castersGive && !(kiting ? overrun : outnumbered) }, [], null);
                     // Its fighters in a row between the place and the enemy.
                     List<GameBot> row = alive.Where(bot => IsFighter(bot) && PvpMember.RoleOf(bot) == PvpRole.Assist).ToList();
                     var places = new Dictionary<GameBot, Vector3>();
@@ -693,7 +710,7 @@ namespace DOL.GS
         private static bool IsFighter(GameLiving bot) => PvpMember.ArchetypeOf(bot) == PvpBuffArchetype.Melee;
 
         private static PvpMemberState StateOf(GameLiving bot, bool seen = true) => new(IsFighter(bot),
-            PvpMember.ClassOf(bot) is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Friar,
+            PvpMember.ClassOf(bot) is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Friar or eCharacterClass.Warden,
             bot.IsAlive, seen && (bot.IsMezzed || bot.IsStunned), seen && IsSlowed(bot), seen && (bot.IsBeingInterrupted || bot.IsSilenced));
 
         /// <summary>Takes the readings for both groups and chooses the order from them.</summary>

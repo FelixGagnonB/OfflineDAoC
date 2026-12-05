@@ -1333,7 +1333,8 @@ the Sorcerer in this run), cause not found.
   Intercept, Protect, positional and reactive styles, slam, sprint, Quickcast, and the Old
   Frontiers active realm abilities, Speed of Sound included.
 - [ ] **M4.5** (M) Interrupt parity: bots interrupt and are interrupted exactly as players are.
-- [ ] **M4.6** (S) Run a new baseline, since these fixes change the numbers.
+- [x] **M4.6** (S) Run a new baseline, since these fixes change the numbers.
+  *Closed 2026-11-30: Superseded: there is no baseline against the old brain (see 'Measuring progress'); the gate's baseline of M10.3 replaces it.*
 
 **Exit check:** parity tests pass, and no cast in a recorded scrim goes through terrain.
 
@@ -2339,10 +2340,12 @@ with the remaining milestone work"): the two distance targets are met or within 
 
 *Status note, 2026-11-30: the boxes below are stale. The squad brain already makes the calls (push, extend, regroup, hold, retreat, assist) and estimates the fight, so M8.1 and M8.2 are built; M8.3 (Speed of Sound on retreat fixed, M13.71) and M8.5 are not.*
 
-- [ ] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
+- [x] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
   power, control and cooldowns on both sides.
-- [ ] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
+  *Closed 2026-11-30: The squad brain estimates the fight (winning, even, losing) and makes the calls; the owner corrected the stale box, 2026-11-30.*
+- [x] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
   rebuff, turn on enemies who overextend.
+  *Closed 2026-11-30: Push, extend, regroup, hold, retreat and assist are the group's own calls and the owner's `/8v8 call`s (assist tried 2026-11-30); Speed of Sound on retreat is conditional since M13.71. Offensive-ability timing stays in M8.3.*
 - [ ] **M8.3** (M) Cooldown timing: Purge held for the mez that matters, defensive abilities under
   focus, offensive abilities with the burst.
 - [ ] **M8.4** (M) Roaming: scouting, choosing to engage or avoid, choosing the approach (charge,
@@ -3110,7 +3113,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   number that is out wants spreading over more zones (M11.3) before it wants raising. No error
   in the server's log in any of the three evenings; nobody logged off in twelve minutes (the
   most wipes of one team was two), so the rotation of M11.4 has not been seen to happen yet.
-- [ ] **M11.3** (M) More maps: Odin's Gate and Hadrian's Wall with points and walked legs as
+- [x] **M11.3** (M) More maps: Odin's Gate and Hadrian's Wall with points and walked legs as
   Emain Macha has them, and teams that port from one frontier to another.
   *Built 2026-11-22 and run with bots only; seen in no client.*
   - Eight points in each zone, every leg checked by itself on the installed navmesh (within 13%
@@ -3157,6 +3160,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     - *Not measured properly:* how well a pack holds together now. The reader
       (`source/tools/pvp_prime.py`) still measures a follower's distance to the pack's first
       head, not to the team it walks behind.
+  *Closed 2026-11-30: The owner, 2026-11-30: it works, maps rotate as he quits and rejoins; the legs through water were reworked (M13.71).*
 - [ ] **M11.4** (M) The evening: a pool larger than who is out, teams that log on and off, a
   population that rises, peaks and thins.
   *Built 2026-11-22:* a guild comes out when its time has come (M11.1); it logs off when it has
@@ -3165,7 +3169,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   that evening, of its kind when there is one, comes out in its place within a minute. A pack
   whose head logs off goes on behind the first of its others. *Not built:* a population that
   rises and thins (the number out stays what it was).
-- [ ] **M11.5** (S) What a player hears and can ask. *Built 2026-11-22, automated tests only;
+- [x] **M11.5** (S) What a player hears and can ask. *Built 2026-11-22, automated tests only;
   not yet run on a server.*
   - A group of the player's realm calls out in realm chat what it sees within 5,500 units:
     "2fg albs at south road", "fighting 1fg mids at mid road", and when it is wiped "wiped at
@@ -3179,7 +3183,8 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     it still lists every team, as the owner asked on 2026-11-22.
   - `roam-start Listener=hibernia` writes that realm's chat to the recording when no player is
     in the roam, to read it by.
-- [ ] **M11.6** (S) Memory: each guild's record against the player, and a grudge (a team beaten
+  *Closed 2026-11-30: Realm-chat calls and `/8v8 who` are how the owner's group learns of enemies (no radar), played on the install since 2026-11-22.*
+- [x] **M11.6** (S) Memory: each guild's record against the player, and a grudge (a team beaten
   twice comes looking; a team that was added on remembers). Teams earn only while the player is
   online.
   *Built 2026-11-22, automated tests only: a grudge needs a player, and none has played this.*
@@ -3190,9 +3195,11 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
   way toward the player's group. One that was added on joins the next fight of the player's
   group it comes on, whatever its kind. Teams exist only while a session runs, so they earn
   only then.
-- [ ] **M11.7** (M) The play install: 8v8 only (the gamebot population off, the frontier's
+  *Closed 2026-11-30: Grudges are in the recordings (checked 2026-11-30); the owner cannot test them by hand, so the recordings are the check.*
+- [x] **M11.7** (M) The play install: 8v8 only (the gamebot population off, the frontier's
   monsters), delivery, and a backup of what is replaced. Only on the owner's word.
-- [ ] **M11.8** (M) More zones, and each kind of team in its kind of zone. The owner,
+  *Closed 2026-11-30: The play install is 8v8 only and has been deployed to and played since 2026-11-22.*
+- [x] **M11.8** (M) More zones, and each kind of team in its kind of zone. The owner,
   2026-11-23, after looking at where the teams of the first night had walked (drawn on the
   client's maps: "it looks close to route we were running"): "Maybe we should look at adding
   more zones and spreading teams (and type of teams) across them all."
@@ -3222,6 +3229,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     on. *Not run at all: it takes a player.*
   - **Two evenings of bots, 2026-11-23** (no error in the server's log but the known one at
     its start; the slowest tick 115 ms):
+  *Closed 2026-11-30: Twelve zones are in the play install and the owner's evenings roam them (2026-11-30: legs reworked for water, M13.71).*
 
     | | Teams, zones | Of one core | Zone | Teams there | Fights begun | Fighting time with two teams only |
     |---|---|---|---|---|---|---|
@@ -3239,7 +3247,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     evening three of Snowdonia's five were groups that add: that kind leans to a clean zone
     little (1, against 4 for the crowd and 4 for a mixed zone), but a zone that has nobody of
     a team's realm yet draws it three times as much, and that made up for it.
-- [ ] **M11.9** (S) The teams that hunt the zerg. The owner, 2026-11-23: "There was 8v8 elite
+- [x] **M11.9** (S) The teams that hunt the zerg. The owner, 2026-11-23: "There was 8v8 elite
   team that would run to these 'zerg' (many teams running together) to kill them. A really
   famous guild is Free RPS. They had videos from doing it, even killing a 140 persons zerg."
   *Built 2026-11-23 and run with bots only; seen in no client.*
@@ -3253,6 +3261,7 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
     3rd right ?" A pack somebody is on already is theirs.
   - **What happened, in the two evenings above** (three fights of two hunter teams; too few to
     say what usually happens):
+  *Closed 2026-11-30: Hunter teams come out in the evenings (recordings of 2026-11-30 list the kind).*
 
     | Against | Lasted | Its own alive | Theirs | Farthest from where it began |
     |---|---|---|---|---|
@@ -3315,7 +3324,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   reach 12 to 14% of the time, casters 4%; a group ended a fight 1,400 units *nearer* to where
   the enemy had stood than it began (the middle value, second evening). An ordinary fight is not badly strung out. What was missing
   is that nothing moved the group as one.
-- [ ] **M12.2, M12.3** (M) The group's place, and a kite that carries (`PvpKite.cs`).
+- [x] **M12.2, M12.3** (M) The group's place, and a kite that carries (`PvpKite.cs`).
   *Built 2026-11-24 and run with bots only; seen in no client.*
   - **What it knows.** Each second a group counts its side (its own living and those of its
     realm fighting within 3,000 units) and the free enemies that aim at one of them. With 125 on
@@ -3341,6 +3350,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   - **Six evenings of bots, 2026-11-24** (36 teams, four zones, 14 minutes each; two teams of
     each realm made hunters for the test with `roam-start Hunters=2`; no error in the server's
     log but the known one at its start):
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24; the owner, 2026-11-30: groups play well ('the group already decides by itself').*
 
     | | What was new | Times a group fell back | A second falling back: dealt, taken | A second standing with too many on it | Broke off: got away | Teams wiped |
     |---|---|---|---|---|---|---|
@@ -3417,7 +3427,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     the warning beyond that (its mezzer on the group that arrives) was not measured.
   - Not touched: a kill target that is healed faster than it is hurt. Giving a target up sooner
     was tried on 2026-11-19 and taken back ("the question is whom to call, and when").
-- [ ] **M12.5** (M) Breaking off. *Built 2026-11-24 and run with bots only; seen in no client.*
+- [x] **M12.5** (M) Breaking off. *Built 2026-11-24 and run with bots only; seen in no client.*
   - A group has lost when half of its eight or fewer are alive, or none of its healers, and the
     enemies it knows are half again as many as its side. After its caller's moment the ones
     left stop fighting and run, at a sprint and with the speed song: to the side with the
@@ -3449,7 +3459,8 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     the ground took for no way at all: in the fourth evening groups ran their first 2,500 units
     and then stood until they were dead (eight got away of seventeen). In the fifth, nine of
     the nine that had finished their run got away, 3,300 to 5,300 units, in 13 to 41 seconds.
-- [ ] **M12.6** (M) The kinds play differently. *Built 2026-11-24 and run with bots only; seen
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24; the owner, 2026-11-30, wins and loses fights by kind as expected.*
+- [x] **M12.6** (M) The kinds play differently. *Built 2026-11-24 and run with bots only; seen
   in no client.* The owner, shown that a kind differed from another in company, adding, rank,
   line-up and speed of reaction and in nothing of how it fought: "all kinds should behave
   differently regarding Targeting, positioning, healing, crowd control, peeling and
@@ -3498,7 +3509,8 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     second group had come into.
   - Every number in the styles is a first guess. Not built: a bad group's healers that do not
     follow their group; anything of a kind's play that only a player would notice.
-- [ ] **M12.7** (S) The player's group. *Built 2026-11-24; off unless the player turns it on.
+  *Closed 2026-11-30: The owner, 2026-11-30: 'We can destroy bad group, sometime lose to casual and have a hard time vs elite.'*
+- [x] **M12.7** (S) The player's group. *Built 2026-11-24; off unless the player turns it on.
   The owner had it on in two fights of the evening of M12.8 and has not said how it looked.*
   `/8v8 lead on`: in a roam the
   seven fall back as one by themselves, as the teams of bots do, and say so in group chat four
@@ -3508,12 +3520,14 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   middle of the screen as well: "nah leave it in group chat". A call by the player for anything
   but the kite stands over it. The seven never break off by themselves. A loud call for a push:
   built with M12.8.
-- [ ] **M12.8** (M) The owner's first evening against the kinds, and what its recording showed.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M12.8** (M) The owner's first evening against the kinds, and what its recording showed.
   *The evening was played, 2026-11-24; what was built from it has passed the automated tests,
   and an evening of bots where bots can show it (where a call is, the join); what is said to a
   player in group chat no evening of bots can show. Nothing of it has been seen in a client.* A prime-time evening in three zones at
   realm rank 8 (`rank 8`, M12 above), 43 minutes of play, five fights
   (`source/tools/pvp_myfights.py`, new: the fights of the player's group one by one):
+  *Closed 2026-11-30: Its fixes have been installed and played since; the owner's evenings of 2026-11-24 to 2026-11-30 ran on them ('really fun').*
 
   | Fight | Against | Result |
   |---|---|---|
@@ -3665,7 +3679,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     calls in capitals: "I like the messages when the bot decide it's time to kite and run
     back, it's nice". Not said: whether "INC" and "ADD" were readable in the moment.
 
-- [ ] **M12.9** (S) A bad group's slow hands. *Built the evening of 2026-11-24 and run with bots
+- [x] **M12.9** (S) A bad group's slow hands. *Built the evening of 2026-11-24 and run with bots
   once; seen in no client.* The owner, after three evenings against the kinds: "In my opinion,
   the bad group are not that bad, especially considering they always run with at least an
   other group".
@@ -3717,8 +3731,9 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     most of a bad group's fights. Smaller packs (two or three) would change the evening more
     than anything in how a member plays. Not touched. Also not known: how slow hands look from
     the other side of a fight.
+  *Closed 2026-11-30: Played in the evenings since 2026-11-24 without complaint.*
 
-- [ ] **M12.10** (S) A guild for the player's group. *Built the evening of 2026-11-24;
+- [x] **M12.10** (S) A guild for the player's group. *Built the evening of 2026-11-24;
   automated tests only.* The owner: "How can I form a guild with my 7 bots? Or should you do
   it for us?" Every team of bots on a prime-time evening wore a guild's name and the owner's
   seven wore none: an 8v8 companion is not made as a `/spawn` companion is and has no owner
@@ -3731,8 +3746,9 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
   wear it at once; on a prime-time evening the player's team goes by the guild's name and not
   by its line-up's (`PvpRoam.OwnTeamName`). Not built: the guild's emblem on the companions'
   cloaks and shields.
+  *Closed 2026-11-30: The player's group is its guild (M13.4, M13.64); the owner tried the guild part on 2026-11-30 and it worked.*
 
-- [ ] **M12.11** (S) A group left alone is left alone by every member. *Built the evening of
+- [x] **M12.11** (S) A group left alone is left alone by every member. *Built the evening of
   2026-11-24; automated tests only (the owner was on the server).* The owner, of the last
   fight of that evening: "A 2nd group ran by, but did not add. They just stood idle. Then at
   some point, they started to run away. Did my team attacked them? I feel like it ran through
@@ -3770,8 +3786,9 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     within 6,500 it gives that group to the player's companions as an enemy
     (`PlayerTakesItOn`). It is how the player picks whom the group takes on out of a fight;
     in one, a stray click or a tab brings eight more.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
 
-- [ ] **M12.12** (S) A run, and a rest. *Built the evening of 2026-11-24; automated tests only.*
+- [x] **M12.12** (S) A run, and a rest. *Built the evening of 2026-11-24; automated tests only.*
   - **The owner's last fight of the evening** ("We were running away from many mids group.
     Something doesn't looks right to me, regarding movement speed and endurance"). From the
     recording: the Bard's Speed of Sound at 2,252 s, the retreat called at 2,256 s, the seven
@@ -3805,6 +3822,7 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
     by name holds speed and plays nothing in a fight, the second holds endurance all the time;
     the one left of two holds endurance in a fight, on the run, at rest and with an enemy
     known, and speed on an empty road. A group with one Bard is as it was.
+  *Closed 2026-11-30: The rest is now to full health, mana and endurance (2026-11-30, the owner: working fine).*
 
 **Where M12 stands (2026-11-24).** Built and run with bots on the scrim server: the measure, the
 kite, breaking off, no raising with too many on it. A seventh evening on the last build (13
@@ -3844,7 +3862,7 @@ kept; a way for a dead player to tell the group "just die".
   `pvp-players.json` beside the server (`PvpPlayerSettings`). `/8v8 call die`: a dead player
   gives the fight up, the group counts as wiped and stands up at its start
   (`PvpRoam.GiveUp`).
-- [ ] **M13.2** (M) The evening begins at login: no `/8v8 prime`. *Built 2026-11-24; automated
+- [x] **M13.2** (M) The evening begins at login: no `/8v8 prime`. *Built 2026-11-24; automated
   tests only, and it cannot be tried without a client.* A player with an 8v8 character (level
   50, a class its realm has a build for) that enters the game while nothing runs is taken,
   four seconds later, to its realm's start in the zone its last evening began in, with the
@@ -3853,7 +3871,8 @@ kept; a way for a dead player to tell the group "just die".
   character is told to type `/8v8 ready`, and its evening begins when that is done. While an
   evening of bots runs on the server the player's does not begin and it is told so. It ends
   when the player leaves the game, as before.
-- [ ] **M13.3** (S) Everybody at rank 1 level 1. *Built 2026-11-24; automated tests only.* A
+  *Closed 2026-11-30: The evening begins at login on the play install; the owner plays that way.*
+- [x] **M13.3** (S) Everybody at rank 1 level 1. *Built 2026-11-24; automated tests only.* A
   guild made for a player's evenings begins at realm level 1 whatever its kind
   (`PvpRealWeights.GuildsBeginAtTheBottom`, `PvpTeamPool.Generate`); the kinds, their
   line-ups and how they play are there from the first evening. The player's companions begin
@@ -3862,12 +3881,14 @@ kept; a way for a dead player to tell the group "just die".
   started by the tools still has its guilds at the rank of their kind. Standing as it was:
   no member of an enemy group fights below the average of the player's group
   (`EnemyKeepsUp`), and a kill is worth five times the game's own (`RealmPointRate`).
-- [ ] **M13.4** (S) The player's group is its guild. *Built 2026-11-24; automated tests only.*
+  *Closed 2026-11-30: Played: new characters start at rank 1 (M13.64, 2026-11-30).*
+- [x] **M13.4** (S) The player's group is its guild. *Built 2026-11-24; automated tests only.*
   `/8v8 guild <name>` (M12.10); `/8v8 guild lineup [name]` says or sets which eight the group
   is, from the next evening on; line-up, zone and number of groups are kept in
   `pvp-players.json` (`PvpPlayerSetting`), the companions' names and what they have earned
   in the roster as before.
-- [ ] **M13.5** (S) The test commands out of a player's way; `/8v8 who` by zone, kind and
+  *Closed 2026-11-30: The owner's group is its guild; guild roster tried 2026-11-30.*
+- [x] **M13.5** (S) The test commands out of a player's way; `/8v8 who` by zone, kind and
   number. *Built 2026-11-24; automated tests only.* A player has `call`, `calls`, `lead`,
   `ready`, `guild`, `who`, `rivals`, `ranks`, `go` and `corpse`; every other word of `/8v8`
   answers with those ten unless the player is a game master or the server has
@@ -3876,6 +3897,7 @@ kept; a way for a dead player to tell the group "just die".
   evening, "Emain Macha (you are here): Albion 3: 2 bad, 1 decent. Midgard 1: 1 casual.
   Hibernia 2: yours, 1 elite." (`PvpRoam.WhoLine`). Not built: a way to change zone other
   than `/8v8 go`, which stays.
+  *Closed 2026-11-30: `/8v8 who` and the hidden test commands are in the play install, used in the owner's evenings.*
 - [x] **M13.71** (S) Work of 2026-11-30 from the owner's play session (PR #25; unit tests 3,605, scrim evening run). All
   eight are tried in play except the water roads, whose effect is only seen in recordings (in-water snapshots 40 to 12).
   (1) `/assist <name>` finds a group member, bots included (stock `/assist` only looked at real players). (2) Speed of Sound
@@ -3902,6 +3924,322 @@ kept; a way for a dead player to tell the group "just die".
   at 55 in the middle (237 on the build before, in the owner's evening), with 5 to 10% at 89 (244), with 10 to 20% at 126
   (243), with 20 to 33% at 171 (205), and unchanged above (5, 10, 60 and 48 seconds of bots in those four bands);
   installed. Not played by the owner; what it does to who wins is not measured.*
+- [x] **M13.75** (M) The player's own seven companions, a second spec for every class, and the six classes that had no
+  build (2026-12-04; branch `custom-companions`). The owner, 2026-11-30: "2 8v8 spec per classes".
+  - **Companions.** The `/8v8 setup` window (and `/8v8 guild lineup`) has a picker: a place, then a build for it; `Mine`
+    keeps the seven for `/8v8 play`, roam and the evening, `Reset` goes back to the realm's group (`PvpCustomGroup`,
+    kept in the player's settings). It says so when nobody among the seven heals. A pick made while the evening runs is
+    kept for the next one, and the window says that.
+  - **Builds.** 37 more in `PvpBuildCatalog` (14 Albion, 11 Midgard, 12 Hibernia), the Friar, Necromancer, Reaver, Thane,
+    Animist and Valewalker among them. A scrim of bots can be asked for with a group written as eight builds joined by
+    `+` (`PvpBuildCatalog.AdHocGroup`).
+  - **Styles.** A weapon line's stun style is swung for its damage on a target it cannot stun; a shield's Slam is not
+    (the owner: "I would be expecting Valewalker to use its best style, regardless if the target is already stunned or
+    not"). Scythe, Hand to Hand, Flexible and Staff swing their taunt when no opening is there
+    (`PvpStylePolicy.TauntIsItsAnytime`). A style's own damage effect counts toward its worth
+    (`PvpStylePolicy.Worth`): the Reaver from behind swings Leviathan (23 swings in three bot fights, about 240 a landed
+    swing with its effect) where it swung Asp (176).
+  - **Valewalker.** Its instant haste in combat only (the owner).
+  - **Friar.** The staff build fights. The healing build uses its staff on enemy pets that are on its group and on a
+    caster that is casting, both within 350; the first version (600) walked it out of its group and it died three times.
+  - **Necromancer.** The servant is given Facilitate Painworking when it is being hit (27 times in three bot fights, 0
+    before), so its lifedrains finish (34, 7 before; 8,013 damage, 1,929 before; its swings did 8,399, 13,723 before).
+    The power drain is its attack under 40% power. It calls its servant again when it dies (the owner), waiting only
+    while it is being hit itself: 4 of 9 came back.
+  - **Animist.** Its bombers are in the scored choice (root, the wisp's body debuff once on the kill target), the
+    lifedrain is its main attack; against players three damage turrets planted toward the fight, a main turret that
+    stays where it was planted, no taunt turret and none of a line it has hardly trained. Damage over three bot fights:
+    Creeping 11,006 to 30,767, Verdant 5,465 to 30,001.
+  - **Reaver.** With a Paladin in its group it has endurance for a style on every swing (62% in the middle; about 10%
+    without one). Of its three pulsing auras it uses the one that lowers absorption (the owner: "you can do the reaver
+    aura. We can adjust after playing"): on with an awake enemy within its 350, kept on while one is within 700 and a
+    tenth of its power is left, out with a sleeping enemy within 500 (`PvpActionChoice.AuraOn`). Three bot fights, two
+    Reavers: put on 20 times, 73 pulses on an enemy (60 landed), nobody woken by it. What it adds to the group's damage
+    is not measured. The damage aura and the one against melee damage are not used.
+  - **Thane.** Its instant area damage (Thunder Roar) once it strikes two enemies or pets and no sleeper (the owner: it
+    "could help to kill theurgist pets"): 40 casts in three bot fights, 79 hits (19 on pets), 3,054 damage, nobody woken.
+    A hit does about half of what its instant Ram does, for the same power; the Thanes' damage a fight did not change.
+  - **Warden.** The owner, 2026-12-04: "There's still 1 class we did not review. The Warden. It's a tricky one". In three
+    bot fights the Warden cast its bladeturn chant 27 times, every 16 to 20 seconds: each time it was struck in melee
+    the chant was ended (a stop written for songs, which need an instrument), and it cannot be cast again for sixteen
+    seconds. An 8v8 Paladin's or Warden's chant now goes on (`BotSongTwistPolicy.KeepsChantWithWeaponOut`): one cast a
+    fight, and 18, 26 and 25 of the enemy's swings in three fights taken by a bladeturn (about one in six; the
+    recording marks them `turned`). The fighting build (`warden-battle`) had Nurture 20 and no such chant: Nurture 26,
+    Regrowth 26, Parry 21 now. Both Wardens heal (33 and 38 heals finished in three fights) and fight on the kill
+    target at about half a Hero's damage. Open, the owner's: whether the Nurture Warden should stand with the healers
+    as the shield fighters do; Nurture 36 for the chant that pulses every eight seconds.
+  - **Body Sorcerer** (`sorcerer-body`, one of the second specs). It has Mind Magic 4 and was played as the class's
+    controller: in three bot fights it cast its mez of the fourth level 43 times (94 landings and resists, half of them
+    resists) and did 947 damage, where the casters beside it did 13,000 to 36,000. A build may now name its part in the
+    group (`PvpBuild.Role`) and it leans as a Cabalist does, with no mez (`PvpWeights.BuildLean`); its root and its
+    amnesia stay. The same three fights again: one mez cast, 27 lifedrains and 16 snaring blasts, 9,189 damage, no
+    death. The assistant's reading of one build, not asked for by the owner.
+  - **Realm abilities.** The six classes and the Bonedancer have their own lists in
+    `docs/DAoC-1.65-8v8-RA-Progressions-v3.md` (the assistant's, from what each may train here; the owner's to
+    correct), checked against the game's data and written into the game by `pvp_ra_orders.py`. Until then each bought
+    another class's list, with steps it cannot train (a Reaver has no Avoid Pain, a Valewalker no Armor of Faith).
+  - **Guild teams.** A guild keeps its eight from evening to evening, so the 108 guilds of the world, made before these
+    builds, fielded none of them. Seven more compositions for the decent and strong teams, one for each new class
+    (`PvpBuildCatalog.PoolVariants`); and once, when the catalogue's number is raised
+    (`PvpTeamPool.CompositionVersion`), every kept team that is not on its realm's main group drew its eight again by
+    its kind's rule, its members keeping their names and realm points. (Taken out the next day for the bench of M13.76,
+    which leaves every kept eight as it is; the redraw was only ever run on the scrim copy.) On the scrim copy's world:
+    71 of 108 teams drawn again, 51 with a new class, all 71 rosters with the same names and points as before; an
+    evening of 18 teams ran 14 minutes with no error, a Necromancer, a Reaver, a Thane and two Animists among them
+    at the middle of the fighters' damage a minute.
+
+  *Built; unit-tested (3,943); bot matches on the scrim copy, three a class, counted in the recordings. Installed in
+  the play install with M13.76 (2026-12-05) and not yet played by the owner. Not done: the Animist's root turret and its resistance vents, a Necromancer comparison against an
+  opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).
+  Seen and left: a group of Hibernia's second specs with two fighters lost three of three to Midgard's main group
+  without a kill, its Mana Enchanter casting 34 times in three fights.*
+- [x] **M13.76** (M) A guild is more than eight, and the better ones keep a core (2026-12-05). The owner: "A guild could
+  have more than 8 and at the start of evening, or when it logs in, it could select 8 to form its group. That way, we
+  could fight guild ABC but with different line up", and "we need to define a core group required by each realm, to make
+  sure the decent/strong/elite are optimized".
+  - **Members.** A guild keeps a list of its members (`PvpGuildTeam.Members`): the eight of its making first, in their
+    order, then a bench. Each evening, and each time it logs in again, it picks eight (`PvpGuildBench.Tonight`); a
+    member is known by its build and its place among the guild's members of that build, so the second Savage is the
+    second Savage when the first sits out, with its name and realm points. Who sits out earns nothing that evening.
+  - **Core** (`PvpGuildBench.Cores`, the owner's): Albion the Enhancement Cleric, Mind Sorcerer, Minstrel and Paladin,
+    with a second healer that is the Rejuvenation Cleric or the healing Friar; Midgard both Healers, the Shaman and the
+    Skald; Hibernia the Nurture Druid and the Bard, with a second healer that is the Regrowth Druid or a healing Warden
+    (new build `warden-regrowth`: Regrowth 42, Nurture 45, Blades 23; it heals and stands with the healers). The other
+    seats (3, 4 and 5) are filled from the realm's other fighters and casters, two fighters at the least in the eight
+    (the Paladin is one; the speed class is not counted), two of a class at most.
+  - **By kind.** Elite and hunters: the core, a bench of two, and the eight of their making two evenings in three
+    ("They could have a smaller bench and rotate less frequently"). Strong and decent: the core, a bench of three drawn
+    from classes they do not have yet, and one in three has the other healer of the pair besides. Casual and bad
+    guilds: a bench of three of anybody and no core ("These groups usually ran sub optimal and bad setup"); the casual
+    ones field two healers and their speed class when they have them, the bad ones a healer.
+  - **Kept guilds** get their members once (`PvpTeamPool.WithBench`, `CompositionVersion` 2): the eight they have stay
+    their first eight, what they lack of the core is added, then the bench. No roster is touched. On the scrim copy:
+    108 guilds, 0 whose eight changed, 10 to 12 members each; in a four-minute evening 18 guilds came out, each
+    with one to three members from the bench, every bot under a name of its guild's roster and no place held twice.
+  - **The healer pairs**, three bot fights each against Midgard's main group, the rest of the group the realm's main
+    one: Cleric and Cleric 2 of 3 won, Cleric and Friar 3 of 3; Druid and Druid 2 of 3, Druid and Warden 1 of 3. The
+    Friar healed 11,046 in 25 heals beside the Cleric's 19,517, the Warden 9,449 in 36 beside the Druid's 16,702 (the
+    Regrowth Druid in its place: 15,668); neither swung its weapon; with the Warden 38 enemy swings were taken by a
+    bladeturn, without it 5. Three fights say that both heal as healers, not which pair is better.
+  - Also: a one-handed sword build was given its sword twice and the second was refused with an error in the log
+    (`savage-sword`, twice in that evening); it is given once now.
+  - **One Warden, one Friar.** The owner, of two Wardens in a group: "Should not happen, same for friar." No group is
+    made with two, and a guild that has two on its list is out with one (`PvpGuildBench.MostOf`); a guild with the
+    healing one out has no fighting one beside it. Unit-tested over every kind of group.
+  - **The Warden heals, and only heals.** The owner, shown how its three builds played (in three bot fights the two that
+    fought did 6,185 and 12,159 damage where the fighter beside them did 26,602): "I would drop the battle warden and
+    any build that make it fight. Healer should be consider 2nd healer and use melee to kill pets on himself or allies
+    when available. It should focus on healer, cure nearsight and cure desease." One build, `warden-regrowth`; `warden`
+    and `warden-battle` are no more (`PvpBuildCatalog.Retired`: a guild's list or roster that names one is given the
+    healing build, its member keeping its name and realm points, `PvpRoster.Renamed`). The class is a healer for the
+    8v8 brain (its part, where it stands, how the enemy reads it), and no longer a class the open seats are filled
+    from. With nobody to heal it strikes a pet that is on its group within 350 units, as the healing Friar does, but
+    no enemy caster (`PvpActionChoice.HealerUsesItsWeapon`). Its realm abilities are a healer's, power first (the
+    assistant's list). It has Cure Nearsight II (Regrowth 35; 3.5 seconds, 30 power) and no cure for disease or
+    poison: on this server only the Druid and the Bard have those. Six bot fights beside the Nurture Druid (three
+    against Albion's main group, won; three against Midgard's Bonedancer group, lost without a kill): 40 large heals
+    and 4 group heals, 16,138 healed, 8 nearsights cured, 74 swings all at pets (air spirits, simulacrums, the
+    Bonedancer's commander and its bone pets), none at an enemy member, 125 enemy swings taken by its bladeturn.
+    An earlier reading that its power "stayed around two thirds" was wrong (a number of points read as a percentage):
+    in the three fights before this it was under a fifth of its power for 18%, 41% and 72% of the fight, and the
+    Nurture Druid beside it for 20%, 67% and 78%, against 10% to 20% beside a Regrowth Druid. In these six it was
+    under a fifth for none of the time against Albion and 23% against Midgard; other opponents and another list of
+    realm abilities, so not a comparison.
+  - **A group is built around something.** The owner, 2026-12-05, of how a guild picks its eight: "it should not
+    randomly pick a class. For example, if albion pick the necro with AF debuff, they should lean toward heavy fighter
+    assist train. If either realm pick more casters, they should have at least 1 peel fighter and kite a lot more to
+    assist train which ever class is too close to them. Similarly with hibernia picking animist." A guild that keeps
+    a core (elite, hunter, strong, decent) fields the core and a second healer, then somebody who is out tonight, then
+    a style that has a place for that member, then one of the ways to fill the seats to it (`PvpLineupStyle`,
+    `PvpGuildBench.StyleOf`): a **train** (two fighters or more, one caster at the most; the Necromancer only here), a
+    **mixed** group (two fighters and two casters or more, as the main groups), or **casters** behind one shield
+    fighter (the Animist only here). Eight that are none of the three are not fielded, and a bench member is drawn
+    only when the guild has a group for it. The catalogue's Necromancer group is now a train and its Animist group
+    casters behind the Hero. The casual and bad guilds are left as they were: a Necromancer among casters is still
+    seen there.
+    A group of casters also **falls back sooner**: once two free enemy fighters are within 700 units of its healers
+    and casters, whatever the numbers (`PvpKiteWeights.CastersKiteFrom`, the assistant's numbers), and then turns on
+    whoever followed, as any group that falls back does. Only teams of bots in an evening fall back by themselves;
+    `scrim-start Kite=1` lets the groups of a scrim do it. Three bot fights each way, the Animist group against
+    Midgard's main group: with it the group fell back six times (17 legs), turned on 11 followers, took 13.6 weapon
+    hits a minute on its healers and casters against 21.6 and 2,471 damage a minute against 5,901, but its casters
+    walked for 40% to 64% of the fight against 22% to 30% and started 22 casts a minute against 50; it won two of
+    three (8-0, 8-3, 1-8), and three of three without. So it does what was asked and, in six fights, does not make
+    the group better. Not watched by the owner.
+    An evening of seven minutes on the scrim copy (18 guilds out): its 27 guilds that named a fighting Warden name
+    the healing one, the 14 members that had been out kept their names and realm points, and no roster has a place
+    twice. One group of casters was out and did not fall back in that time.
+  - **The Animist's turrets shoot what is in their reach.** The owner, 2026-12-05: "we have to review the Hibernia
+    mentalist and animist shrooms placement". A cast that was asked for and never began left no reason in a recording;
+    it does now (`PvpRecorder.WhyNotBegun`), and a turret's place is recorded (`plant`). In four bot fights 253 of a
+    damage turret's 331 shots and 415 of the main turret's 460 never began: a turret took its target as a monster's pet
+    does, from a list of whoever had been near, and it cannot walk. Now it shoots only at an enemy in its reach
+    (1,000) that is awake (`PvpTurret`): the main turret at the group's kill target when that is in reach and
+    otherwise the nearest, a damage turret at one of those in reach by chance, as it always has.
+    The **placement** was replayed over 61 recorded turrets against six other places (at the Animist's feet, among its
+    own healers and casters, toward the nearest enemy, in the middle of the enemies): where it is put now, toward the
+    kill target and 600 short of it, had an awake enemy in reach for 71% of a turret's time against Midgard's main
+    group and 82% against Albion's; the best of the others, the middle of the enemies within 2,000, 77% and 83%. Left
+    as it is. (A replay: the enemy is taken to move as it did.)
+    The **resistance vents** went: against players one is planted only where three of the group stand in its reach
+    of 350 (`AnimistShroomPlanner.VentWorthPlanting`). The eight planted in four fights had 0.2 of the group in reach
+    on average and nobody for 85% of their two minutes.
+    Four bot fights at each step (two against Midgard's main group, two against Albion's), the Animist's damage a
+    minute: 1,345 before (damage turrets 630, main turret 142, itself 573); 1,890 with the targets; 2,528 with the
+    vents gone as well (1,315, 637 and 575). No sleeping enemy was woken by a turret in any of the twelve. Not
+    watched by the owner; a group that falls back leaves its turrets behind (an enemy in reach about half the time,
+    wherever they were put), and nothing was done about that.
+    **Sleepers, the game's way.** As first built a damage turret left a sleeping enemy alone. The owner, the same
+    day: "What's the default behavior? I prefer to stay true to daoc behavior than modifying it." In the game a
+    fire-and-forget turret shoots whoever is in its reach by chance, players and pets alike, asleep or not
+    (`TurretFNFBrain`), and so it does again: the rule that keeps a bot's attack off a sleeping enemy no longer holds
+    for it (`BotPvpCrowdControl.Protected`). The main turret is its owner's to command and is not sent at a sleeper.
+    Four bot fights after: one enemy woken by a turret (one in the four before), the group's mezzes landed 22 (25 and
+    21), the Animist's damage 3,155 a minute. A turret is left where it was planted when its group kites, as in the
+    game.
+  - **The Mentalist.** The owner, 2026-12-05: "Let's finish animist then we can work on Mentalist. It's also a tricky
+    one." What was found and set right, before the owner has said how the class is to play:
+    a caster took the nuke of the **highest level**, and for the three Hibernian casters of the Light line that is the
+    base line's (Aurora Blast, level 50: 179 in 2.6 seconds, 33 power) and not their specialization's (level 45: 209
+    in 2.8, 29 power): in four bot fights a Light Mentalist, Enchanter and Eldritch cast Aurora Blast 212 times and
+    their own nuke never. A caster now takes the nuke that does the most for a second of its cast
+    (`PvpActionChoice.DamagePerCastSecond`; the Darkness Spiritmaster's lifedrain is the fourth such case). After, in
+    four fights: Coruscating Visions 59, Insidious Rapture 95, Shadowdoom 33.
+    The **Mind Mentalist** (Mentalism 45) had the class's one leaning, damage, and with eight points of Light that is
+    the base nuke: 27 casts and nothing else in two fights, a groupmate asleep beside it. It has a mez on one enemy
+    (68 seconds), a cure for mez, a healer's large heal (387) and a heal over time. Now a build's own leaning can add
+    kinds its class has none of (`PvpActionChoice.KindsFor` with the build): its mez and its cure are weighed as the
+    other classes weigh theirs, and it heals when somebody is hurt, as the Bard does (`HealsFirstBelow`, 75; a class
+    that is no healer never came to the healing routine before, `PvpHealsAsABackup`). Four bot fights with each
+    step: 18 mezzes landed and 5 cures in both; with the heals 3,436 healed in 11 heals and 17 heals over time, its
+    damage 683 a minute against 796. These weights are the assistant's reading of the build.
+    Asked, the owner the same day: the damage over time, "Yes good idea"; the stun, "yes they should. Stun should be
+    cast before, if possible or if they know their target has no stun immune, before casting their nuke"; the seat,
+    "Mentalist shoul be consider a caster, but with backup heals option. It can also cure mezz, etc. It should be able
+    to do everthing when needed"; the charm, "Should charm a pet, like the sorcerer".
+    - **The stun** of the Light base line (Prismatic Strobe, nine seconds, 2.5 to cast): the Mentalist, the Enchanter
+      and the Eldritch cast it on their kill target before they nuke it (`PvpWeights.StunBeforeItsNuke`), not on a
+      target they take for stunned or immune, and not while a groupmate's stun is on its way to it. Eight bot fights:
+      56 cast by the three, 43 landed, 13 resisted, 2 of them on a target that was stunned already, none on one
+      that was immune.
+    - **The damage over time** (a kind of its own, `PvpActionKind.DamageOverTime`; Illusory Neuralgia, 87 a tick for
+      20 seconds): on an enemy healer or caster that is awake, and not on one the group's mezzer could still put to
+      sleep, the kill target apart; a mezzer leaves an enemy that has one alone. **The assistant asked for it on a
+      wrong ground**, that each tick stops a cast: on this server only its landing does
+      (`DamageOverTimeECSEffect`). Weighed so that the nuke on the kill target goes first, 8 were cast in four fights
+      against 81 nukes; weighed above the nuke, 14 in two fights, and the enemy's healers were kept from casting 51%
+      of their seconds against 50%. It is left at the first.
+    - **The heals**: every Mentalist heals when a member in reach is under half its health (the Mind build under 75).
+      The Light Mentalist, four fights: 945 healed in 7 heals and 10 heals over time; its own damage 1,351 a minute
+      against 1,641 in the four fights before.
+    - **The charm**: the setting that lets the Sorcerer charm lets the Mentalist (`AutonomousPetSupport.CharmsIn8v8`).
+      It has the gamebots' bond, one cast kept until the pet dies, not its own pulse. Four fights: one charm before
+      each, a pet in 511 of its 518 living seconds, 33 blows landed for 2,463, nobody woken by it; a pet lost in a
+      fight is not charmed again until the fight is over.
+    - The Mind Mentalist with all of it, two fights against Albion: 13 mezzes landed, 6 cures, 3,350 healed in 9
+      heals, 5 stuns, 4 damages over time, a pet in 78% of its seconds.
+    - **The Light Eldritch's area mez** (Paralyzing Sphere at Light 45: 26 seconds, 350 around its target), never
+      cast until now. The owner, 2026-12-05: "Light eld should cast it's area mez if needed, ie bards are busy and
+      can't interupt. Probably should not value it over stun nuke, but still value it". It is an option only while no
+      mezzer of its group is able to cast (dead, asleep, stunned, silenced or being hit;
+      `PvpOption.LeftToTheController`), weighed under the nuke on the kill target and the stun before it
+      (`BuildLean`, the assistant's number); the enemy does not take the Eldritch for a mezzer. Four more bot fights,
+      the Bard unable in 221 of its 498 seconds: the mez among the Eldritch's five best choices 28 times, begun 3
+      times, finished once (the Bard stunned), and all 5 enemies it reached resisted it. Too few to say what it is
+      worth.
+    These eight fights the group won five of; the eight before, seven. Two were lost by a wipe (in one the group's
+    own members were stunned for most of the first half minute, in the other Midgard killed its Bard at 18 seconds)
+    and one at the time limit with six alive against eight; nothing in them was traced to these changes, and eight
+    fights do not say.
+  - **The Mana Enchanter** (`enchanter-mana`, Mana 45, Enchantments 28, Light 8), seen weak in M13.75 (34 casts in three
+    fights) and looked at on the owner's "We could review". Its Mana line gives a point-blank area spell (Lesser
+    Disenchanting Eruption, 265 within 300 of itself, 2.5 seconds), debuffs of heat, cold and matter resistance and
+    its pet's damage shield; its only nuke is the base line's (Aurora Blast, 179 heat) with eight points of Light,
+    which did 131 a cast in those fights. **A fault of that morning's nuke change** was found with it: the
+    point-blank spell does more for its cast than the nuke, was taken for the nuke, and the Enchanter walked at its
+    kill target and nuked no more (an evening of bots: 8 stuns, 2 point-blank casts, no nuke). A point-blank spell
+    is nobody's nuke now (`PvpActionChoice.IsPointBlank`). The owner, the same day: "I don't think mana enchanter
+    should use it's point-blank spell in 8v8", so it is cast at nobody (a rule that cast it with two enemies in it
+    was built and taken out again); the squad's use of it on a swarm of enemy pets on the back line is as it was
+    (the owner: "It can keep point-blank spell on enemy pet swarms, like thurghist pets"). Of the build itself the
+    owner: "I think the mana enchanter is the PvE AoE specs"; and then "remove the mana enchanter
+    spec". It is retired (`PvpBuildCatalog.Retired`): a guild's list, a roster or a player's group that names it gets
+    the Light Enchanter, and the Enchanter has one build, as the Warden has
+    (asked whether it should get a second, the owner: "Nah, just light build").
+    What it does in a fight is its heat debuff for its own nuke and the other heat nukers of its group, below.
+  - **Debuffs, in the three realms.** The owner, 2026-12-05: "Caster should use their debuff for their own nuke type
+    or when running a caster debuf train. That goes for all 3 realms. Also, every classes that have instant stats
+    decrease should use them. I don't remember seeing any."
+    - *Resistance debuffs.* Only the classes with a leaning for it cast one (Cabalist, Bonedancer, Animist). Now
+      every class is asked (`PvpWeights.AnyClass`), and one is cast on the kill target when the caster's own nuke
+      is of that damage or two others of its group nuke with it (`PvpActionChoice.DebuffServes`,
+      `BotBrain.PvpNukeType`): before the nuke on a fresh target, after it on a hurt one. Twelve bot fights: the
+      Mana Enchanter's heat debuff 22 times (16 landed), the Runemaster's cold one 10, the Cabalist's body one 14.
+      Under the heat debuff (30%, 8 seconds) Aurora Blast did 208 a hit against 179 and the Light Mentalist's
+      nuke 400 against 315; 11 of the Mentalist's 107 nukes fell inside it.
+    - *Instant debuffs.* Nobody cast one: the scored choice had no kind for them (the old random pick had spent a
+      Sorcerer's power on them and was switched off). Two kinds now, for any class that has the spell: `Weaken`
+      (strength, constitution, attack speed, melee damage) on an enemy fighter that is the kill target or is on
+      the group's healers and casters or its trained member; `Slow` (dexterity) on an enemy
+      healer or caster and on no fighter: its casts take a twelfth longer.
+      Cast from where the bot stands, never on or beside a sleeper (one that is resisted wakes it), and during
+      its nuke's cast, which an instant does not disturb.
+    - *It stops no cast.* The dexterity debuff was first valued as an interrupt, on the assistant's word. The owner:
+      "I am not sure it interrupt anyway. Could you validate?" It does not: only a few listed spells do
+      (`StatDebuffECSEffect.TryDebuffInterrupt`: the Bonedancer's instants and the Reaver's point-blank ones, on a
+      player), and of 83 casts in twelve bot fights that only such a debuff landed on, 67 were finished (80%), as
+      82% of the 3,873 nothing landed on and 24% of the 622 another hit landed on. The value was taken off; six
+      fights after, 88 dexterity debuffs arrived on healers and casters where 138 had. The strength, attack speed
+      and melee damage ones go on fighters only (the owner: "No need to use ... on caster"): 120 arrivals in those
+      six fights, none on a healer or caster.
+    - *Not spammed.* The owner, the same day: "These should not be spam as they are available but to slow down
+      casters when possible". So the dexterity ones go on healers and casters only, any that is awake and in reach,
+      and an enemy gets one debuff of a sort (strength and constitution; attack speed and melee damage; dexterity)
+      and no second while it lasts, whoever cast it (`PvpActionChoice.InstantDebuffSort`): the Light Eldritch, with
+      the single and the double one of two stats, had laid both on the same enemy. Six fights after: 199 cast (214);
+      the Eldritch 40 where it had cast 77, under 15% of its power 6% of the time (20%); dexterity ones landed 77
+      times on healers and casters and on no fighter but 2 that stood in an area one; strength and attack speed
+      ones 121 times, on fighters only.
+    - *Power.* As first built (six fights) 399 were cast and the casters ran dry: the Light Eldritch under 15% of
+      its power 26% of the time where it had never been, the Sorcerer 53 to 71% against 23%. So an instant debuff
+      loses half a point for each hundredth of power spent (`InstantDebuffPerPowerSpent`), the Sorcerer leans to
+      them a little less than the others, and one from a line trained to under half the bot's level is not on its
+      bar (`InstantDebuffIsKept`: the Mana Enchanter's of the seventh level, 7% of attack speed, was resisted 26
+      times in 42). Six fights after: 254 cast, 31 of their 269 arrivals resisted, no sleeper woken; the Eldritch under 15% of its power
+      13% of the time and its damage 723 a minute (792 before any of it), the Sorcerer 33% and 4%. Casts with a
+      cast time for each minute a caster was free to cast: unchanged (Eldritch 16.9 against 18.5, Cabalist 17.0
+      and 17.4 against 11.4 and 15.4).
+  - **Looked at and left** (2026-12-05, twelve bot fights of that day).
+    *How two healers share.* A healer counts what the other's heal under way will restore
+    (`PvpPatient.Incoming`). Of 189 heals on one member the two Druids began, 24 were begun on the member the other
+    was healing (patient at 63% of its health on average), and those wasted 29% of what they asked against 22% for
+    all of them; the Clerics 19 of 142, the Healers 11 of 64. The Nurture Druid did 57% of its pair's healing, the
+    Enhancement Cleric 63%, the two Healers half each. With a member under half its health a healer that was not
+    casting a heal was most often kept from it (being hit: Druids 20%, Clerics 60%, Healers 34% and 64%; asleep or
+    stunned: the Mending Healer 41%), standing with nothing begun 1 to 13% of those seconds. A group heal went to
+    at most two members that needed half of it in 27 of 34.
+    *Resists and misses* (the owner: "It does look somewhat high. I think I noticed something similar on my hero").
+    A mez on an enemy that was neither asleep nor immune was resisted 40 times in 214 (19%); the recording writes
+    an arrival on an immune enemy as a miss too, which is what made an area mez look resisted two times in three.
+    Nukes 17% of 493, nearsight 18%, disease 22%, stun 21%: the game's rule, 15% at equal level and more for a
+    spell of a lower level. A weapon swing missed 14% of 1,063 (the Hero 15%, with 2% evaded, 2% parried and 1%
+    blocked): the game's base is 18% less what the attacker has to hit.
+  - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
+    at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
+    higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
+    is told the stronger of two debuffs of a kind now (`BotBrain.ServantDebuffStrength`; every Necromancer bot, not
+    only the 8v8 ones). Three bot fights each: the Deathsight build cast the one of 201 six times (5 landed), the
+    Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
+    instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
+
+  *Built; unit-tested (3,948: eight cases fewer with the Mana Enchanter's build); three short evenings and a hundred and two bot fights on the scrim copy (the third on the build
+  of that morning, before the debuffs, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
+  Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
+  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn; a fourth evening on the last build, seven minutes: 36 teams, 12 fights, no fault). Installed in the play
+  install on 2026-12-05 with M13.75 (`v0.1.18`; the play database copied beside the backup first) and not yet played
+  by the owner: there the 108 guilds get their benches the first time an evening begins on this build. Seen and left:
+  the Sorcerer under 15% of its power for half of a fight and more, as before the debuffs; a resistance debuff cast
+  on a kill target that was asleep, once.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
@@ -3942,7 +4280,7 @@ kept; a way for a dead player to tell the group "just die".
   other seven come as they were. The owner, 2026-11-29: realm rank is per character, so a new
   character starts at realm rank 1 (the player's points are credited to the character's own id in the roam, as
   in a scrim). Characters that already formed guilds of their own keep them; there is no merge yet.
-- [ ] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
+- [x] **M13.63** (S) An enemy is shown by its realm rank, not by its name. *Built 2026-11-29; unit-tested (the
   rule); an evening of bots ran on the build; installed (`v0.1.16`); what a player's client shows has not been
   seen: an evening of bots has no client.* The owner: "we can see all enemies name / guild. Could we change that for the engine
   behavior, display the enemy realm rank instead? You can leave the guild name if you want." The game as it was
@@ -3953,7 +4291,8 @@ kept; a way for a dead player to tell the group "just die".
   bots and its companions keep their names. The lines that tell of a death ("... was just killed by ...") and
   of realm points name the dead as before, as the game does of players. `PvpRealWeights.EnemyNamesHidden`, on
   as built; off puts the names back.
-- [ ] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.62** (S) The pieces `/8v8 ready` gives are the player's class's to wear. *Found 2026-11-29 by the
   owner; built; unit-tested (the rule); installed (`v0.1.16`); the mending at login has not run with a
   player.* The owner: "My hero is using a shield that he cannot use. I just took it off to apply
   emblem and I cannot equip it anymore". A bot's gear is drawn without the item's list of classes, and
@@ -3964,7 +4303,8 @@ kept; a way for a dead player to tell the group "just die".
   begins at login the pieces it gave before, worn or carried, are mended and the player is told how many
   (`PvpPlayerReady.MendGear`). Nothing else of a piece changes. Bots draw their gear as before: what a bot
   wears it never takes off.
-- [ ] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.61** (S) A large shield looks like a small one. *Built 2026-11-29; unit-tested; every build looked at
   on the scrim copy, see RESULT; installed (`v0.1.16`); not seen by the owner.* The
   owner: "could you change all bot large shield for small shield? They just need a shield to slam. The Midgard
   Troll large shield is bigger than the model, it's quite hilarious". The look only
@@ -3975,7 +4315,8 @@ kept; a way for a dead player to tell the group "just die".
   shield, gamebots and the companions of the game as it was are as before. RESULT: `audit-builds` now says each
   item's model and each shield's size; of the 19 builds with a shield, the 4 with a large one show model 59 at
   size 3, the 5 with a medium one are unchanged.
-- [ ] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.60** (S) Why the Sorcerer had no pet, and a switch to let it charm. *Found 2026-11-29; built behind a
   switch that is off as built; unit-tested; two evenings of bots on the scrim copy with the switch on, see
   RESULT; the owner, asked whether to turn it on in the game that is played: "ya sure"; installed and turned
   on there (`v0.1.16`, `"SorcererCharms": true` in its `pvp-weights.json`); not played.* The owner: "I think the sorc never charm a pet", and then
@@ -4004,7 +4345,8 @@ kept; a way for a dead player to tell the group "just die".
   what it does to the balance of the realms (Albion's group of bots wins nine in
   ten in lanes as it is, and this gives it a pet the others have not), how it plays with a player, and whether
   the monster drawn should be one a Sorcerer would choose.
-- [ ] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.59** (S) The blow at a pet is struck. *Found 2026-11-27 in the owner's fight; built; unit-tested (the
   rule); an evening of bots on the scrim copy, see RESULT; installed (`v0.1.15`); not seen by the owner.* The
   owner, on its Cleric: "I am not sure the rule to attack pet when caster are unable to cast worked. One of our
   caster had a druid grey pet and I just ran to it and auto-attack it". Its recording: a Druid's lynx youth went
@@ -4023,7 +4365,8 @@ kept; a way for a dead player to tell the group "just die".
   grey (56 blows hit, 9 missed). A healer that hits a grey pet does not heal until the pet is down or has turned
   away, as M13.51 has it; before, its heals came through the swing that was called off. How that plays is not
   known.
-- [ ] **M13.58** (S) More points and legs in the nine frontier zones, and four groups a realm in the 8v8 zone.
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.58** (S) More points and legs in the nine frontier zones, and four groups a realm in the 8v8 zone.
   *Built 2026-11-27; unit-tested; one evening of bots on the scrim copy, see RESULT; the maps drawn on the client's
   zone maps and two of them looked at (Pennine, Jamtland); installed (`v0.1.14`); not played.* The owner, with the
   pool of M13.56 in the game: "For the 8v8 zone that are in the zone pool, could we make sure the navmesh has many
@@ -4042,7 +4385,8 @@ kept; a way for a dead player to tell the group "just die".
   loop at 97% of its rate; in Jamtland 21 of its 24 legs were walked, 7 of the 12 groups had a fight, the first
   101 to 270 seconds after setting off (173 in the middle), never two groups on one. No count of the same
   evening with two groups a realm there was taken to set beside it.
-- [ ] **M13.57** (S) With a companion at the wheel the group goes for what its player targets, and no group turns
+  *Closed 2026-11-30: Played; four teams a realm in the 8v8 zone (six since M13.73).*
+- [x] **M13.57** (S) With a companion at the wheel the group goes for what its player targets, and no group turns
   back into a dead end. *Built 2026-11-27 from the owner's evening in the Pennine Mountains; unit-tested (the
   two rules); the evening of bots of M13.58 ran with it; installed (`v0.1.14`); neither has been seen at work with a
   player.* The owner: "my current group ignored an Albion group that was coming at us. I clicked on the albion
@@ -4057,7 +4401,8 @@ kept; a way for a dead player to tell the group "just die".
   it came down that leg, turned away from the fight and walked back up. A group, the player's or a guild of
   bots, no longer turns back to a point that has no other way out: it goes round the fight (`PvpRoam.TurnsBack`).
   The maps of M13.58 leave four such points in nine zones.
-- [ ] **M13.56** (S) A pool of zones for the 8v8 zone, one drawn for each evening. *Built 2026-11-27; unit-tested;
+  *Closed 2026-11-30: the owner played it in the play install and reports it working.*
+- [x] **M13.56** (S) A pool of zones for the 8v8 zone, one drawn for each evening. *Built 2026-11-27; unit-tested;
   evenings of bots on the scrim copy, see RESULT; installed (`v0.1.13`, with the pool of ten in the game's
   `pvp-weights.json`); a player's own evening with it (the draw kept from its last evening, the line that says which zone,
   `/8v8 go 8v8`, logging in on Agramon when it is not the 8v8 zone) not tried: for the owner.* RESULT: 3,583 unit
@@ -4089,6 +4434,7 @@ kept; a way for a dead player to tell the group "just die".
   Agramon's are, and their keeps and monsters (those at the starts are taken out, the others are not). Not built:
   a zone that changes while the evening is on (the groups in it would have to be moved when their fights are over,
   and the player's with them or after them): a day's work on the turn of the evening, not this.
+  *Closed 2026-11-30: The owner plays the 8v8 zone rotation (2026-11-30: 'maps rotate as I quit and rejoin').*
 - [x] **M13.55** (S) The Bonedancer bot plays the build of its catalog. *Built 2026-11-27; 16 matches in lanes;
   installed (`v0.1.12`).*
   The owner, playing a Bonedancer of `/8v8 ready bd`: "if I have the bone command and 2 healing pet (Summon

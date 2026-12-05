@@ -159,6 +159,13 @@ namespace DOL.GS
         /// one for 139 of 387.
         /// </summary>
         public int SpreadHealMinHurt { get; set; } = 4;
+        /// <summary>
+        /// A healer with a heal over time for the group (the Friar's Encouragement) casts it once this many members
+        /// in reach are below <see cref="SpreadHealBelowPercent"/> and the group does not have it; 0 = never. It runs
+        /// beside the heals that follow, so it does not wait for the four of a spread heal. (A first value, 2026-12-04:
+        /// in three bot fights neither Friar cast it once, there being nothing that did.)
+        /// </summary>
+        public int GroupHealOverTimeMinHurt { get; set; } = 2;
         /// <summary>The heal for several is cast with somebody trained too (false: the trained member has every heal singly, as until 2026-11-25).</summary>
         public bool SpreadHealWhenTrained { get; set; } = true;
         /// <summary>The heal for several is cast for a hurt member the healer does not see: it needs no line of sight.</summary>
@@ -251,6 +258,11 @@ namespace DOL.GS
         public static bool SeveralHurt(IEnumerable<int> healthPercents, bool someoneTrained, PvpHealWeights weights) =>
             weights.SpreadHealMinHurt > 0 && (!someoneTrained || weights.SpreadHealWhenTrained) &&
             healthPercents.Count(percent => percent < weights.SpreadHealBelowPercent) >= weights.SpreadHealMinHurt;
+
+        /// <summary>True when the group's heal over time is the heal to cast: enough members are hurt and it is not running.</summary>
+        public static bool GroupHealOverTimeNow(IEnumerable<int> healthPercents, bool groupHasIt, PvpHealWeights weights) =>
+            weights.GroupHealOverTimeMinHurt > 0 && !groupHasIt &&
+            healthPercents.Count(percent => percent < weights.SpreadHealBelowPercent) >= weights.GroupHealOverTimeMinHurt;
 
         /// <summary>
         /// Whether a heal for several is the heal to cast: several are hurt at once

@@ -71,6 +71,8 @@ namespace DOL.GS.Spells
 		public override void ApplyEffectOnTarget(GameLiving target)
 		{
 			base.ApplyEffectOnTarget(target);
+			// The 8v8 recorder: where the turret stands (it does not move, and a snapshot has no pets).
+			PvpRecorder.Planted(Caster, m_pet, Spell);
 
 			//m_pet.Name = Spell.Name;
 

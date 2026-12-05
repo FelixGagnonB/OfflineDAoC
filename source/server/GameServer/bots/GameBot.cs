@@ -2324,12 +2324,18 @@ namespace DOL.GS
         /// </summary>
         public List<Spell> PvpAreaHeals { get; private set; } = [];
 
+        /// <summary>The 8v8 bot's strongest heal over time for its group that has a cast time (a Friar's); null without one.</summary>
+        public Spell PvpGroupHealOverTime { get; private set; }
+
         private void ChoosePvpHeals()
         {
             CureNearsight = null;
             PvpAreaHeals = [];
+            PvpGroupHealOverTime = null;
             if (!IsPvpBot || Spells == null)
                 return;
+            PvpGroupHealOverTime = Spells.Where(spell => spell is { SpellType: eSpellType.HealOverTime, Target: eSpellTarget.GROUP, IsInstantCast: false } &&
+                    spell.Level <= Level).OrderByDescending(spell => spell.Value).FirstOrDefault();
             // The owner, 2026-11-17: spread heals when needed, never a group heal for one member.
             // 2026-11-18: between the spread heal and a group heal, the one with the best ratio of
             // healing to power. So the group heal is no longer the single-target routine's last
@@ -4328,7 +4334,9 @@ namespace DOL.GS
                     else
                         BotEquipment.SetMeleeWeapon(this, BotSpec.WeaponOneType, eHand.twoHand);
 
-                    if (BotSpec.WeaponOneType == eObjectType.Sword)
+                    // (Only into an empty hand: a one-handed sword build has its sword from the lines above, and a second one
+                    // was refused with an error in the log, as for the 8v8 build savage-sword on 2026-12-05.)
+                    if (BotSpec.WeaponOneType == eObjectType.Sword && Inventory.GetItem(eInventorySlot.RightHandWeapon) == null)
                         BotEquipment.SetMeleeWeapon(this, BotSpec.WeaponOneType, eHand.oneHand);
                     break;
             }

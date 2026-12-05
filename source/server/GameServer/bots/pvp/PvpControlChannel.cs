@@ -179,13 +179,16 @@ namespace DOL.GS
                     // of weights, pvp-weights.json (new) against pvp-weights-old.json; use Copies=2 with it.
                     // Vary=50: each team of each match draws its own weights, half of them moved one step
                     // down or up by Spread percent (40), and the recording keeps the draw.
-                    PvpGroupTemplate Group(string id) => PvpBuildCatalog.FindGroup(id) ?? throw new ArgumentException($"No group named '{id}'.");
+                    // (Or eight builds joined by '+': PvpBuildCatalog.AdHocGroup.)
+                    PvpGroupTemplate Group(string id) => PvpBuildCatalog.FindGroup(id) ?? PvpBuildCatalog.AdHocGroup(id) ?? throw new ArgumentException($"No group named '{id}'.");
                     List<(PvpGroupTemplate, PvpGroupTemplate)> pairs = (Arg("Pairs") ?? $"{Arg("A")}:{Arg("B")}")
                         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                         .Select(pair => pair.Split(':'))
                         .Select(ids => ids.Length == 2 ? (Group(ids[0]), Group(ids[1])) : throw new ArgumentException("A pairing is written A:B."))
                         .ToList();
                     PvpScrim.BotsRoam = Arg("Roam") == "1";
+                    // Kite=1: the groups fall back as one by their own choice, as a team of bots does in a roam.
+                    PvpScrim.BotsKite = Arg("Kite") == "1";
                     // SkillA / SkillB (casual, seasoned, sharp): a level for each side of a scrim of bots; without them, the level of "the others".
                     (PvpSkills.BotsA, PvpSkills.BotsB) = (PvpSkills.Parse(Arg("SkillA")), PvpSkills.Parse(Arg("SkillB")));
                     PvpScrim.Start(pairs, int.Parse(Arg("Matches") ?? "1"), (int.Parse(Arg("RealmRank") ?? "1") - 1) * 10,

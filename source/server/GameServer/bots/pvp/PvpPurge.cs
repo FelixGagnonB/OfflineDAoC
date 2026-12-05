@@ -97,7 +97,7 @@ namespace DOL.GS
                 : (eCharacterClass)((member as IGamePlayer)?.CharacterClass?.ID ?? 0);
             return new PvpPurgeView(member.IsMezzed, member.IsStunned,
                 member.effectListComponent.ContainsEffectForEffectType(eEffect.Nearsight), (int)(left / 1000),
-                PvpBuffPlan.ArchetypeOf(characterClass), PvpActionChoice.IsController(characterClass, PvpWeights.Of(member as GameBot)));
+                PvpMember.ArchetypeOf(member), PvpActionChoice.IsController(characterClass, PvpWeights.Of(member as GameBot)));
         }
 
         private static List<GameLiving> InReach(GameBot bot, int range) =>

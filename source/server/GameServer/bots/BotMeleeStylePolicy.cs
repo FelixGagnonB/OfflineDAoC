@@ -13,17 +13,28 @@ namespace DOL.GS
             candidate.GrowthRate > current.GrowthRate ||
             candidate.GrowthRate == current.GrowthRate && candidate.Level > current.Level;
 
+        // An 8v8 fighter counts the damage a style does besides its growth (PvpStylePolicy.Worth): the Reaver's Leviathan.
+        private static bool BetterFor(GameBot bot, Style candidate, Style current)
+        {
+            if (!bot.IsPvpBot || current == null)
+                return Better(candidate, current);
+            int classId = bot.CharacterClass?.ID ?? 0;
+            double worth = PvpStylePolicy.Worth(candidate, classId), other = PvpStylePolicy.Worth(current, classId);
+            return worth > other || worth == other && candidate.Level > current.Level;
+        }
+
         public static DbInventoryItem Weapon(GameBot bot, Style style) =>
             style?.WeaponTypeRequirement == (int)eObjectType.Shield && bot.ActiveWeaponSlot == eActiveWeaponSlot.Standard
                 ? bot.Inventory.GetItem(eInventorySlot.LeftHandWeapon) : bot.ActiveWeapon;
 
         public static bool Usable(GameBot bot, Style style, AttackData lastAttack) =>
-            // 8v8 bots: no taunts, stuns only where they land, and positional styles allowed.
+            // 8v8 bots: a taunt only where it is the line's style without an opening, a shield's stun only where it lands, positional styles allowed.
             (bot.IsPvpBot ? style != null && !style.StealthRequirement && PvpStylePolicy.Allows(bot, style) : IsEligible(style)) &&
             style.Level <= bot.Level &&
             MatchesWeapon(style, bot.ActiveWeapon, bot.Inventory.GetItem(eInventorySlot.LeftHandWeapon), bot.ActiveWeaponSlot) &&
             StyleProcessor.CheckEnduranceCost(bot, Weapon(bot, style), style) &&
-            bot.CheckStyleStun(style) &&
+            // (CheckStyleStun refuses a stun style while its own stun is on the target: not for a line that swings it for the damage.)
+            (bot.IsPvpBot && PvpStylePolicy.StunStyleIsSwungForItsDamage(style) || bot.CheckStyleStun(style)) &&
             StyleProcessor.CanUseStyle(lastAttack, bot, style, Weapon(bot, style));
 
         public static bool MatchesWeapon(Style style, DbInventoryItem primary, DbInventoryItem left, eActiveWeaponSlot slot)
@@ -68,7 +79,9 @@ namespace DOL.GS
                 bot.styleComponent.NextCombatBackupStyle = null;
                 return null;
             }
-            if (preserveQueued && Usable(bot, queued, lastAttack) && !(control && !PvpStylePolicy.Stops(bot, queued))) return queued;
+            // An 8v8 bot chooses again at the swing: the style its brain queued a moment ago was the best from where it
+            // stood then, and a fighter that has since walked behind its target would still swing the one for the front.
+            if (preserveQueued && !bot.IsPvpBot && Usable(bot, queued, lastAttack)) return queued;
             Style best = null;
             Style anytime = null;
             var usable = control ? new System.Collections.Generic.List<Style>() : null;
@@ -76,7 +89,7 @@ namespace DOL.GS
             {
                 if (!Usable(bot, style, lastAttack)) continue;
                 usable?.Add(style);
-                if (Better(style, best)) best = style;
+                if (BetterFor(bot, style, best)) best = style;
                 if (SavageBotCombatPolicy.IsReliableAnytimeStyle(style) && Better(style, anytime)) anytime = style;
             }
             bot.styleComponent.NextCombatBackupStyle = anytime;

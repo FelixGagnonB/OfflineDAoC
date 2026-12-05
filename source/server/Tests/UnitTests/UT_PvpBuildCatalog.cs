@@ -166,5 +166,48 @@ namespace DOL.UnitTests
             // Owner, 2026-11-20: casters Lurikeen, the Hero Firbolg, the rest Celt.
             Assert.That(PvpBuildCatalog.RaceOf(characterClass), Is.EqualTo(race));
         }
-}
+        [Test]
+        public void EveryClassHasTwoBuildsApartFromTheStealthersAndArchers()
+        {
+            // The owner, 2026-11-30: "2 8v8 spec per classes, beside the stealthers (infiltrator, scout, hunter, shadowblade, nightshade and ranger)".
+            var without = new[]
+            {
+                eCharacterClass.Infiltrator, eCharacterClass.Scout, eCharacterClass.Hunter,
+                eCharacterClass.Shadowblade, eCharacterClass.Nightshade, eCharacterClass.Ranger,
+            };
+            var realmsClasses = Enum.GetValues<eCharacterClass>()
+                .Where(c => PvpBuildCatalog.RealmOf(c) != eRealm.None && !without.Contains(c));
+            foreach (eCharacterClass characterClass in realmsClasses)
+            {
+                int builds = PvpBuildCatalog.ForClass(characterClass).Count(build => !build.Id.StartsWith("buffbot"));
+                // The Warden has one since 2026-12-05 (the owner: "I would drop the battle warden and any build that make it fight"),
+                // and the Enchanter since the same day ("remove the mana enchanter spec": it is a spec for monsters).
+                Assert.That(builds, Is.GreaterThanOrEqualTo(characterClass is eCharacterClass.Warden or eCharacterClass.Enchanter ? 1 : 2), characterClass.ToString());
+            }
+        }
+
+        [TestCase(eCharacterClass.Friar, eRace.Briton)]
+        [TestCase(eCharacterClass.Necromancer, eRace.Briton)]
+        [TestCase(eCharacterClass.Reaver, eRace.Highlander)]
+        [TestCase(eCharacterClass.Thane, eRace.Norseman)]
+        [TestCase(eCharacterClass.Animist, eRace.Lurikeen)]
+        [TestCase(eCharacterClass.Valewalker, eRace.Celt)]
+        public void TheClassesThatHadNoBuildHaveARace(eCharacterClass characterClass, eRace race)
+        {
+            Assert.That(PvpBuildCatalog.RaceOf(characterClass), Is.EqualTo(race));
+        }
+
+        [Test]
+        public void AGroupForATestIsEightBuildsOfOneRealm()
+        {
+            PvpGroupTemplate group = PvpBuildCatalog.AdHocGroup("druid-regrowth+druid-nurture+bard+blademaster+valewalker-scythe+eldritch-light+animist-creeping+hero");
+            Assert.That(group, Is.Not.Null);
+            Assert.That(group.Realm, Is.EqualTo(eRealm.Hibernia));
+            Assert.That(group.BuildIds, Has.Count.EqualTo(8).And.Contains("valewalker-scythe"));
+            Assert.That(PvpBuildCatalog.AdHocGroup("druid-regrowth+bard"), Is.Null, "eight of them");
+            Assert.That(PvpBuildCatalog.AdHocGroup("druid-regrowth+druid-nurture+bard+blademaster+valewalker-scythe+eldritch-light+animist-creeping+paladin"), Is.Null, "one realm");
+            Assert.That(PvpBuildCatalog.AdHocGroup("hib-main"), Is.Null);
+            Assert.That(PvpBuildCatalog.AdHocGroup(null), Is.Null);
+        }
+    }
 }

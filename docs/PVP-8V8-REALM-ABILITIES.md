@@ -315,6 +315,106 @@ in [PVP-8V8-REALM-ABILITY-MENU.md](PVP-8V8-REALM-ABILITY-MENU.md).
 
 *The list costs 141 points: 11 more than the cap gives.*
 
+### Friar -- staff fighter / secondary heal
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Purge | 10 | 10 | 2L0 |
+| 2 | Tireless 1 | 1 | 11 | 2L1 |
+| 3 | Mystic Crystal Lore 2 | 9 | 20 | 3L0 |
+| 4 | First Aid 2 | 9 | 29 | 3L9 |
+| 5 | Ignore Pain | 14 | 43 | 5L3 |
+| 6 | Augmented Constitution 3 | 10 | 53 | 6L3 |
+| 7 | Armor of Faith 1 | 3 | 56 | 6L6 |
+| 8 | Augmented Dexterity 2 | 4 | 60 | 7L0 |
+| 9 | Mastery of Pain 2 | 4 | 64 | 7L4 |
+| 10 | Augmented Acuity 2 | 4 | 68 | 7L8 |
+| 11 | Mastery of Healing 2 | 4 | 72 | 8L2 |
+| 12 | Raging Power | 10 | 82 | 9L2 |
+| 13 | Toughness 2 | 4 | 86 | 9L6 |
+| 14 | Mastery of Parrying 2 | 4 | 90 | 10L0 |
+| 15 | Armor of Faith 2 | 6 | 96 | 10L6 |
+| 16 | Augmented Dexterity 3 | 6 | 102 | 11L2 |
+| 17 | Mastery of Pain 3 | 6 | 108 | 11L8 |
+| 18 | Toughness 3 | 6 | 114 | 12L4 |
+| 19 | Serenity 2 | 4 | 118 | 12L8 |
+| 20 | Mastery of Healing 3 | 6 | 124 | 13L4 |
+| 21 | Augmented Constitution 4 | 10 | 134 | never |
+
+*At rank 5 (40 points):* Purge, Tireless, Mystic Crystal Lore 2, First Aid 2, Augmented Constitution 3, Augmented Dexterity 1.
+
+*At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, First Aid 2, Ignore Pain, Augmented Constitution 3, Armor of Faith 1, Augmented Dexterity 2, Mastery of Pain 2, Augmented Acuity 2, Mastery of Healing 1, Toughness 1.
+
+*At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, First Aid 2, Ignore Pain, Augmented Constitution 3, Armor of Faith 2, Augmented Dexterity 2, Mastery of Pain 2, Augmented Acuity 2, Mastery of Healing 2, Raging Power, Toughness 2, Mastery of Parrying 2, Serenity 2.
+
+*The list costs 134 points: 4 more than the cap gives.*
+
+### Necromancer -- servant: lifedrain / power drain / debuffs
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Purge | 10 | 10 | 2L0 |
+| 2 | Tireless 1 | 1 | 11 | 2L1 |
+| 3 | Mystic Crystal Lore 2 | 9 | 20 | 3L0 |
+| 4 | Raging Power | 10 | 30 | 4L0 |
+| 5 | Augmented Acuity 2 | 4 | 34 | 4L4 |
+| 6 | Serenity 2 | 4 | 38 | 4L8 |
+| 7 | Wild Power 2 | 4 | 42 | 5L2 |
+| 8 | Wild Minion 2 | 4 | 46 | 5L6 |
+| 9 | Mastery of Magery 2 | 4 | 50 | 6L0 |
+| 10 | Augmented Acuity 3 | 6 | 56 | 6L6 |
+| 11 | Serenity 3 | 6 | 62 | 7L2 |
+| 12 | Wild Power 3 | 6 | 68 | 7L8 |
+| 13 | Wild Minion 3 | 6 | 74 | 8L4 |
+| 14 | Toughness 2 | 4 | 78 | 8L8 |
+| 15 | Augmented Constitution 2 | 4 | 82 | 9L2 |
+| 16 | Mastery of Magery 3 | 6 | 88 | 9L8 |
+| 17 | Toughness 3 | 6 | 94 | 10L4 |
+| 18 | Augmented Acuity 4 | 10 | 104 | 11L4 |
+| 19 | Wild Power 4 | 10 | 114 | 12L4 |
+| 20 | Mastery of Magery 4 | 10 | 124 | 13L4 |
+
+*At rank 5 (40 points):* Purge, Tireless, Mystic Crystal Lore 2, Raging Power, Augmented Acuity 2, Serenity 2, Wild Power 1, Wild Minion 1.
+
+*At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, Raging Power, Augmented Acuity 3, Serenity 3, Wild Power 3, Wild Minion 2, Mastery of Magery 2, Toughness 1, Augmented Constitution 1.
+
+*At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, Raging Power, Augmented Acuity 3, Serenity 3, Wild Power 3, Wild Minion 3, Mastery of Magery 3, Toughness 3, Augmented Constitution 2; 6 to spare.
+
+*The list costs 124 points; 6 are left at the cap for the kind's build.*
+
+### Reaver -- assist (flexible and shield) / instant drains
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Tireless 1 | 1 | 1 | 1L1 |
+| 2 | Purge | 10 | 11 | 2L1 |
+| 3 | Determination (hybrid) 3 | 6 | 17 | 2L7 |
+| 4 | Augmented Strength 2 | 4 | 21 | 3L1 |
+| 5 | Augmented Dexterity 2 | 4 | 25 | 3L5 |
+| 6 | Mastery of Pain 2 | 4 | 29 | 3L9 |
+| 7 | Augmented Constitution 3 | 10 | 39 | 4L9 |
+| 8 | Armor of Faith 1 | 3 | 42 | 5L2 |
+| 9 | Toughness 2 | 4 | 46 | 5L6 |
+| 10 | First Aid 2 | 9 | 55 | 6L5 |
+| 11 | Ignore Pain | 14 | 69 | 7L9 |
+| 12 | Augmented Acuity 2 | 4 | 73 | 8L3 |
+| 13 | Serenity 2 | 4 | 77 | 8L7 |
+| 14 | Mastery of Blocking 2 | 4 | 81 | 9L1 |
+| 15 | Augmented Strength 3 | 6 | 87 | 9L7 |
+| 16 | Mastery of Pain 3 | 6 | 93 | 10L3 |
+| 17 | Augmented Dexterity 3 | 6 | 99 | 10L9 |
+| 18 | Toughness 3 | 6 | 105 | 11L5 |
+| 19 | Armor of Faith 2 | 6 | 111 | 12L1 |
+| 20 | Augmented Constitution 4 | 10 | 121 | 13L1 |
+
+*At rank 5 (40 points):* Tireless, Purge, Determination 3, Augmented Strength 2, Augmented Dexterity 2, Mastery of Pain 2, Augmented Constitution 3, Toughness 1.
+
+*At rank 8 (70 points):* Tireless, Purge, Determination 3, Augmented Strength 2, Augmented Dexterity 2, Mastery of Pain 2, Augmented Constitution 3, Armor of Faith 1, Toughness 2, First Aid 2, Ignore Pain, Augmented Acuity 1.
+
+*At rank 11 (100 points):* Tireless, Purge, Determination 3, Augmented Strength 3, Augmented Dexterity 3, Mastery of Pain 3, Augmented Constitution 3, Armor of Faith 1, Toughness 2, First Aid 2, Ignore Pain, Augmented Acuity 2, Serenity 2, Mastery of Blocking 2; 1 to spare.
+
+*The list costs 121 points; 9 are left at the cap for the kind's build.*
+
 ## Midgard
 
 ### Healer -- main healer (Mending) / control-leaning (Pacification)
@@ -588,6 +688,73 @@ in [PVP-8V8-REALM-ABILITY-MENU.md](PVP-8V8-REALM-ABILITY-MENU.md).
 
 *The list costs 141 points: 11 more than the cap gives.*
 
+### Thane -- assist (shield) / instant and cast lightning
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Tireless 1 | 1 | 1 | 1L1 |
+| 2 | Purge | 10 | 11 | 2L1 |
+| 3 | Determination (hybrid) 3 | 6 | 17 | 2L7 |
+| 4 | Mystic Crystal Lore 2 | 9 | 26 | 3L6 |
+| 5 | Augmented Strength 2 | 4 | 30 | 4L0 |
+| 6 | Augmented Dexterity 2 | 4 | 34 | 4L4 |
+| 7 | Mastery of Pain 2 | 4 | 38 | 4L8 |
+| 8 | Augmented Acuity 2 | 4 | 42 | 5L2 |
+| 9 | Serenity 2 | 4 | 46 | 5L6 |
+| 10 | Augmented Constitution 3 | 10 | 56 | 6L6 |
+| 11 | Armor of Faith 1 | 3 | 59 | 6L9 |
+| 12 | Toughness 2 | 4 | 63 | 7L3 |
+| 13 | First Aid 2 | 9 | 72 | 8L2 |
+| 14 | Ignore Pain | 14 | 86 | 9L6 |
+| 15 | Augmented Strength 3 | 6 | 92 | 10L2 |
+| 16 | Mastery of Pain 3 | 6 | 98 | 10L8 |
+| 17 | Augmented Dexterity 3 | 6 | 104 | 11L4 |
+| 18 | Toughness 3 | 6 | 110 | 12L0 |
+| 19 | Mastery of Blocking 2 | 4 | 114 | 12L4 |
+| 20 | Armor of Faith 2 | 6 | 120 | 13L0 |
+
+*At rank 5 (40 points):* Tireless, Purge, Determination 3, Mystic Crystal Lore 2, Augmented Strength 2, Augmented Dexterity 2, Mastery of Pain 2, Augmented Acuity 1, Augmented Constitution 1.
+
+*At rank 8 (70 points):* Tireless, Purge, Determination 3, Mystic Crystal Lore 2, Augmented Strength 2, Augmented Dexterity 2, Mastery of Pain 2, Augmented Acuity 2, Serenity 2, Augmented Constitution 3, Armor of Faith 1, Toughness 2, First Aid 1, Mastery of Blocking 2.
+
+*At rank 11 (100 points):* Tireless, Purge, Determination 3, Mystic Crystal Lore 2, Augmented Strength 3, Augmented Dexterity 2, Mastery of Pain 3, Augmented Acuity 2, Serenity 2, Augmented Constitution 3, Armor of Faith 1, Toughness 2, First Aid 2, Ignore Pain, Mastery of Blocking 1; 1 to spare.
+
+*The list costs 120 points; 10 are left at the cap for the kind's build.*
+
+### Bonedancer -- pets / lifedrain (the Spiritmaster's order)
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Purge | 10 | 10 | 2L0 |
+| 2 | Tireless 1 | 1 | 11 | 2L1 |
+| 3 | Mystic Crystal Lore 2 | 9 | 20 | 3L0 |
+| 4 | Augmented Acuity 3 | 10 | 30 | 4L0 |
+| 5 | Mastery of Concentration | 14 | 44 | 5L4 |
+| 6 | Raging Power | 10 | 54 | 6L4 |
+| 7 | The Empty Mind 1 | 3 | 57 | 6L7 |
+| 8 | Mastery of Magery 2 | 4 | 61 | 7L1 |
+| 9 | Wild Power 2 | 4 | 65 | 7L5 |
+| 10 | Serenity 2 | 4 | 69 | 7L9 |
+| 11 | Toughness 2 | 4 | 73 | 8L3 |
+| 12 | Mastery of Magery 3 | 6 | 79 | 8L9 |
+| 13 | The Empty Mind 2 | 6 | 85 | 9L5 |
+| 14 | Augmented Constitution 2 | 4 | 89 | 9L9 |
+| 15 | Augmented Dexterity 2 | 4 | 93 | 10L3 |
+| 16 | Toughness 3 | 6 | 99 | 10L9 |
+| 17 | Serenity 3 | 6 | 105 | 11L5 |
+| 18 | Wild Power 3 | 6 | 111 | 12L1 |
+| 19 | Augmented Acuity 4 | 10 | 121 | 13L1 |
+| 20 | Wild Power 4 | 10 | 131 | never |
+| 21 | Mastery of Magery 4 | 10 | 141 | never |
+
+*At rank 5 (40 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Raging Power.
+
+*At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, The Empty Mind 1, Mastery of Magery 2, Wild Power 2, Serenity 2, Toughness 1.
+
+*At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, The Empty Mind 2, Mastery of Magery 3, Wild Power 2, Serenity 2, Toughness 3, Augmented Constitution 2, Augmented Dexterity 2; 1 to spare.
+
+*The list costs 141 points: 11 more than the cap gives.*
+
 ## Hibernia
 
 ### Druid -- primary healer / group sustain (Regrowth main, Nurture secondary)
@@ -821,34 +988,37 @@ in [PVP-8V8-REALM-ABILITY-MENU.md](PVP-8V8-REALM-ABILITY-MENU.md).
 
 *The list costs 155 points: 25 more than the cap gives.*
 
-### Warden -- defensive support (not in the current roster)
+### Warden -- second healer (Regrowth 42, Nurture 45)
 
 | # | Step | Cost | Total | Held from |
 |---|---|---|---|---|
-| 1 | Tireless 1 | 1 | 1 | 1L1 |
-| 2 | Purge | 10 | 11 | 2L1 |
+| 1 | Purge | 10 | 10 | 2L0 |
+| 2 | Tireless 1 | 1 | 11 | 2L1 |
 | 3 | Mystic Crystal Lore 2 | 9 | 20 | 3L0 |
-| 4 | First Aid 2 | 9 | 29 | 3L9 |
-| 5 | Ignore Pain | 14 | 43 | 5L3 |
-| 6 | Augmented Constitution 3 | 10 | 53 | 6L3 |
-| 7 | Armor of Faith 1 | 3 | 56 | 6L6 |
-| 8 | Augmented Dexterity 2 | 4 | 60 | 7L0 |
-| 9 | Mastery of Parrying 2 | 4 | 64 | 7L4 |
-| 10 | Toughness 2 | 4 | 68 | 7L8 |
-| 11 | Armor of Faith 2 | 6 | 74 | 8L4 |
-| 12 | Mastery of Parrying 3 | 6 | 80 | 9L0 |
-| 13 | Augmented Dexterity 3 | 6 | 86 | 9L6 |
-| 14 | Toughness 3 | 6 | 92 | 10L2 |
-| 15 | Armor of Faith 3 | 10 | 102 | 11L2 |
-| 16 | Augmented Constitution 4 | 10 | 112 | 12L2 |
+| 4 | Augmented Acuity 3 | 10 | 30 | 4L0 |
+| 5 | Raging Power | 10 | 40 | 5L0 |
+| 6 | Serenity 2 | 4 | 44 | 5L4 |
+| 7 | Wild Healing 2 | 4 | 48 | 5L8 |
+| 8 | Mastery of Healing 2 | 4 | 52 | 6L2 |
+| 9 | Toughness 2 | 4 | 56 | 6L6 |
+| 10 | Serenity 3 | 6 | 62 | 7L2 |
+| 11 | Wild Healing 3 | 6 | 68 | 7L8 |
+| 12 | Mastery of Healing 3 | 6 | 74 | 8L4 |
+| 13 | Toughness 3 | 6 | 80 | 9L0 |
+| 14 | Augmented Constitution 2 | 4 | 84 | 9L4 |
+| 15 | Augmented Dexterity 2 | 4 | 88 | 9L8 |
+| 16 | Augmented Acuity 4 | 10 | 98 | 10L8 |
+| 17 | Wild Healing 4 | 10 | 108 | 11L8 |
+| 18 | Mastery of Healing 4 | 10 | 118 | 12L8 |
+| 19 | Augmented Constitution 3 | 6 | 124 | 13L4 |
 
-*At rank 5 (40 points):* Tireless, Purge, Mystic Crystal Lore 2, First Aid 2, Augmented Constitution 3, Augmented Dexterity 1.
+*At rank 5 (40 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Raging Power.
 
-*At rank 8 (70 points):* Tireless, Purge, Mystic Crystal Lore 2, First Aid 2, Ignore Pain, Augmented Constitution 3, Armor of Faith 1, Augmented Dexterity 2, Mastery of Parrying 2, Toughness 2; 2 to spare.
+*At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Raging Power, Serenity 3, Wild Healing 3, Mastery of Healing 2, Toughness 2, Augmented Constitution 1, Augmented Dexterity 1.
 
-*At rank 11 (100 points):* Tireless, Purge, Mystic Crystal Lore 2, First Aid 2, Ignore Pain, Augmented Constitution 3, Armor of Faith 2, Augmented Dexterity 3, Mastery of Parrying 3, Toughness 3; 8 to spare.
+*At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 4, Raging Power, Serenity 3, Wild Healing 3, Mastery of Healing 3, Toughness 3, Augmented Constitution 2, Augmented Dexterity 2; 2 to spare.
 
-*The list costs 112 points; 18 are left at the cap for the kind's build.*
+*The list costs 124 points; 6 are left at the cap for the kind's build.*
 
 ### Champion -- hybrid melee / debuff (not in the current roster)
 
@@ -912,5 +1082,72 @@ in [PVP-8V8-REALM-ABILITY-MENU.md](PVP-8V8-REALM-ABILITY-MENU.md).
 *At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, Mastery of Magery 2, Wild Power 2, The Empty Mind 1, Serenity 2, Toughness 1.
 
 *At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, Mastery of Magery 3, Wild Power 2, The Empty Mind 2, Serenity 2, Toughness 3, Augmented Constitution 2, Augmented Dexterity 2; 1 to spare.
+
+*The list costs 141 points: 11 more than the cap gives.*
+
+### Valewalker -- assist (scythe)
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Tireless 1 | 1 | 1 | 1L1 |
+| 2 | Purge | 10 | 11 | 2L1 |
+| 3 | Determination (hybrid) 3 | 6 | 17 | 2L7 |
+| 4 | Augmented Strength 2 | 4 | 21 | 3L1 |
+| 5 | Augmented Dexterity 2 | 4 | 25 | 3L5 |
+| 6 | Mastery of Pain 2 | 4 | 29 | 3L9 |
+| 7 | First Aid 2 | 9 | 38 | 4L8 |
+| 8 | Ignore Pain | 14 | 52 | 6L2 |
+| 9 | Augmented Constitution 2 | 4 | 56 | 6L6 |
+| 10 | Toughness 2 | 4 | 60 | 7L0 |
+| 11 | Mastery of Parrying 2 | 4 | 64 | 7L4 |
+| 12 | Augmented Strength 3 | 6 | 70 | 8L0 |
+| 13 | Mastery of Pain 3 | 6 | 76 | 8L6 |
+| 14 | Augmented Dexterity 3 | 6 | 82 | 9L2 |
+| 15 | Toughness 3 | 6 | 88 | 9L8 |
+| 16 | Mystic Crystal Lore 2 | 9 | 97 | 10L7 |
+| 17 | Augmented Constitution 3 | 6 | 103 | 11L3 |
+| 18 | Mastery of Pain 4 | 10 | 113 | 12L3 |
+| 19 | Augmented Strength 4 | 10 | 123 | 13L3 |
+| 20 | Toughness 4 | 10 | 133 | never |
+
+*At rank 5 (40 points):* Tireless, Purge, Determination 3, Augmented Strength 2, Augmented Dexterity 2, Mastery of Pain 2, First Aid 2, Augmented Constitution 1, Toughness 1.
+
+*At rank 8 (70 points):* Tireless, Purge, Determination 3, Augmented Strength 3, Augmented Dexterity 2, Mastery of Pain 2, First Aid 2, Ignore Pain, Augmented Constitution 2, Toughness 2, Mastery of Parrying 2.
+
+*At rank 11 (100 points):* Tireless, Purge, Determination 3, Augmented Strength 3, Augmented Dexterity 3, Mastery of Pain 3, First Aid 2, Ignore Pain, Augmented Constitution 2, Toughness 3, Mastery of Parrying 2, Mystic Crystal Lore 2; 3 to spare.
+
+*The list costs 133 points: 3 more than the cap gives.*
+
+### Animist -- turrets / lifedrain / root
+
+| # | Step | Cost | Total | Held from |
+|---|---|---|---|---|
+| 1 | Purge | 10 | 10 | 2L0 |
+| 2 | Tireless 1 | 1 | 11 | 2L1 |
+| 3 | Mystic Crystal Lore 2 | 9 | 20 | 3L0 |
+| 4 | Augmented Acuity 3 | 10 | 30 | 4L0 |
+| 5 | Mastery of Concentration | 14 | 44 | 5L4 |
+| 6 | Raging Power | 10 | 54 | 6L4 |
+| 7 | Serenity 2 | 4 | 58 | 6L8 |
+| 8 | Mastery of Magery 2 | 4 | 62 | 7L2 |
+| 9 | Wild Power 2 | 4 | 66 | 7L6 |
+| 10 | The Empty Mind 1 | 3 | 69 | 7L9 |
+| 11 | Toughness 2 | 4 | 73 | 8L3 |
+| 12 | Serenity 3 | 6 | 79 | 8L9 |
+| 13 | Mastery of Magery 3 | 6 | 85 | 9L5 |
+| 14 | The Empty Mind 2 | 6 | 91 | 10L1 |
+| 15 | Augmented Constitution 2 | 4 | 95 | 10L5 |
+| 16 | Augmented Dexterity 2 | 4 | 99 | 10L9 |
+| 17 | Toughness 3 | 6 | 105 | 11L5 |
+| 18 | Wild Power 3 | 6 | 111 | 12L1 |
+| 19 | Augmented Acuity 4 | 10 | 121 | 13L1 |
+| 20 | Wild Power 4 | 10 | 131 | never |
+| 21 | Mastery of Magery 4 | 10 | 141 | never |
+
+*At rank 5 (40 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Raging Power.
+
+*At rank 8 (70 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, Serenity 2, Mastery of Magery 2, Wild Power 2, The Empty Mind 1, Toughness 1.
+
+*At rank 11 (100 points):* Purge, Tireless, Mystic Crystal Lore 2, Augmented Acuity 3, Mastery of Concentration, Raging Power, Serenity 3, Mastery of Magery 3, Wild Power 2, The Empty Mind 2, Toughness 2, Augmented Constitution 2, Augmented Dexterity 2; 1 to spare.
 
 *The list costs 141 points: 11 more than the cap gives.*

@@ -28,10 +28,14 @@ namespace DOL.GS
         /// <summary>A controller or interrupter joins the kill when the called target is this low.</summary>
         public const int CriticalHealthPercent = 35;
 
+        /// <summary>A build's part: its class's, or the assist train for a healing class's fighting build (the staff Friar).</summary>
+        public static PvpRole Of(PvpBuild build) => build.Role ?? (build.Fights ? PvpRole.Assist : Of(build.Class));
+
         public static PvpRole Of(eCharacterClass characterClass) => characterClass switch
         {
+            // (The Warden since 2026-12-05: the owner sees it as a healer, a group's second one, and it has no build that fights.)
             eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman or
-                eCharacterClass.Friar => PvpRole.Heal,
+                eCharacterClass.Friar or eCharacterClass.Warden => PvpRole.Heal,
             eCharacterClass.Sorcerer or eCharacterClass.Bard => PvpRole.Control,
             eCharacterClass.Theurgist => PvpRole.Interrupt,
             // The groups' shield fighters. An Armsman with a polearm takes its shield out only to Slam, and assists.

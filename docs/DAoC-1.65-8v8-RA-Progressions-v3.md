@@ -207,24 +207,31 @@ before Determination 5.
 17. Avoid Pain 3
 18. Augmented Constitution 4
 
-### Warden -- defensive support (not in the current roster)
+### Warden -- second healer (Regrowth 42, Nurture 45)
 
-1.  Tireless 1
-2.  Purge
+*Rewritten by the assistant on 2026-12-05, when the Warden became a healer only (the owner: "I mostly see it as healer");
+from what the class may train on this server, power first because it has the smallest pool of the healers. The owner's
+to correct.*
+
+1.  Purge
+2.  Tireless 1
 3.  Mystic Crystal Lore 2
-4.  First Aid 2
-5.  Ignore Pain
-6.  Augmented Constitution 3
-7.  Armor of Faith 1
-8.  Augmented Dexterity 2
-9.  Mastery of Parrying 2
-10. Toughness 2
-11. Armor of Faith 2
-12. Mastery of Parrying 3
-13. Augmented Dexterity 3
-14. Toughness 3
-15. Armor of Faith 3
-16. Augmented Constitution 4
+4.  Augmented Acuity 3
+5.  Raging Power
+6.  Serenity 2
+7.  Wild Healing 2
+8.  Mastery of Healing 2
+9.  Toughness 2
+10. Serenity 3
+11. Wild Healing 3
+12. Mastery of Healing 3
+13. Toughness 3
+14. Augmented Constitution 2
+15. Augmented Dexterity 2
+16. Augmented Acuity 4
+17. Wild Healing 4
+18. Mastery of Healing 4
+19. Augmented Constitution 3
 
 ### Eldritch -- nukes, nearsight, snare nuke
 
@@ -302,6 +309,56 @@ buff and enemy casters are a large share of the damage.
 19. Augmented Acuity 4
 20. Wild Power 4
 21. Mastery of Magery 4
+
+### Animist -- turrets / lifedrain / root
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+
+1.  Purge
+2.  Tireless 1
+3.  Mystic Crystal Lore 2
+4.  Augmented Acuity 3
+5.  Mastery of Concentration
+6.  Raging Power
+7.  Serenity 2
+8.  Mastery of Magery 2
+9.  Wild Power 2
+10. The Empty Mind 1
+11. Toughness 2
+12. Serenity 3
+13. Mastery of Magery 3
+14. The Empty Mind 2
+15. Augmented Constitution 2
+16. Augmented Dexterity 2
+17. Toughness 3
+18. Wild Power 3
+19. Augmented Acuity 4
+20. Wild Power 4
+21. Mastery of Magery 4
+
+### Valewalker -- assist (scythe)
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+1.  Tireless 1
+2.  Purge
+3.  Determination (hybrid) 3
+4.  Augmented Strength 2
+5.  Augmented Dexterity 2
+6.  Mastery of Pain 2
+7.  First Aid 2
+8.  Ignore Pain
+9.  Augmented Constitution 2
+10. Toughness 2
+11. Mastery of Parrying 2
+12. Augmented Strength 3
+13. Mastery of Pain 3
+14. Augmented Dexterity 3
+15. Toughness 3
+16. Mystic Crystal Lore 2
+17. Augmented Constitution 3
+18. Mastery of Pain 4
+19. Augmented Strength 4
+20. Toughness 4
 
 ## Albion
 
@@ -511,6 +568,83 @@ Concentration come before Mystic Crystal Lore 2.
 20. Wild Power 4
 21. Mastery of Magery 4
 
+### Friar -- staff fighter / secondary heal
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+
+1.  Purge
+2.  Tireless 1
+3.  Mystic Crystal Lore 2
+4.  First Aid 2
+5.  Ignore Pain
+6.  Augmented Constitution 3
+7.  Armor of Faith 1
+8.  Augmented Dexterity 2
+9.  Mastery of Pain 2
+10. Augmented Acuity 2
+11. Mastery of Healing 2
+12. Raging Power
+13. Toughness 2
+14. Mastery of Parrying 2
+15. Armor of Faith 2
+16. Augmented Dexterity 3
+17. Mastery of Pain 3
+18. Toughness 3
+19. Serenity 2
+20. Mastery of Healing 3
+21. Augmented Constitution 4
+
+### Necromancer -- servant: lifedrain / power drain / debuffs
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+*Wild Power and Wild Minion reach the servant (its spells and its swings); Mastery of Concentration is left out: nobody strikes the shade.*
+
+1.  Purge
+2.  Tireless 1
+3.  Mystic Crystal Lore 2
+4.  Raging Power
+5.  Augmented Acuity 2
+6.  Serenity 2
+7.  Wild Power 2
+8.  Wild Minion 2
+9.  Mastery of Magery 2
+10. Augmented Acuity 3
+11. Serenity 3
+12. Wild Power 3
+13. Wild Minion 3
+14. Toughness 2
+15. Augmented Constitution 2
+16. Mastery of Magery 3
+17. Toughness 3
+18. Augmented Acuity 4
+19. Wild Power 4
+20. Mastery of Magery 4
+
+### Reaver -- assist (flexible and shield) / instant drains
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+
+1.  Tireless 1
+2.  Purge
+3.  Determination (hybrid) 3
+4.  Augmented Strength 2
+5.  Augmented Dexterity 2
+6.  Mastery of Pain 2
+7.  Augmented Constitution 3
+8.  Armor of Faith 1
+9.  Toughness 2
+10. First Aid 2
+11. Ignore Pain
+12. Augmented Acuity 2
+13. Serenity 2
+14. Mastery of Blocking 2
+15. Augmented Strength 3
+16. Mastery of Pain 3
+17. Augmented Dexterity 3
+18. Toughness 3
+19. Armor of Faith 2
+20. Augmented Constitution 4
+
 ## Midgard
 
 ### Healer -- main healer (Mending) / control-leaning (Pacification)
@@ -691,6 +825,55 @@ Arms is available.
 21. Mastery of Magery 4
 
 ### Spiritmaster -- utility / debuff / pets (not in the current roster)
+
+1.  Purge
+2.  Tireless 1
+3.  Mystic Crystal Lore 2
+4.  Augmented Acuity 3
+5.  Mastery of Concentration
+6.  Raging Power
+7.  The Empty Mind 1
+8.  Mastery of Magery 2
+9.  Wild Power 2
+10. Serenity 2
+11. Toughness 2
+12. Mastery of Magery 3
+13. The Empty Mind 2
+14. Augmented Constitution 2
+15. Augmented Dexterity 2
+16. Toughness 3
+17. Serenity 3
+18. Wild Power 3
+19. Augmented Acuity 4
+20. Wild Power 4
+21. Mastery of Magery 4
+
+### Thane -- assist (shield) / instant and cast lightning
+
+*Written by the assistant on 2026-12-04 from what the class may train on this server; the owner's to correct.*
+
+1.  Tireless 1
+2.  Purge
+3.  Determination (hybrid) 3
+4.  Mystic Crystal Lore 2
+5.  Augmented Strength 2
+6.  Augmented Dexterity 2
+7.  Mastery of Pain 2
+8.  Augmented Acuity 2
+9.  Serenity 2
+10. Augmented Constitution 3
+11. Armor of Faith 1
+12. Toughness 2
+13. First Aid 2
+14. Ignore Pain
+15. Augmented Strength 3
+16. Mastery of Pain 3
+17. Augmented Dexterity 3
+18. Toughness 3
+19. Mastery of Blocking 2
+20. Armor of Faith 2
+
+### Bonedancer -- pets / lifedrain (the Spiritmaster's order)
 
 1.  Purge
 2.  Tireless 1

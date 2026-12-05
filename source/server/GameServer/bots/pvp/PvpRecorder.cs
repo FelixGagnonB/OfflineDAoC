@@ -15,7 +15,7 @@ namespace DOL.GS
     /// then what happened (attacks, finished casts, deaths) and a once-a-second snapshot of every
     /// bot, then the result. <c>source/tools/pvp_analyze.py</c> turns a folder of these into a report.
     ///
-    /// Line types ("k"): match, snap, squad, ready, hit, begin, stop, cast, heal, wake, death, dec, call, end.
+    /// Line types ("k"): match, snap, squad, ready, hit, begin, stop, cast, heal, wake, death, dec, call, plant, end.
     /// Times ("t") are milliseconds since the match started. Format version 2 added "dec" (a
     /// squad-brain decision: what was picked, the best-scoring options, and what stood in the way)
     /// and the weights in the header. Version 3 (2026-11-18) added what a review of a fight was
@@ -206,6 +206,8 @@ namespace DOL.GS
                 res = ad.AttackResult.ToString(), type = ad.AttackType.ToString(), dmg = ad.Damage, crit = ad.CriticalDamage,
                 resisted = ad.Modifier, spell = ad.SpellHandler?.Spell?.Name, st = ad.SpellHandler?.Spell?.SpellType.ToString(),
                 style = ad.Style?.Name,
+                // A swing a bladeturn took: the game calls it a miss, with a miss chance of 100 (AttackComponent).
+                turned = ad.AttackResult == eAttackResult.Missed && ad.MissChance >= 100 ? true : (bool?)null,
                 // A guarded attack lands on the guard's shield: who it was meant for.
                 guardFor = ad.OriginalTarget != null && ad.OriginalTarget != ad.Target ? recording.Who(ad.OriginalTarget).Name : null,
             });
@@ -274,6 +276,40 @@ namespace DOL.GS
                 return;
             var (attacker, attackerTeam, attackerPet) = recording.Who(by);
             recording.Line(new { k = "stop", t = recording.Now, n = name, team, pet, spell = spell.Name, why, by = attacker, byTeam = attackerTeam, byPet = attackerPet });
+        }
+
+        /// <summary>
+        /// Why a cast that was asked for did not begin, as far as it can be told from outside the check: its target is gone, or
+        /// out of its reach, or the spell is not ready again; "not begun" for any other reason. Until 2026-12-05 such a cast
+        /// left a "begin" and nothing else: an Animist's turrets had 998 of them in six fights and 143 casts.
+        /// </summary>
+        public static string WhyNotBegun(Spells.SpellHandler handler)
+        {
+            if (!Active || handler?.Spell is not { } spell || handler.Caster is not { } caster)
+                return "not begun";
+            if (caster.GetSkillDisabledDuration(spell) > 0)
+                return "not begun: not ready again";
+            if (spell.Range <= 0 || spell.Target is eSpellTarget.SELF or eSpellTarget.GROUP or eSpellTarget.AREA)
+                return "not begun";
+            if (handler.Target is not { } target || !target.IsAlive || target.ObjectState != GameObject.eObjectState.Active)
+                return "not begun: no target";
+            int range = spell.CalculateEffectiveRange(caster), distance = (int)caster.GetDistanceTo(target);
+            return distance > range ? $"not begun: out of reach ({distance / 100 * 100} of {range})" : "not begun";
+        }
+
+        /// <summary>A turret was planted: by whom, where, and for how long it stands (0 for one that stands until it is killed or called again).</summary>
+        public static void Planted(GameLiving owner, GameNPC turret, Spell summon)
+        {
+            if (!Active || turret == null || Of(owner) is not { } recording)
+                return;
+            var (name, team, _) = recording.Who(owner);
+            if (team == null)
+                return;
+            recording.Line(new
+            {
+                k = "plant", t = recording.Now, n = name, team, pet = turret.Name, spell = summon?.Name, x = turret.X, y = turret.Y, z = turret.Z,
+                ox = owner.X, oy = owner.Y, lasts = summon is { Duration: > 0 and <= 600_000 } ? summon.Duration / 1000 : 0,
+            });
         }
 
         /// <summary>Health restored by a heal: what was asked for and what the target could take.</summary>

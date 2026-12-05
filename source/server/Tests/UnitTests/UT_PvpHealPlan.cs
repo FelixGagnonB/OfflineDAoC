@@ -234,5 +234,17 @@ namespace DOL.UnitTests
             Assert.That(3_500, Is.LessThanOrEqualTo(limit));
             Assert.That(6_000, Is.GreaterThan(limit));
         }
+
+        [Test]
+        public void TheGroupsHealOverTimeIsCastOnceTwoAreHurtAndItIsNotRunning()
+        {
+            // The Friar's Encouragement: in three bot fights of 2026-12-04 neither Friar cast it once.
+            var weights = new PvpHealWeights();
+            Assert.That(PvpHealPlan.GroupHealOverTimeNow([70, 75, 100, 100], groupHasIt: false, weights), Is.True);
+            // One hurt member has the single heals; a group that has it is not given it again.
+            Assert.That(PvpHealPlan.GroupHealOverTimeNow([70, 95, 100, 100], groupHasIt: false, weights), Is.False);
+            Assert.That(PvpHealPlan.GroupHealOverTimeNow([40, 50, 60, 70], groupHasIt: true, weights), Is.False);
+            Assert.That(PvpHealPlan.GroupHealOverTimeNow([40, 50], false, new PvpHealWeights { GroupHealOverTimeMinHurt = 0 }), Is.False);
+        }
     }
 }

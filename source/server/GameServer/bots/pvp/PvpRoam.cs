@@ -1870,7 +1870,9 @@ namespace DOL.GS
                     // The player's group goes by its guild when it has one (/8v8 guild), as every guild of bots does.
                     if (leader != null && start.Realm == leader.Realm)
                         entries.Add((OwnTeamName(leader.GuildName, TeamName(template.Id, 1), guilds.Select(guild => guild.Guild)), own ?? template, true, null));
-                    entries.AddRange(guilds.Where(guild => guild.ToRealm() == start.Realm).Select(guild => (guild.Guild, guild.ToTemplate(), false, guild)));
+                    // Each guild picks its eight for the evening from its members (PvpGuildBench).
+                    entries.AddRange(guilds.Where(guild => guild.ToRealm() == start.Realm).Select(guild => PvpGuildBench.Tonight(guild, Random.Shared))
+                        .Select(out_ => (out_.Guild.Guild, out_.Template, false, out_.Guild)));
                 }
                 for (int index = 0; index < entries.Count; index++)
                 {
@@ -3198,13 +3200,15 @@ namespace DOL.GS
                 kind = PvpTeamPool.ReplacementKind(kind, Strength(leaving.Realm),
                     new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(realm => realm != leaving.Realm).Max(Strength));
             }
-            if (pool == null || PvpTeamPool.NextOut(PvpTeamPool.Load(AppContext.BaseDirectory, pool), leaving.Realm, kind, taken, Random.Shared, back) is not { } guild)
+            if (pool == null || PvpTeamPool.NextOut(PvpTeamPool.Load(AppContext.BaseDirectory, pool), leaving.Realm, kind, taken, Random.Shared, back) is not { } next_)
                 return false;
             {
+                // It picks its eight as it logs in (PvpGuildBench): not the eight it had earlier this evening, when it comes back.
+                (PvpGuildTeam guild, PvpGroupTemplate lineup) = PvpGuildBench.Tonight(next_, Random.Shared);
                 PvpTeamProfile profile = guild.ToProfile();
                 var fresh = new PvpRoamTeam
                 {
-                    Name = guild.Guild, Template = guild.ToTemplate(), Realm = leaving.Realm, Start = leaving.Start, Guild = guild, Profile = profile,
+                    Name = guild.Guild, Template = lineup, Realm = leaving.Realm, Start = leaving.Start, Guild = guild, Profile = profile,
                     Roster = PvpRealmPoints.EnemyRoster(pool, guild.Id), SpawnAt = leaving.SpawnAt, Index = leaving.Index, Map = leaving.Map,
                     Entry = leaving.Map.Ways != null ? leaving.Start.RouteOf(leaving.Index % 2 + 1)[0] : null,
                     State = "Away", StateSince = now, ComesOutAt = now + 1000L * (20 + Random.Shared.Next(41)),
