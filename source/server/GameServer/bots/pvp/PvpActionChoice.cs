@@ -601,6 +601,16 @@ namespace DOL.GS
             asleep || reach <= 0 || distance > reach ? 0 : walkingPetOnItsGroup ? 2 : casterOrHealer && casting ? 1 : 0;
 
         /// <summary>
+        /// What a nuke does for a second of its cast: the measure by which a caster picks among its own. Until 2026-12-05 it
+        /// took the one of the highest level, and for the three Hibernian casters of the Light line and the Darkness
+        /// Spiritmaster that is the base line's (level 50: 179 in 2.6 seconds, 33 power) and not their specialization's
+        /// (level 45: 209 in 2.8 seconds, 29 power; the Spiritmaster's lifedrain, 183 in 2.5): in four bot fights a Light
+        /// Mentalist, Enchanter and Eldritch cast Aurora Blast 212 times and their own nuke never.
+        /// </summary>
+        public static double DamagePerCastSecond(double damage, int castTimeMilliseconds) =>
+            castTimeMilliseconds <= 0 ? 0 : Math.Max(0, damage) * 1000 / castTimeMilliseconds;
+
+        /// <summary>
         /// The healers that have a trained weapon and use it with nobody to heal (<see cref="StaffWork"/>): the healing Friar,
         /// and the Warden. The owner, 2026-12-05, of the Warden: "Healer should be consider 2nd healer and use melee to kill
         /// pets on himself or allies when available."

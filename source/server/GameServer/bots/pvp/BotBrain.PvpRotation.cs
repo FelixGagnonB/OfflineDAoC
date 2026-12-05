@@ -1015,8 +1015,11 @@ namespace DOL.AI.Brain
                         (kind != PvpActionKind.Debuff || ownDamage.Contains(PvpCarried(spell).DamageType)))
                     .OrderByDescending(spell => spell.Level).ToList();
                 bool Ready(Spell spell) => Body.GetSkillDisabledDuration(spell) == 0 && Body.Mana >= BotBody.PowerCost(spell);
-                Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind.FirstOrDefault(spell => spell.CastTime > 0 && Ready(spell) &&
-                    (spell.Uninterruptible || !Body.IsBeingInterrupted));
+                // (Of its nukes the one that does the most for its cast, not the one of the highest level: PvpActionChoice.DamagePerCastSecond.)
+                Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind
+                    .Where(spell => spell.CastTime > 0 && Ready(spell) && (spell.Uninterruptible || !Body.IsBeingInterrupted))
+                    .OrderByDescending(spell => kind == PvpActionKind.Damage ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime) : 0)
+                    .FirstOrDefault();
                 Spell instant = ofKind.FirstOrDefault(spell => spell.CastTime == 0 && Ready(spell));
                 if (cast != null)
                     spells[kind] = cast;

@@ -431,6 +431,16 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ACasterPicksTheNukeThatDoesTheMostForItsCast()
+        {
+            // The Light line's base nuke at level 50 against the specialization's at 45 (Aurora Blast, Coruscating Visions).
+            Assert.That(PvpActionChoice.DamagePerCastSecond(209, 2_800), Is.GreaterThan(PvpActionChoice.DamagePerCastSecond(179, 2_600)));
+            // The Spiritmaster's lifedrain against its base nuke.
+            Assert.That(PvpActionChoice.DamagePerCastSecond(183, 2_500), Is.GreaterThan(PvpActionChoice.DamagePerCastSecond(179, 2_600)));
+            Assert.That(PvpActionChoice.DamagePerCastSecond(100, 0), Is.Zero, "an instant is picked apart from the spells with a cast");
+        }
+
+        [Test]
         public void TheWardenStrikesPetsOnItsGroupAndTheFriarAlsoInterrupts()
         {
             // The owner, 2026-12-05: the Warden is a second healer and uses melee "to kill pets on himself or allies when available".
