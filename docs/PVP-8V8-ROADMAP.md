@@ -3988,9 +3988,8 @@ kept; a way for a dead player to tell the group "just die".
     evening of 18 teams ran 14 minutes with no error, a Necromancer, a Reaver, a Thane and two Animists among them
     at the middle of the fighters' damage a minute.
 
-  *Built; unit-tested (3,943); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
-  the play install and not played by the owner: there the guilds are drawn again the first time an evening begins on
-  this build. Not done: the Animist's root turret and its resistance vents, a Necromancer comparison against an
+  *Built; unit-tested (3,943); bot matches on the scrim copy, three a class, counted in the recordings. Installed in
+  the play install with M13.76 (2026-12-05) and not yet played by the owner. Not done: the Animist's root turret and its resistance vents, a Necromancer comparison against an
   opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).
   Seen and left: a group of Hibernia's second specs with two fighters lost three of three to Midgard's main group
   without a kill, its Mana Enchanter casting 34 times in three fights.*
@@ -4236,9 +4235,11 @@ kept; a way for a dead player to tell the group "just die".
   *Built; unit-tested (3,948: eight cases fewer with the Mana Enchanter's build); three short evenings and a hundred and two bot fights on the scrim copy (the third on the last
   build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
   Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
-  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Not installed in the play
-  install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
-  this build. Not looked at: how the two healers of a pair share the healing between them.*
+  pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Installed in the play
+  install on 2026-12-05 with M13.75 (`v0.1.18`; the play database copied beside the backup first) and not yet played
+  by the owner: there the 108 guilds get their benches the first time an evening begins on this build. Seen and left:
+  the Sorcerer under 15% of its power for half of a fight and more, as before the debuffs; a resistance debuff cast
+  on a kill target that was asleep, once.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
