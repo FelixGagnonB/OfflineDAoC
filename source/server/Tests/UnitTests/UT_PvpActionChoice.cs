@@ -508,12 +508,17 @@ namespace DOL.UnitTests
             Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, pursuer: true, asleep: true)), Is.False);
             Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true, walk: 200)), Is.False, "nobody walks for it");
             Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true, wakes: 1)), Is.False, "one that bursts on a sleeper");
-            // Dexterity: on the kill target, or on an enemy healer or caster that is casting or is this bot's to interrupt.
-            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Melee, kill: true)), Is.True);
-            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Healer, casting: true)), Is.True);
-            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Caster, assigned: true)), Is.True);
-            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Healer)), Is.False);
+            // Dexterity: on an enemy healer or caster, to slow its casts, and on no fighter (the owner: "These should not be
+            // spam as they are available but to slow down casters when possible").
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Healer)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Caster, casting: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Melee, kill: true)), Is.False);
             Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Melee, casting: true)), Is.False);
+            // One of a sort on an enemy: not the single one and the double one of the same stat.
+            Assert.That(PvpActionChoice.InstantDebuffSort(eSpellType.DexterityDebuff), Is.EqualTo(PvpActionChoice.InstantDebuffSort(eSpellType.DexterityQuicknessDebuff)));
+            Assert.That(PvpActionChoice.InstantDebuffSort(eSpellType.StrengthDebuff), Is.EqualTo(PvpActionChoice.InstantDebuffSort(eSpellType.StrengthConstitutionDebuff)));
+            Assert.That(PvpActionChoice.InstantDebuffSort(eSpellType.CombatSpeedDebuff), Is.Not.EqualTo(PvpActionChoice.InstantDebuffSort(eSpellType.StrengthDebuff)));
+            Assert.That(PvpActionChoice.InstantDebuffSort(eSpellType.DirectDamage), Is.EqualTo(0));
             // Whatever the class: none has a leaning of its own for them, and each is worth the instant.
             bool Cast(eCharacterClass caster, PvpOption option) => PvpActionChoice.WorthIt(option, PvpActionChoice.Score(caster, option, weights), weights);
             foreach (eCharacterClass caster in new[] { eCharacterClass.Sorcerer, eCharacterClass.Wizard, eCharacterClass.Healer, eCharacterClass.Spiritmaster, eCharacterClass.Eldritch })
@@ -524,7 +529,7 @@ namespace DOL.UnitTests
                 Assert.That(Cast(caster, Slow(PvpBuffArchetype.Healer, casting: true)), Is.True, caster.ToString());
                 // Power is for its nukes, mezzes and heals first.
                 Assert.That(Cast(caster, Weaken(PvpBuffArchetype.Melee, kill: true, power: 30)), Is.False, caster.ToString());
-                Assert.That(Cast(caster, Slow(PvpBuffArchetype.Melee, kill: true, power: 30)), Is.False, caster.ToString());
+                Assert.That(Cast(caster, Slow(PvpBuffArchetype.Caster, kill: true, power: 30)), Is.False, caster.ToString());
             }
             Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Wizard, PvpActionKind.Weaken, weights), Is.EqualTo(50));
             Assert.That(Cast(eCharacterClass.Wizard, Weaken(PvpBuffArchetype.Melee, kill: true, power: 70)), Is.True);

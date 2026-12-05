@@ -204,8 +204,10 @@ namespace DOL.GS
                 L(Specs.Celtic_Dual, 50), L(Specs.Blunt, 44), L(Specs.Parry, 36)),
             Caster("eldritch-void", eCharacterClass.Eldritch, eSpecType.VoidEld,
                 L(Specs.Void, 46), L(Specs.Mana, 24), L(Specs.Light, 14)),
-            Caster("enchanter-mana", eCharacterClass.Enchanter, eSpecType.ManaEnchanter,
-                L(Specs.Mana, 45), L(Specs.Enchantments, 28), L(Specs.Light, 8)),
+            // (No Mana Enchanter: Mana 45, Enchantments 28, Light 8 is a spec for area damage on monsters. Its point-blank
+            // spell is not cast at players, and without it it is a heat debuffer with the base line's nuke: 720 damage a
+            // minute beside a Light Mentalist's 1,800 in six bot fights. The owner, 2026-12-05: "I think the mana enchanter is
+            // the PvE AoE specs", "remove the mana enchanter spec". Retired, below.)
             // Nurture 26 for the bladeturn chant (Nature's Guard, every ten seconds on the whole group): with Nurture 20, until
             // 2026-12-04, the fighting Warden had none, and that chant is what a group brings a Warden for.
             // The Warden heals: a group's second healer beside the Nurture Druid (the owner, 2026-12-05: "a classic dual healing
@@ -313,12 +315,13 @@ namespace DOL.GS
 
         /// <summary>
         /// Builds that are no more, and the build a bot kept under one of them has now: a guild's list, a roster or a player's
-        /// own group may still name them. The two Wardens that fought, 2026-12-05.
+        /// own group may still name them. The two Wardens that fought and the Mana Enchanter, 2026-12-05.
         /// </summary>
         public static readonly IReadOnlyDictionary<string, string> Retired = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["warden"] = "warden-regrowth",
             ["warden-battle"] = "warden-regrowth",
+            ["enchanter-mana"] = "enchanter-light",
         };
 
         /// <summary>A build's id as it is now: its own, or its successor's for one that is no more.</summary>

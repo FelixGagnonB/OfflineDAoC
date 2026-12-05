@@ -686,6 +686,15 @@ namespace DOL.AI.Brain
             _ => false,
         };
 
+        private static bool PvpHasInstantDebuffOfSort(GameLiving living, int sort) => sort switch
+        {
+            1 => living.effectListComponent.ContainsEffectForEffectType(eEffect.StrengthDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.ConstitutionDebuff) ||
+                 living.effectListComponent.ContainsEffectForEffectType(eEffect.StrConDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.WsConDebuff),
+            2 => living.effectListComponent.ContainsEffectForEffectType(eEffect.MeleeHasteDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.MeleeDamageDebuff),
+            3 => living.effectListComponent.ContainsEffectForEffectType(eEffect.DexterityDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.DexQuiDebuff),
+            _ => false,
+        };
+
         private static bool IsPvpInstantDebuff(Spell spell) => spell is { CastTime: 0, Target: eSpellTarget.ENEMY, IsPulsing: false } && spell.Range > 0;
 
         private eDamageType? _pvpNukeType;
@@ -1227,6 +1236,8 @@ namespace DOL.AI.Brain
                         PvpActionKind.MezArea => false,
                         PvpActionKind.Stun => PvpStunnedOrImmune(enemy) || PvpStunOnItsWay(enemy),
                         PvpActionKind.Pet => false,
+                        // One of a sort on an enemy, whoever cast it (PvpActionChoice.InstantDebuffSort).
+                        PvpActionKind.Weaken or PvpActionKind.Slow => PvpHasInstantDebuffOfSort(enemy, PvpActionChoice.InstantDebuffSort(spell.SpellType)),
                         // A bomber: what it carries, or one of the same kind that is still on its way to this enemy. Its
                         // root arrives seconds after the cast, so one that would meet an immunity is not sent to interrupt.
                         _ when PvpCarried(spell) is { } carried && carried != spell =>

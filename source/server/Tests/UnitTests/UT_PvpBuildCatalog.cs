@@ -180,8 +180,9 @@ namespace DOL.UnitTests
             foreach (eCharacterClass characterClass in realmsClasses)
             {
                 int builds = PvpBuildCatalog.ForClass(characterClass).Count(build => !build.Id.StartsWith("buffbot"));
-                // The Warden has one since 2026-12-05 (the owner: "I would drop the battle warden and any build that make it fight").
-                Assert.That(builds, Is.GreaterThanOrEqualTo(characterClass == eCharacterClass.Warden ? 1 : 2), characterClass.ToString());
+                // The Warden has one since 2026-12-05 (the owner: "I would drop the battle warden and any build that make it fight"),
+                // and the Enchanter since the same day ("remove the mana enchanter spec": it is a spec for monsters).
+                Assert.That(builds, Is.GreaterThanOrEqualTo(characterClass is eCharacterClass.Warden or eCharacterClass.Enchanter ? 1 : 2), characterClass.ToString());
             }
         }
 

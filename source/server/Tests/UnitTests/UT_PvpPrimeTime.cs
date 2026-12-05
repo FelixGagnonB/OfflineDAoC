@@ -732,6 +732,9 @@ namespace DOL.UnitTests
             Assert.That(PvpBuildCatalog.Find("warden").Id, Is.EqualTo("warden-regrowth"));
             Assert.That(PvpBuildCatalog.Find("Warden-Battle").Id, Is.EqualTo("warden-regrowth"));
             Assert.That(PvpBuildCatalog.Current("hero"), Is.EqualTo("hero"));
+            // The Mana Enchanter, a spec for monsters (the owner, 2026-12-05: "remove the mana enchanter spec").
+            Assert.That(PvpBuildCatalog.Find("enchanter-mana").Id, Is.EqualTo("enchanter-light"));
+            Assert.That(PvpBuildCatalog.ForClass(eCharacterClass.Enchanter).Select(build => build.Id), Is.EqualTo(new[] { "enchanter-light" }));
             foreach ((string old, string now) in PvpBuildCatalog.Retired)
             {
                 Assert.That(PvpBuildCatalog.Builds.Select(build => build.Id), Has.None.EqualTo(old).And.Contains(now));

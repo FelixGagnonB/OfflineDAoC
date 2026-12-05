@@ -43,8 +43,8 @@ namespace DOL.GS
         /// </summary>
         Weaken,
         /// <summary>
-        /// An instant debuff of dexterity, on the kill target, or on an enemy healer or caster that is casting or is this
-        /// bot's to keep from casting: its casts take a twelfth longer (a cast is 1/600 longer for each point of dexterity
+        /// An instant debuff of dexterity, on an enemy healer or caster and on nobody else (the owner, 2026-12-05: "These
+        /// should not be spam as they are available but to slow down casters when possible"): its casts take a twelfth longer (a cast is 1/600 longer for each point of dexterity
         /// lost, and these take 48 to 70). It stops no cast: the owner, 2026-12-05, "I am not sure it interrupt anyway",
         /// and it does not (<c>StatDebuffECSEffect.TryDebuffInterrupt</c> is for a few listed spells; of 83 casts in
         /// twelve bot fights that only such a debuff landed on, 67 were finished, as 82% of those nothing landed on).
@@ -644,6 +644,19 @@ namespace DOL.GS
         }
 
         /// <summary>
+        /// The sorts of instant debuff, of which an enemy gets one and no second while it lasts, whoever cast it: a caster
+        /// with the single one and the double one of a stat (the Light Eldritch has four) does not lay both on the same
+        /// enemy. The owner, 2026-12-05: "These should not be spam as they are available". 0 for a spell that is none.
+        /// </summary>
+        public static int InstantDebuffSort(eSpellType type) => type switch
+        {
+            eSpellType.StrengthDebuff or eSpellType.ConstitutionDebuff or eSpellType.StrengthConstitutionDebuff or eSpellType.WeaponSkillConstitutionDebuff => 1,
+            eSpellType.CombatSpeedDebuff or eSpellType.MeleeDamageDebuff => 2,
+            eSpellType.DexterityDebuff or eSpellType.DexterityQuicknessDebuff => 3,
+            _ => 0,
+        };
+
+        /// <summary>
         /// An instant debuff from a line the build has barely trained is not on its bar: at under half its level it does a
         /// fraction and is resisted about half the time (the Mana Enchanter's of the seventh level, 7% of attack speed: 26 of
         /// 42 resisted in six bot fights, 2026-12-05). The assistant's reading.
@@ -777,7 +790,7 @@ namespace DOL.GS
             PvpActionKind.Weaken => !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0 &&
                                     option.Archetype == PvpBuffArchetype.Melee && (option.IsKill || option.Pursuer || option.OnTrained),
             PvpActionKind.Slow => !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0 &&
-                                  (option.IsKill || option.Archetype != PvpBuffArchetype.Melee && (option.IsAssigned || option.Casting)),
+                                  option.Archetype != PvpBuffArchetype.Melee,
             _ => true,
         };
 
