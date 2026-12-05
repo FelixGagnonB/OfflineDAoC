@@ -4261,7 +4261,7 @@ kept; a way for a dead player to tell the group "just die".
     when it comes back to the field). Until now a pick waited for the next evening (the owner, 2026-12-04, found the
     old group still out).
   - **`/8v8 setup`** has one line for the seven, with `Change group` that opens the same window and `Done` that comes
-    back; its window is some 500 bytes shorter for it.
+    back; the groups and the picker are no longer in its own window.
 
   *Built; unit-tested (3,960; the labels are unique in each realm and are found again from a click, both windows fit
   in one packet); an evening of bots on the scrim copy to see that nothing else moved (six minutes, 36 teams, 20
