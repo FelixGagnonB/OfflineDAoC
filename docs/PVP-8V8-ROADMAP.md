@@ -3981,8 +3981,9 @@ kept; a way for a dead player to tell the group "just die".
   - **Guild teams.** A guild keeps its eight from evening to evening, so the 108 guilds of the world, made before these
     builds, fielded none of them. Seven more compositions for the decent and strong teams, one for each new class
     (`PvpBuildCatalog.PoolVariants`); and once, when the catalogue's number is raised
-    (`PvpTeamPool.CompositionVersion`), every kept team that is not on its realm's main group draws its eight again by
-    its kind's rule, its members keeping their names and realm points (`PvpRoster.Moved`). On the scrim copy's world:
+    (`PvpTeamPool.CompositionVersion`), every kept team that is not on its realm's main group drew its eight again by
+    its kind's rule, its members keeping their names and realm points. (Taken out the next day for the bench of M13.76,
+    which leaves every kept eight as it is; the redraw was only ever run on the scrim copy.) On the scrim copy's world:
     71 of 108 teams drawn again, 51 with a new class, all 71 rosters with the same names and points as before; an
     evening of 18 teams ran 14 minutes with no error, a Necromancer, a Reaver, a Thane and two Animists among them
     at the middle of the fighters' damage a minute.
@@ -3993,6 +3994,40 @@ kept; a way for a dead player to tell the group "just die".
   opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).
   Seen and left: a group of Hibernia's second specs with two fighters lost three of three to Midgard's main group
   without a kill, its Mana Enchanter casting 34 times in three fights.*
+- [x] **M13.76** (M) A guild is more than eight, and the better ones keep a core (2026-12-05). The owner: "A guild could
+  have more than 8 and at the start of evening, or when it logs in, it could select 8 to form its group. That way, we
+  could fight guild ABC but with different line up", and "we need to define a core group required by each realm, to make
+  sure the decent/strong/elite are optimized".
+  - **Members.** A guild keeps a list of its members (`PvpGuildTeam.Members`): the eight of its making first, in their
+    order, then a bench. Each evening, and each time it logs in again, it picks eight (`PvpGuildBench.Tonight`); a
+    member is known by its build and its place among the guild's members of that build, so the second Savage is the
+    second Savage when the first sits out, with its name and realm points. Who sits out earns nothing that evening.
+  - **Core** (`PvpGuildBench.Cores`, the owner's): Albion the Enhancement Cleric, Mind Sorcerer, Minstrel and Paladin,
+    with a second healer that is the Rejuvenation Cleric or the healing Friar; Midgard both Healers, the Shaman and the
+    Skald; Hibernia the Nurture Druid and the Bard, with a second healer that is the Regrowth Druid or a healing Warden
+    (new build `warden-regrowth`: Regrowth 42, Nurture 45, Blades 23; it heals and stands with the healers). The other
+    seats (3, 4 and 5) are filled from the realm's other fighters and casters, two fighters at the least in the eight
+    (the Paladin is one; the speed class is not counted), two of a class at most.
+  - **By kind.** Elite and hunters: the core, a bench of two, and the eight of their making two evenings in three
+    ("They could have a smaller bench and rotate less frequently"). Strong and decent: the core, a bench of three drawn
+    from classes they do not have yet, and one in three has the other healer of the pair besides. Casual and bad
+    guilds: a bench of three of anybody and no core ("These groups usually ran sub optimal and bad setup"); the casual
+    ones field two healers and their speed class when they have them, the bad ones a healer.
+  - **Kept guilds** get their members once (`PvpTeamPool.WithBench`, `CompositionVersion` 2): the eight they have stay
+    their first eight, what they lack of the core is added, then the bench. No roster is touched. On the scrim copy:
+    108 guilds, 0 whose eight changed, 10 to 12 members each; in a four-minute evening 18 guilds came out, each
+    with one to three members from the bench, every bot under a name of its guild's roster and no place held twice.
+  - **The healer pairs**, three bot fights each against Midgard's main group, the rest of the group the realm's main
+    one: Cleric and Cleric 2 of 3 won, Cleric and Friar 3 of 3; Druid and Druid 2 of 3, Druid and Warden 1 of 3. The
+    Friar healed 11,046 in 25 heals beside the Cleric's 19,517, the Warden 9,449 in 36 beside the Druid's 16,702 (the
+    Regrowth Druid in its place: 15,668); neither swung its weapon; with the Warden 38 enemy swings were taken by a
+    bladeturn, without it 5. Three fights say that both heal as healers, not which pair is better.
+  - Also: a one-handed sword build was given its sword twice and the second was refused with an error in the log
+    (`savage-sword`, twice in that evening); it is given once now.
+
+  *Built; unit-tested (3,956); a four-minute evening and twelve bot fights on the scrim copy. Not installed in the play
+  install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
+  this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built

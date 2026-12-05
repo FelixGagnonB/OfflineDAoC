@@ -426,8 +426,8 @@ namespace DOL.UnitTests
             PvpOption damage = Option(PvpActionKind.Damage, 1);
             Assert.That(PvpActionChoice.Score(eCharacterClass.Sorcerer, damage, Weights, body.Id),
                 Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Cabalist, damage, Weights)));
-            // No other build has a part that is not its class's or the staff Friar's.
-            Assert.That(PvpBuildCatalog.Builds.Where(build => build.Role != null).Select(build => build.Id), Is.EqualTo(new[] { "sorcerer-body" }));
+            // Its and the healing Warden's are the only parts that are not the class's or the staff Friar's.
+            Assert.That(PvpBuildCatalog.Builds.Where(build => build.Role != null).Select(build => build.Id), Is.EqualTo(new[] { "sorcerer-body", "warden-regrowth" }));
         }
 
         [Test]

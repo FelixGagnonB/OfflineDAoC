@@ -32,38 +32,6 @@ namespace DOL.GS
         public static PvpRosterEntry Find(IEnumerable<PvpRosterEntry> roster, string build, int place) =>
             roster.FirstOrDefault(entry => entry.Place == place && string.Equals(entry.Build, build, StringComparison.OrdinalIgnoreCase));
 
-        /// <summary>
-        /// A group's roster after its eight builds have changed (PvpTeamPool.Recomposed). A member whose build is still there, in
-        /// the same place among those of its build, is who it was; the others take the new places in order and keep their name,
-        /// their sex and what they have earned: the guild's Savage is now its Thane. Nothing is written.
-        /// </summary>
-        public static List<PvpRosterEntry> Moved(IReadOnlyList<PvpRosterEntry> roster, IReadOnlyList<string> before, IReadOnlyList<string> after)
-        {
-            var moved = new List<PvpRosterEntry>();
-            List<PvpRosterEntry> leaving = Enumerable.Range(0, before.Count).Select(index => Find(roster, before[index], PlaceOf(before, index))).ToList();
-            var open = new List<int>();
-            for (int index = 0; index < after.Count; index++)
-            {
-                int same = leaving.FindIndex(entry => entry != null && entry.Place == PlaceOf(after, index) &&
-                                                      string.Equals(entry.Build, after[index], StringComparison.OrdinalIgnoreCase));
-                if (same < 0)
-                {
-                    open.Add(index);
-                    continue;
-                }
-                moved.Add(leaving[same]);
-                leaving[same] = null;
-            }
-            Queue<PvpRosterEntry> left = new(leaving.Where(entry => entry != null));
-            foreach (int index in open)
-            {
-                if (left.Count == 0)
-                    break;
-                moved.Add(left.Dequeue() with { Build = after[index], Place = PlaceOf(after, index) });
-            }
-            return moved;
-        }
-
         public const string GuildPrefix = "guild:";
 
         /// <summary>

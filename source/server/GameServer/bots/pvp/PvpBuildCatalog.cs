@@ -5,7 +5,14 @@ using System.Linq;
 namespace DOL.GS
 {
     /// <summary>A named 8v8 group: eight builds of one realm.</summary>
-    public sealed record PvpGroupTemplate(string Id, eRealm Realm, IReadOnlyList<string> BuildIds);
+    /// <param name="Places">
+    /// For a guild's eight of an evening: each member's place among the guild's members of its build (PvpGuildBench.Tonight), by
+    /// which its name and realm points are kept. Null: its place among the eight.
+    /// </param>
+    public sealed record PvpGroupTemplate(string Id, eRealm Realm, IReadOnlyList<string> BuildIds, IReadOnlyList<int> Places = null)
+    {
+        public int PlaceOf(int index) => Places != null && index < Places.Count ? Places[index] : PvpRoster.PlaceOf(BuildIds, index);
+    }
 
     /// <summary>
     /// The level-50 builds and meta groups of the 8v8 mode (docs/PVP-8V8-ROADMAP.md, M1.1).
@@ -205,6 +212,12 @@ namespace DOL.GS
             // 2026-12-04, the fighting Warden had none, and that chant is what a group brings a Warden for.
             Melee("warden-battle", eCharacterClass.Warden, eSpecType.BattleWarden, eObjectType.Blades, eObjectType.GenericItem, false,
                 L(Specs.Blades, 50), L(Specs.Nurture, 26), L(Specs.Regrowth, 26), L(Specs.Parry, 21)),
+            // The healing Warden, a group's second healer beside the Nurture Druid (the owner, 2026-12-05: "a classic dual healing
+            // group composition in the last few years"; how good it was in 1.65 is not known). Regrowth 42 for its largest heal
+            // (387), Nurture 45 for the bladeturn chant that pulses every six seconds. It heals: it stands with the healers
+            // and does not join the assist train (Role).
+            new PvpBuild("warden-regrowth", eCharacterClass.Warden, eSpecType.RegrowthWarden, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Regrowth, 42), L(Specs.Nurture, 45), L(Specs.Blades, 23)) { Role = PvpRole.Heal },
             Melee("champion-shield", eCharacterClass.Champion, eSpecType.OneHandAndShield, eObjectType.Blades, eObjectType.GenericItem, false,
                 L(Specs.Valor, 50), L(Specs.Blades, 44), L(Specs.Shields, 30), L(Specs.Parry, 20)),
             Caster("mentalist-mind", eCharacterClass.Mentalist, eSpecType.MentaMenta,

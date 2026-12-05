@@ -4334,7 +4334,9 @@ namespace DOL.GS
                     else
                         BotEquipment.SetMeleeWeapon(this, BotSpec.WeaponOneType, eHand.twoHand);
 
-                    if (BotSpec.WeaponOneType == eObjectType.Sword)
+                    // (Only into an empty hand: a one-handed sword build has its sword from the lines above, and a second one
+                    // was refused with an error in the log, as for the 8v8 build savage-sword on 2026-12-05.)
+                    if (BotSpec.WeaponOneType == eObjectType.Sword && Inventory.GetItem(eInventorySlot.RightHandWeapon) == null)
                         BotEquipment.SetMeleeWeapon(this, BotSpec.WeaponOneType, eHand.oneHand);
                     break;
             }
