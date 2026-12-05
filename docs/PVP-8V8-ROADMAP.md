@@ -4113,7 +4113,8 @@ kept; a way for a dead player to tell the group "just die".
     - **The stun** of the Light base line (Prismatic Strobe, nine seconds, 2.5 to cast): the Mentalist, the Enchanter
       and the Eldritch cast it on their kill target before they nuke it (`PvpWeights.StunBeforeItsNuke`), not on a
       target they take for stunned or immune, and not while a groupmate's stun is on its way to it. Eight bot fights:
-      33 cast, 27 landed, 6 resisted, one of them on a target another's stun had reached first.
+      56 cast by the three, 43 landed, 13 resisted, 2 of them on a target that was stunned already, none on one
+      that was immune.
     - **The damage over time** (a kind of its own, `PvpActionKind.DamageOverTime`; Illusory Neuralgia, 87 a tick for
       20 seconds): on an enemy healer or caster that is awake, and not on one the group's mezzer could still put to
       sleep, the kill target apart; a mezzer leaves an enemy that has one alone. **The assistant asked for it on a
@@ -4130,9 +4131,10 @@ kept; a way for a dead player to tell the group "just die".
       fight is not charmed again until the fight is over.
     - The Mind Mentalist with all of it, two fights against Albion: 13 mezzes landed, 6 cures, 3,350 healed in 9
       heals, 5 stuns, 4 damages over time, a pet in 78% of its seconds.
-    These eight fights the group won five of; the eight before, seven. In the two lost by a wipe the group's own
-    members were stunned for most of the first half minute by Albion's Theurgist pets, and Midgard killed its Bard at
-    18 seconds; nothing in them was traced to these changes, and eight fights do not say.
+    These eight fights the group won five of; the eight before, seven. Two were lost by a wipe (in one the group's
+    own members were stunned for most of the first half minute, in the other Midgard killed its Bard at 18 seconds)
+    and one at the time limit with six alive against eight; nothing in them was traced to these changes, and eight
+    fights do not say.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
