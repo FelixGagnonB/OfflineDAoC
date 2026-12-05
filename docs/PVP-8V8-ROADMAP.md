@@ -4153,19 +4153,42 @@ kept; a way for a dead player to tell the group "just die".
     and one at the time limit with six alive against eight; nothing in them was traced to these changes, and eight
     fights do not say.
   - **The Mana Enchanter** (`enchanter-mana`, Mana 45, Enchantments 28, Light 8), seen weak in M13.75 (34 casts in three
-    fights) and looked at on the owner's "We could review". Its build's strength is a point-blank area spell (Lesser
-    Disenchanting Eruption, 265 within 300 of itself, 2.5 seconds) and a heat debuff of 30% that lasts 8 seconds;
-    its nuke is the base line's with eight points of Light. In those three fights: 32 Aurora Blasts for 131 each,
-    nearsighted in 257 of its 402 living seconds, two enemies within 300 of it in 3 of them. **A fault of that
-    morning's nuke change** was found with it: the point-blank spell does more for its cast than the nuke, was taken
-    for the nuke, and the Enchanter walked at its kill target and nuked no more (an evening of bots: 8 stuns, 2
-    point-blank casts, no nuke). A point-blank spell is nobody's nuke now (`PvpActionChoice.IsPointBlank`), and a
-    caster casts it from where it stands once two enemies or enemy pets that are awake are inside it and no
-    sleeper (`TryPvpPointBlank`, the rule the Thane's shout has; the assistant's). Four bot fights after: Aurora
-    Blast 44, the point-blank spell 5 (718 damage), 4 stuns; out of power it cast its nuke of the fifth level 40
-    times for 29 each; 735 damage a minute where the Light Mentalist beside it did 1,685. Not done, the owner's to
-    say: whether it walks in among the enemy's fighters to cast it, as a player of the build does; its heat debuff
-    for the Light casters beside it.
+    fights) and looked at on the owner's "We could review". Its Mana line gives a point-blank area spell (Lesser
+    Disenchanting Eruption, 265 within 300 of itself, 2.5 seconds), debuffs of heat, cold and matter resistance and
+    its pet's damage shield; its only nuke is the base line's (Aurora Blast, 179 heat) with eight points of Light,
+    which did 131 a cast in those fights. **A fault of that morning's nuke change** was found with it: the
+    point-blank spell does more for its cast than the nuke, was taken for the nuke, and the Enchanter walked at its
+    kill target and nuked no more (an evening of bots: 8 stuns, 2 point-blank casts, no nuke). A point-blank spell
+    is nobody's nuke now (`PvpActionChoice.IsPointBlank`). The owner, the same day: "I don't think mana enchanter
+    should use it's point-blank spell in 8v8", so it is cast at nobody (a rule that cast it with two enemies in it
+    was built and taken out again); the squad's use of it on a swarm of enemy pets on the back line is as it was.
+    What it does in a fight is its heat debuff for its own nuke and the other heat nukers of its group, below.
+  - **Debuffs, in the three realms.** The owner, 2026-12-05: "Caster should use their debuff for their own nuke type
+    or when running a caster debuf train. That goes for all 3 realms. Also, every classes that have instant stats
+    decrease should use them. I don't remember seeing any."
+    - *Resistance debuffs.* Only the classes with a leaning for it cast one (Cabalist, Bonedancer, Animist). Now
+      every class is asked (`PvpWeights.AnyClass`), and one is cast on the kill target when the caster's own nuke
+      is of that damage or two others of its group nuke with it (`PvpActionChoice.DebuffServes`,
+      `BotBrain.PvpNukeType`): before the nuke on a fresh target, after it on a hurt one. Twelve bot fights: the
+      Mana Enchanter's heat debuff 22 times (16 landed), the Runemaster's cold one 10, the Cabalist's body one 14.
+      Under the heat debuff (30%, 8 seconds) Aurora Blast did 208 a hit against 179 and the Light Mentalist's
+      nuke 400 against 315; 20 of the Mentalist's 107 nukes fell inside it.
+    - *Instant debuffs.* Nobody cast one: the scored choice had no kind for them (the old random pick had spent a
+      Sorcerer's power on them and was switched off). Two kinds now, for any class that has the spell: `Weaken`
+      (strength, constitution, attack speed, melee damage) on an enemy fighter that is the kill target or is on
+      the group's healers and casters or its trained member; `Slow` (dexterity) on the kill target and on an enemy
+      healer or caster that is casting or is the bot's to interrupt, where it stops the cast as any spell does.
+      Cast from where the bot stands, never on or beside a sleeper (one that is resisted wakes it), and during
+      its nuke's cast, which an instant does not disturb.
+    - *Power.* As first built (six fights) 446 were cast and the casters ran dry: the Light Eldritch under 15% of
+      its power 26% of the time where it had never been, the Sorcerer 53 to 71% against 23%. So an instant debuff
+      loses half a point for each hundredth of power spent (`InstantDebuffPerPowerSpent`), the Sorcerer leans to
+      them a little less than the others, and one from a line trained to under half the bot's level is not on its
+      bar (`InstantDebuffIsKept`: the Mana Enchanter's of the seventh level, 7% of attack speed, was resisted 26
+      times in 42). Six fights after: 254 cast, 85% landed, no sleeper woken; the Eldritch under 15% of its power
+      13% of the time and its damage 723 a minute (792 before any of it), the Sorcerer 33% and 4%. Casts with a
+      cast time for each minute a caster was free to cast: unchanged (Eldritch 16.9 against 18.5, Cabalist 17.0
+      and 17.4 against 11.4 and 15.4).
   - **Looked at and left** (2026-12-05, twelve bot fights of that day).
     *How two healers share.* A healer counts what the other's heal under way will restore
     (`PvpPatient.Incoming`). Of 189 heals on one member the two Druids began, 24 were begun on the member the other
@@ -4189,7 +4212,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,954); three short evenings and seventy-eight bot fights on the scrim copy (the third on the last
+  *Built; unit-tested (3,956); three short evenings and ninety bot fights on the scrim copy (the third on the last
   build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
   Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
   pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Not installed in the play

@@ -36,6 +36,14 @@ namespace DOL.GS
         /// so it is not for an enemy the group's mezzer could still put to sleep.
         /// </summary>
         DamageOverTime,
+        /// <summary>
+        /// An instant debuff of strength, constitution, attack speed or melee damage, on an enemy fighter that is the kill
+        /// target or is on the group. Every class that has one uses it (the owner, 2026-12-05: "every classes that have
+        /// instant stats decrease should use them. I don't remember seeing any").
+        /// </summary>
+        Weaken,
+        /// <summary>An instant debuff of dexterity (it slows a cast), on the kill target, or on an enemy healer or caster that is casting or is this bot's to interrupt.</summary>
+        Slow,
     }
 
     /// <summary>One thing the caster could do now: this kind of spell on this enemy, and what is known about the enemy.</summary>
@@ -108,7 +116,8 @@ namespace DOL.GS
             // Cure mez (owner, 2026-11-16): Midgard's two Healers, Albion's Sorcerer and Minstrel. A class
             // without the spell simply never has the option.
             // Amnesia (owner, 2026-11-17): the Bard's is instant with a ten-second recast, the other two take a two-second cast.
-            ["Sorcerer"] = new() { ["Mez"] = 120, ["MezArea"] = 120, ["CureMez"] = 130, ["Damage"] = -10, ["Root"] = 35, ["Amnesia"] = 45 },
+            // (Its instant debuffs a little under any class's: its power is its group's mezzes.)
+            ["Sorcerer"] = new() { ["Mez"] = 120, ["MezArea"] = 120, ["CureMez"] = 130, ["Damage"] = -10, ["Root"] = 35, ["Amnesia"] = 45, ["Weaken"] = 40, ["Slow"] = 40 },
             ["Bard"] = new() { ["Mez"] = 120, ["MezArea"] = 120, ["CureMez"] = 130, ["Damage"] = 40, ["Amnesia"] = 60 },
             ["Healer"] = new() { ["Mez"] = 110, ["MezArea"] = 110, ["CureMez"] = 140, ["Stun"] = 70, ["Amnesia"] = 45, ["Root"] = 30 },
             // Albion's second cure mez (owner, 2026-11-16). The Minstrel had the spell and never cast it:
@@ -182,6 +191,22 @@ namespace DOL.GS
             // caught are worth 70, under a nuke on the kill target (90 to 140) and the stun before it (160), three 100.
             ["eldritch-light"] = new() { ["MezArea"] = 10 },
         };
+
+        /// <summary>
+        /// The leaning of a class that has none of its own for a kind, for the kinds every class is asked for
+        /// (<see cref="PvpActionChoice.KindsOfAnyClass"/>): a resistance debuff, and the instant debuffs. A class without
+        /// such a spell simply never has the option.
+        /// </summary>
+        public Dictionary<string, int> AnyClass { get; set; } = new() { ["Debuff"] = 45, ["Weaken"] = 50, ["Slow"] = 50 };
+        /// <summary>An instant debuff on the group's kill target, and on an enemy fighter that is on the group's healers and casters.</summary>
+        public int InstantDebuffOnKillTarget { get; set; } = 20;
+        public int InstantDebuffOnPursuer { get; set; } = 20;
+        /// <summary>
+        /// What an instant debuff loses for each hundredth of the caster's power that is spent: power is for its nukes, mezzes
+        /// and heals first. Without it (six bot fights, 2026-12-05) the Light Eldritch cast 117 of them and was under 15% of
+        /// its power a quarter of the time where it had never been, and the Sorcerer seven tenths of a fight.
+        /// </summary>
+        public double InstantDebuffPerPowerSpent { get; set; } = 0.5;
 
         /// <summary>
         /// By build or class: the healing routine takes a healer's turn before its scored choice
@@ -598,6 +623,31 @@ namespace DOL.GS
                 ? Enum.GetValues<PvpActionKind>().Where(kind => kinds.ContainsKey(kind.ToString()))
                 : [];
 
+        /// <summary>The kinds every class is asked for, whatever its own leanings (<see cref="PvpWeights.AnyClass"/>).</summary>
+        public static IEnumerable<PvpActionKind> KindsOfAnyClass(PvpWeights weights) =>
+            Enum.GetValues<PvpActionKind>().Where(kind => weights.AnyClass.ContainsKey(kind.ToString()));
+
+        /// <summary>A class's leaning to a kind: its own, or any class's where it has none, and what its build adds.</summary>
+        public static int LeanOf(eCharacterClass characterClass, PvpActionKind kind, PvpWeights weights, string build = null)
+        {
+            int lean = weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds) && kinds.TryGetValue(kind.ToString(), out int own) ? own
+                : weights.AnyClass.TryGetValue(kind.ToString(), out int any) ? any : 0;
+            return lean + (build != null && weights.BuildLean.TryGetValue(build, out Dictionary<string, int> leans) && leans.TryGetValue(kind.ToString(), out int more) ? more : 0);
+        }
+
+        /// <summary>
+        /// An instant debuff from a line the build has barely trained is not on its bar: at under half its level it does a
+        /// fraction and is resisted about half the time (the Mana Enchanter's of the seventh level, 7% of attack speed: 26 of
+        /// 42 resisted in six bot fights, 2026-12-05). The assistant's reading.
+        /// </summary>
+        public static bool InstantDebuffIsKept(int spellLevel, int casterLevel) => spellLevel * 2 >= casterLevel;
+
+        /// <summary>
+        /// Whether a resistance debuff of some kind of damage is worth casting: the caster's own nuke is of it, or two
+        /// others of its group nuke with it (a debuff train).
+        /// </summary>
+        public static bool DebuffServes(bool ownNukeIsOfIt, int othersNukingWithIt) => ownNukeIsOfIt || othersNukingWithIt >= 2;
+
         /// <summary>
         /// The kinds a build would ever cast: its class's, and those its own leaning adds (<see cref="PvpWeights.BuildLean"/>,
         /// a kind the class has none of, with a leaning above nothing: the Mind Mentalist's mez and cure for mez).
@@ -715,17 +765,19 @@ namespace DOL.GS
             // sleep is left to it, the kill target apart (nobody puts that one to sleep).
             PvpActionKind.DamageOverTime => !option.HasEffect && !option.Mezzed && option.Archetype != PvpBuffArchetype.Melee &&
                                             (option.IsKill || !option.LeftToTheMezzer),
+            // An instant debuff is cast from where the caster stands, on an enemy that is awake, with no sleeper in it.
+            PvpActionKind.Weaken => !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0 &&
+                                    option.Archetype == PvpBuffArchetype.Melee && (option.IsKill || option.Pursuer || option.OnTrained),
+            PvpActionKind.Slow => !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0 &&
+                                  (option.IsKill || option.Archetype != PvpBuffArchetype.Melee && (option.IsAssigned || option.Casting)),
             _ => true,
         };
 
         public static int Score(eCharacterClass characterClass, PvpOption option, PvpWeights weights, string build = null)
         {
             bool soft = option.Archetype != PvpBuffArchetype.Melee;
-            double score = weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds) &&
-                           kinds.TryGetValue(option.Kind.ToString(), out int lean) ? lean : 0;
-            if (build != null && weights.BuildLean.TryGetValue(build, out Dictionary<string, int> leans) &&
-                leans.TryGetValue(option.Kind.ToString(), out int more))
-                score += more;
+            weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds);
+            double score = LeanOf(characterClass, option.Kind, weights, build);
             if (option.Kind == PvpActionKind.CureMez)
             {
                 // The target is a friend: none of the terms about enemies below apply.
@@ -788,6 +840,14 @@ namespace DOL.GS
                     break;
                 case PvpActionKind.AreaDamage:
                     score += weights.AreaDamagePerPet * option.Caught;
+                    break;
+                case PvpActionKind.Weaken:
+                case PvpActionKind.Slow:
+                    score += option.IsKill ? weights.InstantDebuffOnKillTarget : 0;
+                    score += option.Pursuer || option.OnTrained ? weights.InstantDebuffOnPursuer : 0;
+                    // (One that lands on a healer or caster that is casting stops the cast, as any spell does: that is counted
+                    // below for every kind, and is worth the power when nothing else is.)
+                    score -= weights.InstantDebuffPerPowerSpent * (100 - option.PowerPercent);
                     break;
             }
             if (option.Kind is PvpActionKind.Mez or PvpActionKind.MezArea or PvpActionKind.Stun)

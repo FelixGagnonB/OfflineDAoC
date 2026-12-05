@@ -485,10 +485,80 @@ namespace DOL.UnitTests
             Assert.That(PvpActionChoice.IsPointBlank(true, 1_500, 350, 3_000), Is.False, "an area nuke aimed at an enemy");
             Assert.That(PvpActionChoice.IsPointBlank(true, 0, 300, 0), Is.False, "the Thane's shout, which has its own rule");
             Assert.That(PvpActionChoice.IsPointBlank(false, 0, 300, 2_500), Is.False);
-            // It is cast from where the caster stands once it strikes two that are awake and no sleeper.
-            Assert.That(PvpActionChoice.InstantBlastNow(0, 2, false), Is.True);
-            Assert.That(PvpActionChoice.InstantBlastNow(0, 1, false), Is.False);
-            Assert.That(PvpActionChoice.InstantBlastNow(1, 2, true), Is.False);
+        }
+
+        [Test]
+        public void EveryClassThatHasAnInstantDebuffUsesIt()
+        {
+            // The owner, 2026-12-05: "every classes that have instant stats decrease should use them. I don't remember seeing any".
+            var weights = new PvpWeights();
+            PvpOption Weaken(PvpBuffArchetype who, bool kill = false, bool pursuer = false, bool trained = false, bool has = false,
+                bool asleep = false, int walk = 0, int wakes = 0, int power = 100) =>
+                new(PvpActionKind.Weaken, 0, who, kill, false, 100, has, false, false, asleep, power, 3, walk, Wakes: wakes, Instant: true,
+                    Pursuer: pursuer, OnTrained: trained);
+            PvpOption Slow(PvpBuffArchetype who, bool kill = false, bool assigned = false, bool casting = false, int power = 100) =>
+                new(PvpActionKind.Slow, 0, who, kill, assigned, 100, false, casting, false, false, power, 3, Instant: true);
+            // Strength, constitution, attack speed: on an enemy fighter that is the kill target or is on the group.
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, pursuer: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, trained: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee)), Is.False, "a fighter that is on nobody");
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Caster, kill: true)), Is.False, "a caster's strength is nothing to it");
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true, has: true)), Is.False);
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, pursuer: true, asleep: true)), Is.False);
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true, walk: 200)), Is.False, "nobody walks for it");
+            Assert.That(PvpActionChoice.Useful(Weaken(PvpBuffArchetype.Melee, kill: true, wakes: 1)), Is.False, "one that bursts on a sleeper");
+            // Dexterity: on the kill target, or on an enemy healer or caster that is casting or is this bot's to interrupt.
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Melee, kill: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Healer, casting: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Caster, assigned: true)), Is.True);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Healer)), Is.False);
+            Assert.That(PvpActionChoice.Useful(Slow(PvpBuffArchetype.Melee, casting: true)), Is.False);
+            // Whatever the class: none has a leaning of its own for them, and each is worth the instant.
+            bool Cast(eCharacterClass caster, PvpOption option) => PvpActionChoice.WorthIt(option, PvpActionChoice.Score(caster, option, weights), weights);
+            foreach (eCharacterClass caster in new[] { eCharacterClass.Sorcerer, eCharacterClass.Wizard, eCharacterClass.Healer, eCharacterClass.Spiritmaster, eCharacterClass.Eldritch })
+            {
+                Assert.That(Cast(caster, Weaken(PvpBuffArchetype.Melee, kill: true)), Is.True, caster.ToString());
+                Assert.That(Cast(caster, Weaken(PvpBuffArchetype.Melee, pursuer: true)), Is.True, caster.ToString());
+                Assert.That(Cast(caster, Weaken(PvpBuffArchetype.Melee, trained: true)), Is.True, caster.ToString());
+                Assert.That(Cast(caster, Slow(PvpBuffArchetype.Healer, casting: true)), Is.True, caster.ToString());
+                // Power is for its nukes, mezzes and heals first.
+                Assert.That(Cast(caster, Weaken(PvpBuffArchetype.Melee, kill: true, power: 30)), Is.False, caster.ToString());
+                Assert.That(Cast(caster, Slow(PvpBuffArchetype.Melee, kill: true, power: 30)), Is.False, caster.ToString());
+            }
+            Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Wizard, PvpActionKind.Weaken, weights), Is.EqualTo(50));
+            Assert.That(Cast(eCharacterClass.Wizard, Weaken(PvpBuffArchetype.Melee, kill: true, power: 70)), Is.True);
+            Assert.That(Cast(eCharacterClass.Sorcerer, Weaken(PvpBuffArchetype.Melee, kill: true, power: 70)), Is.False, "its power is its group's mezzes");
+            // One that stops an enemy healer's cast is worth the power when little is left: it lands at once.
+            Assert.That(Cast(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, casting: true, power: 30)), Is.True);
+            // One from a line it has barely trained is not on its bar.
+            Assert.That(PvpActionChoice.InstantDebuffIsKept(spellLevel: 7, casterLevel: 50), Is.False);
+            Assert.That(PvpActionChoice.InstantDebuffIsKept(28, 50), Is.True);
+            Assert.That(PvpActionChoice.KindsOfAnyClass(weights), Is.EquivalentTo(new[] { PvpActionKind.Debuff, PvpActionKind.Weaken, PvpActionKind.Slow }));
+            // The nuke on the kill target still goes first: the instant is cast during it.
+            var nuke = new PvpOption(PvpActionKind.Damage, 0, PvpBuffArchetype.Melee, true, false, 100, false, false, false, false, 100);
+            Assert.That(PvpActionChoice.Rank(eCharacterClass.Wizard, [Weaken(PvpBuffArchetype.Melee, kill: true), nuke], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));
+        }
+
+        [Test]
+        public void ACasterDebuffsForItsOwnNukeOrForTwoOthers()
+        {
+            // The owner, 2026-12-05: "Caster should use their debuff for their own nuke type or when running a caster debuf
+            // train. That goes for all 3 realms".
+            var weights = new PvpWeights();
+            Assert.That(PvpActionChoice.DebuffServes(ownNukeIsOfIt: true, othersNukingWithIt: 0), Is.True);
+            Assert.That(PvpActionChoice.DebuffServes(false, 2), Is.True, "a debuff train");
+            Assert.That(PvpActionChoice.DebuffServes(false, 1), Is.False);
+            // A class that had no leaning for it has any class's; the Cabalist keeps its own.
+            Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Enchanter, PvpActionKind.Debuff, weights), Is.EqualTo(45));
+            Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Cabalist, PvpActionKind.Debuff, weights), Is.EqualTo(45));
+            Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Enchanter, PvpActionKind.Damage, weights), Is.EqualTo(60));
+            Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Enchanter, PvpActionKind.Mez, weights), Is.EqualTo(0));
+            // On a fresh kill target the debuff goes before the nuke, on a hurt one the nuke.
+            PvpOption Debuff(int health) => new(PvpActionKind.Debuff, 0, PvpBuffArchetype.Melee, true, false, health, false, false, false, false, 100);
+            PvpOption Nuke(int health) => new(PvpActionKind.Damage, 0, PvpBuffArchetype.Melee, true, false, health, false, false, false, false, 100);
+            Assert.That(PvpActionChoice.Rank(eCharacterClass.Enchanter, [Nuke(100), Debuff(100)], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Debuff));
+            Assert.That(PvpActionChoice.Rank(eCharacterClass.Enchanter, [Nuke(50), Debuff(50)], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));
         }
 
         [Test]

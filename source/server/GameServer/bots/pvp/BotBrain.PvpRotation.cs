@@ -662,7 +662,8 @@ namespace DOL.AI.Brain
             // cast time (PvpPointBlank): it reaches 300 around the caster, and since a caster takes the nuke that does the
             // most for its cast (2026-12-05) the Mana Enchanter took it for its nuke (265 in 2.5 seconds against Aurora
             // Blast's 179 in 2.6), walked at its kill target and cast its real nuke no more: in an evening of bots, 8 stuns,
-            // 2 point-blank casts and no nuke. It has a rule of its own (TryPvpPointBlank).
+            // 2 point-blank casts and no nuke. It is cast on enemy pets only (PvpBlast); the owner, 2026-12-05: "I don't
+            // think mana enchanter should use it's point-blank spell in 8v8".
             PvpActionKind.Damage => PvpDamageTypes.Contains(spell.SpellType) && !IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage) &&
                                     !PvpActionChoice.IsPointBlank(spell.SpellType == eSpellType.DirectDamage, spell.Range, spell.Radius, spell.CastTime),
             // A root, an area root, or a snare nuke: whichever the class has (the highest level is taken).
@@ -678,8 +679,38 @@ namespace DOL.AI.Brain
             PvpActionKind.AreaDamage => spell.SpellType == eSpellType.DirectDamage && spell.Radius > 0 && spell.Range > 0 && spell.Target == eSpellTarget.ENEMY,
             // On one enemy: one that bursts around its target would wake whoever sleeps beside it.
             PvpActionKind.DamageOverTime => spell is { SpellType: eSpellType.DamageOverTime, CastTime: > 0, Radius: 0, Target: eSpellTarget.ENEMY },
+            // Instant debuffs of what a body has, cast at an enemy (not a fighter's aura around itself, which has its own rule).
+            PvpActionKind.Weaken => IsPvpInstantDebuff(spell) && spell.SpellType is eSpellType.StrengthDebuff or eSpellType.ConstitutionDebuff or
+                eSpellType.StrengthConstitutionDebuff or eSpellType.WeaponSkillConstitutionDebuff or eSpellType.CombatSpeedDebuff or eSpellType.MeleeDamageDebuff,
+            PvpActionKind.Slow => IsPvpInstantDebuff(spell) && spell.SpellType is eSpellType.DexterityDebuff or eSpellType.DexterityQuicknessDebuff,
             _ => false,
         };
+
+        private static bool IsPvpInstantDebuff(Spell spell) => spell is { CastTime: 0, Target: eSpellTarget.ENEMY, IsPulsing: false } && spell.Range > 0;
+
+        private eDamageType? _pvpNukeType;
+        private long _pvpNukeTypeUntil;
+
+        /// <summary>
+        /// The kind of damage this 8v8 caster's nuke does (the one it would take: the most for its cast); null for a bot
+        /// that is no caster or does not nuke. Asked by the others of its group for their resistance debuffs.
+        /// </summary>
+        public eDamageType? PvpNukeType()
+        {
+            if (BotBody is not { IsPvpBot: true, PvpBuild: { } build })
+                return null;
+            long now = GameLoop.GameLoopTime;
+            if (now < _pvpNukeTypeUntil)
+                return _pvpNukeType;
+            _pvpNukeTypeUntil = now + 10_000;
+            _pvpNukeType = PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Caster ||
+                           PvpActionChoice.LeanOf(build.Class, PvpActionKind.Damage, PvpWeights.Of(BotBody), build.Id) <= 0
+                ? null
+                : (Body.HarmfulSpells ?? []).Where(spell => spell != null && spell.CastTime > 0 && spell.Level <= Body.Level && IsPvpSpellOfKind(spell, PvpActionKind.Damage))
+                    .OrderByDescending(spell => PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime))
+                    .Select(spell => (eDamageType?)PvpCarried(spell).DamageType).FirstOrDefault();
+            return _pvpNukeType;
+        }
 
         /// <summary>A damage over time on one enemy that needs no cast: a fighter's instant damage (the Valewalker's).</summary>
         private static bool IsPvpInstantDamageOverTime(Spell spell) =>
@@ -756,24 +787,6 @@ namespace DOL.AI.Brain
                 return false;
             PvpRecorder.Decision(BotBody, new { kind = "InstantBlast", spell = blast.Name, score = 0, caught = pets.Count + inside.Count }, [], null);
             return true;
-        }
-
-        /// <summary>
-        /// A caster's point-blank area spell (the Mana Enchanter's, 265 within 300), from where it stands: once two enemies or
-        /// enemy pets that are awake are inside it and no sleeper is, the rule the Thane's shout has
-        /// (<see cref="PvpActionChoice.InstantBlastNow"/>). It does not walk in for it. The assistant's reading, 2026-12-05.
-        /// </summary>
-        private bool TryPvpPointBlank()
-        {
-            if (PvpEnemies == null || PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Caster || Body.IsCasting || PvpPointBlank() is not { } blast)
-                return false;
-            var radius = (ushort)blast.Radius;
-            List<GameNPC> pets = Body.GetNPCsInRadius(radius)
-                .Where(npc => npc.IsAlive && npc.Brain is IControlledBrain owned && owned.GetLivingOwner() is { } owner && PvpEnemies.Contains(owner)).ToList();
-            List<GameLiving> inside = PvpEnemies.Where(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, radius)).ToList();
-            return PvpActionChoice.InstantBlastNow(pets.Count(pet => !pet.IsMezzed), inside.Count(enemy => !enemy.IsMezzed),
-                       inside.Any(enemy => enemy.IsMezzed) || pets.Any(pet => pet.IsMezzed)) &&
-                   PvpBlast(pets.Count + inside.Count);
         }
 
         private long _pvpAuraTick;
@@ -998,9 +1011,6 @@ namespace DOL.AI.Brain
             // A fighter's aura on the enemies around it (the Reaver's), put out when a sleeper comes near.
             if (TryPvpAura())
                 return true;
-            // A caster's point-blank area spell, once two enemies stand in it.
-            if (TryPvpPointBlank())
-                return true;
             // The target of the mez, stun or root it is casting has been dealt with or is immune now: stop, and choose again.
             if (midCast && weights.DropsAWastedControlCast && _pvpLastCast is { Radius: 0, CastTime: > 0 } running &&
                 _pvpLastCastTarget is { } aimedAt && Body.castingComponent?.SpellHandler?.Spell?.ID == running.ID &&
@@ -1052,9 +1062,22 @@ namespace DOL.AI.Brain
                 // Nor every area nuke: the Runemaster's level 44 one was not in them.
                 .Concat(Body.Spells?.Where(spell => spell != null && IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage)) ?? [])
                 .Concat(Body.Spells?.Where(spell => spell != null && IsPvpSpellOfKind(spell, PvpActionKind.DamageOverTime)) ?? [])
+                // Nor the instant debuffs of strength, dexterity and the like: its random pick spent a Sorcerer's power on them.
+                .Concat(Body.Spells?.Where(spell => spell != null && (IsPvpPlainSpellOfKind(spell, PvpActionKind.Weaken) || IsPvpPlainSpellOfKind(spell, PvpActionKind.Slow))) ?? [])
                 .Where(spell => spell != null).DistinctBy(spell => spell.ID).ToList();
-            // A resistance debuff is of use only against the kind of damage this caster's own spells do.
-            HashSet<eDamageType> ownDamage = known.Where(spell => IsPvpSpellOfKind(spell, PvpActionKind.Damage)).Select(spell => PvpCarried(spell).DamageType).ToHashSet();
+            // A resistance debuff is of use against the kind of damage this caster's own spells do, or the kind two others of
+            // its group nuke with (the owner, 2026-12-05: "Caster should use their debuff for their own nuke type or when
+            // running a caster debuf train. That goes for all 3 realms"). Its own spells count for a class that has the debuff
+            // among its leanings, as before, or that nukes.
+            string buildId = BotBody.PvpBuild?.Id;
+            bool ownCounts = PvpActionChoice.KindsFor(characterClass, weights, buildId).Contains(PvpActionKind.Debuff) ||
+                             PvpActionChoice.LeanOf(characterClass, PvpActionKind.Damage, weights, buildId) > 0;
+            HashSet<eDamageType> ownDamage = !ownCounts ? [] :
+                known.Where(spell => IsPvpSpellOfKind(spell, PvpActionKind.Damage)).Select(spell => PvpCarried(spell).DamageType).ToHashSet();
+            foreach (eDamageType type in (Body.Group?.GetMembersInTheGroup() ?? []).Where(member => member != Body).OfType<GameBot>()
+                         .Select(member => (member.Brain as BotBrain)?.PvpNukeType()).Where(type => type != null)
+                         .GroupBy(type => type.Value).Where(group => PvpActionChoice.DebuffServes(false, group.Count())).Select(group => group.Key))
+                ownDamage.Add(type);
             var spells = new Dictionary<PvpActionKind, Spell>();
             var instants = new Dictionary<PvpActionKind, Spell>();
             // A fighter's turn is its swing: a spell with a cast time only while it is held in place with nobody in reach of its
@@ -1063,7 +1086,8 @@ namespace DOL.AI.Brain
             int weaponReach = Body.MeleeAttackRange + 50;
             bool fighterCasts = !fighter || PvpActionChoice.FighterCasts(Body.MaxSpeed < 50,
                 PvpEnemies.Any(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, weaponReach)));
-            foreach (PvpActionKind kind in PvpActionChoice.KindsFor(characterClass, weights, BotBody.PvpBuild?.Id))
+            List<PvpActionKind> ofTheClass = PvpActionChoice.KindsFor(characterClass, weights, buildId).ToList();
+            foreach (PvpActionKind kind in ofTheClass.Concat(PvpActionChoice.KindsOfAnyClass(weights).Where(kind => !ofTheClass.Contains(kind))))
             {
                 // The fight is won: nobody puts the last of them to sleep (PvpPositionWeights.MopsUp).
                 if (PvpSquad?.MopsUp == true && PvpPositionWeights.NotInAMopUp(kind))
@@ -1071,8 +1095,12 @@ namespace DOL.AI.Brain
                 List<Spell> ofKind = known.Where(spell => (IsPvpSpellOfKind(spell, kind) ||
                                                            fighter && kind == PvpActionKind.Damage && IsPvpInstantDamageOverTime(spell)) &&
                         spell.Level <= Body.Level &&
+                        (kind is not (PvpActionKind.Weaken or PvpActionKind.Slow) || PvpActionChoice.InstantDebuffIsKept(spell.Level, Body.Level)) &&
                         (kind != PvpActionKind.Debuff || ownDamage.Contains(PvpCarried(spell).DamageType)))
                     .OrderByDescending(spell => spell.Level).ToList();
+                // A kind every class is asked for, and this bot has no such spell: nothing to say of it.
+                if (ofKind.Count == 0 && !ofTheClass.Contains(kind))
+                    continue;
                 bool Ready(Spell spell) => Body.GetSkillDisabledDuration(spell) == 0 && Body.Mana >= BotBody.PowerCost(spell);
                 // (Of its nukes the one that does the most for its cast, not the one of the highest level: PvpActionChoice.DamagePerCastSecond.)
                 Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind
@@ -1230,6 +1258,9 @@ namespace DOL.AI.Brain
                         caught = inside.Count(other => !other.IsMezzed && other.IsCasting && other.CurrentSpellHandler?.Spell.InstrumentRequirement == 0);
                         wakes = inside.Count(other => other.IsMezzed && other != kill);
                     }
+                    // An instant debuff that bursts around its target wakes a sleeper it is resisted by.
+                    if (kind is PvpActionKind.Weaken or PvpActionKind.Slow && spell.Radius > 0)
+                        wakes = enemies.Count(other => other != enemy && other.IsMezzed && other.IsWithinRadius(enemy, spell.Radius));
                     // A pet that is cast (the Theurgist's) does not count a player's called assist as the kill target either.
                     options.Add(new PvpOption(kind, id, PvpMember.ArchetypeOf(enemy),
                         enemy == kill && !(kind == PvpActionKind.Pet && PvpSquad?.IsCalledAssist(enemy) == true),
