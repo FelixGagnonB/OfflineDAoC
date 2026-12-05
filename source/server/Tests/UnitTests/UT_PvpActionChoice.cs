@@ -475,6 +475,23 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void APointBlankSpellIsNobodysNuke()
+        {
+            // The Mana Enchanter's point-blank spell does 265 in 2.5 seconds and its nuke 179 in 2.6: taken for the nuke
+            // (2026-12-05, for half a day) it walked the Enchanter at its kill target and the nuke was cast no more.
+            Assert.That(PvpActionChoice.DamagePerCastSecond(265, 2_500), Is.GreaterThan(PvpActionChoice.DamagePerCastSecond(179, 2_600)));
+            Assert.That(PvpActionChoice.IsPointBlank(directDamage: true, range: 0, radius: 300, castTimeMs: 2_500), Is.True);
+            Assert.That(PvpActionChoice.IsPointBlank(true, 1_500, 0, 2_600), Is.False, "a nuke");
+            Assert.That(PvpActionChoice.IsPointBlank(true, 1_500, 350, 3_000), Is.False, "an area nuke aimed at an enemy");
+            Assert.That(PvpActionChoice.IsPointBlank(true, 0, 300, 0), Is.False, "the Thane's shout, which has its own rule");
+            Assert.That(PvpActionChoice.IsPointBlank(false, 0, 300, 2_500), Is.False);
+            // It is cast from where the caster stands once it strikes two that are awake and no sleeper.
+            Assert.That(PvpActionChoice.InstantBlastNow(0, 2, false), Is.True);
+            Assert.That(PvpActionChoice.InstantBlastNow(0, 1, false), Is.False);
+            Assert.That(PvpActionChoice.InstantBlastNow(1, 2, true), Is.False);
+        }
+
+        [Test]
         public void TheLightEldritchMezzesWhenItsGroupsMezzerCannot()
         {
             // The owner, 2026-12-05: "Light eld should cast it's area mez if needed, ie bards are busy and can't interupt.

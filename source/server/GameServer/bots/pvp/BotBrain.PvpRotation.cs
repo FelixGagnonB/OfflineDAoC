@@ -498,8 +498,8 @@ namespace DOL.AI.Brain
         /// (bots/pvp/PvpPetClear.cs).
         /// </summary>
         public Spell PvpPointBlank() => BotBody?.IsPvpBot != true ? null : Body.Spells?
-            .Where(spell => spell != null && spell.SpellType == eSpellType.DirectDamage && spell.Range <= 0 && spell.Radius > 0 &&
-                            spell.CastTime > 0 && spell.Level <= Body.Level)
+            .Where(spell => spell != null && PvpActionChoice.IsPointBlank(spell.SpellType == eSpellType.DirectDamage, spell.Range, spell.Radius, spell.CastTime) &&
+                            spell.Level <= Body.Level)
             .OrderByDescending(spell => spell.Level).FirstOrDefault();
 
         /// <summary>Casts the point-blank area spell on the enemy pets around this bot. True when the cast began.</summary>
@@ -658,8 +658,13 @@ namespace DOL.AI.Brain
         {
             PvpActionKind.Nearsight => spell.SpellType == eSpellType.Nearsight,
             PvpActionKind.Disease => spell.SpellType == eSpellType.Disease,
-            // Not an area nuke aimed at an enemy: that one is kept for pets (AreaDamage, below).
-            PvpActionKind.Damage => PvpDamageTypes.Contains(spell.SpellType) && !IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage),
+            // Not an area nuke aimed at an enemy: that one is kept for pets (AreaDamage, below). Nor a point-blank one with a
+            // cast time (PvpPointBlank): it reaches 300 around the caster, and since a caster takes the nuke that does the
+            // most for its cast (2026-12-05) the Mana Enchanter took it for its nuke (265 in 2.5 seconds against Aurora
+            // Blast's 179 in 2.6), walked at its kill target and cast its real nuke no more: in an evening of bots, 8 stuns,
+            // 2 point-blank casts and no nuke. It has a rule of its own (TryPvpPointBlank).
+            PvpActionKind.Damage => PvpDamageTypes.Contains(spell.SpellType) && !IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage) &&
+                                    !PvpActionChoice.IsPointBlank(spell.SpellType == eSpellType.DirectDamage, spell.Range, spell.Radius, spell.CastTime),
             // A root, an area root, or a snare nuke: whichever the class has (the highest level is taken).
             PvpActionKind.Root => spell.SpellType is eSpellType.SpeedDecrease or eSpellType.DamageSpeedDecrease,
             PvpActionKind.Pet => spell.SpellType == eSpellType.SummonTheurgistPet,
@@ -751,6 +756,24 @@ namespace DOL.AI.Brain
                 return false;
             PvpRecorder.Decision(BotBody, new { kind = "InstantBlast", spell = blast.Name, score = 0, caught = pets.Count + inside.Count }, [], null);
             return true;
+        }
+
+        /// <summary>
+        /// A caster's point-blank area spell (the Mana Enchanter's, 265 within 300), from where it stands: once two enemies or
+        /// enemy pets that are awake are inside it and no sleeper is, the rule the Thane's shout has
+        /// (<see cref="PvpActionChoice.InstantBlastNow"/>). It does not walk in for it. The assistant's reading, 2026-12-05.
+        /// </summary>
+        private bool TryPvpPointBlank()
+        {
+            if (PvpEnemies == null || PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Caster || Body.IsCasting || PvpPointBlank() is not { } blast)
+                return false;
+            var radius = (ushort)blast.Radius;
+            List<GameNPC> pets = Body.GetNPCsInRadius(radius)
+                .Where(npc => npc.IsAlive && npc.Brain is IControlledBrain owned && owned.GetLivingOwner() is { } owner && PvpEnemies.Contains(owner)).ToList();
+            List<GameLiving> inside = PvpEnemies.Where(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, radius)).ToList();
+            return PvpActionChoice.InstantBlastNow(pets.Count(pet => !pet.IsMezzed), inside.Count(enemy => !enemy.IsMezzed),
+                       inside.Any(enemy => enemy.IsMezzed) || pets.Any(pet => pet.IsMezzed)) &&
+                   PvpBlast(pets.Count + inside.Count);
         }
 
         private long _pvpAuraTick;
@@ -974,6 +997,9 @@ namespace DOL.AI.Brain
                 return true;
             // A fighter's aura on the enemies around it (the Reaver's), put out when a sleeper comes near.
             if (TryPvpAura())
+                return true;
+            // A caster's point-blank area spell, once two enemies stand in it.
+            if (TryPvpPointBlank())
                 return true;
             // The target of the mez, stun or root it is casting has been dealt with or is immune now: stop, and choose again.
             if (midCast && weights.DropsAWastedControlCast && _pvpLastCast is { Radius: 0, CastTime: > 0 } running &&

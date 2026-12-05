@@ -4152,6 +4152,35 @@ kept; a way for a dead player to tell the group "just die".
     own members were stunned for most of the first half minute, in the other Midgard killed its Bard at 18 seconds)
     and one at the time limit with six alive against eight; nothing in them was traced to these changes, and eight
     fights do not say.
+  - **The Mana Enchanter** (`enchanter-mana`, Mana 45, Enchantments 28, Light 8), seen weak in M13.75 (34 casts in three
+    fights) and looked at on the owner's "We could review". Its build's strength is a point-blank area spell (Lesser
+    Disenchanting Eruption, 265 within 300 of itself, 2.5 seconds) and a heat debuff of 30% that lasts 8 seconds;
+    its nuke is the base line's with eight points of Light. In those three fights: 32 Aurora Blasts for 131 each,
+    nearsighted in 257 of its 402 living seconds, two enemies within 300 of it in 3 of them. **A fault of that
+    morning's nuke change** was found with it: the point-blank spell does more for its cast than the nuke, was taken
+    for the nuke, and the Enchanter walked at its kill target and nuked no more (an evening of bots: 8 stuns, 2
+    point-blank casts, no nuke). A point-blank spell is nobody's nuke now (`PvpActionChoice.IsPointBlank`), and a
+    caster casts it from where it stands once two enemies or enemy pets that are awake are inside it and no
+    sleeper (`TryPvpPointBlank`, the rule the Thane's shout has; the assistant's). Four bot fights after: Aurora
+    Blast 44, the point-blank spell 5 (718 damage), 4 stuns; out of power it cast its nuke of the fifth level 40
+    times for 29 each; 735 damage a minute where the Light Mentalist beside it did 1,685. Not done, the owner's to
+    say: whether it walks in among the enemy's fighters to cast it, as a player of the build does; its heat debuff
+    for the Light casters beside it.
+  - **Looked at and left** (2026-12-05, twelve bot fights of that day).
+    *How two healers share.* A healer counts what the other's heal under way will restore
+    (`PvpPatient.Incoming`). Of 189 heals on one member the two Druids began, 24 were begun on the member the other
+    was healing (patient at 63% of its health on average), and those wasted 29% of what they asked against 22% for
+    all of them; the Clerics 19 of 142, the Healers 11 of 64. The Nurture Druid did 57% of its pair's healing, the
+    Enhancement Cleric 63%, the two Healers half each. With a member under half its health a healer that was not
+    casting a heal was most often kept from it (being hit: Druids 20%, Clerics 60%, Healers 34% and 64%; asleep or
+    stunned: the Mending Healer 41%), standing with nothing begun 1 to 13% of those seconds. A group heal went to
+    0 to 2 members that needed half of it in 22 of 34: the instant one, used on one member in danger.
+    *Resists and misses* (the owner: "It does look somewhat high. I think I noticed something similar on my hero").
+    A mez on an enemy that was neither asleep nor immune was resisted 40 times in 214 (19%); the recording writes
+    an arrival on an immune enemy as a miss too, which is what made an area mez look resisted two times in three.
+    Nukes 17% of 493, nearsight 18%, disease 22%, stun 21%: the game's rule, 15% at equal level and more for a
+    spell of a lower level. A weapon swing missed 14% of 1,063 (the Hero 15%, with 2% evaded, 2% parried and 1%
+    blocked): the game's base is 18% less what the attacker has to hit.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4160,7 +4189,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,953); three short evenings and seventy bot fights on the scrim copy (the third on the last
+  *Built; unit-tested (3,954); three short evenings and seventy-eight bot fights on the scrim copy (the third on the last
   build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
   Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
   pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Not installed in the play

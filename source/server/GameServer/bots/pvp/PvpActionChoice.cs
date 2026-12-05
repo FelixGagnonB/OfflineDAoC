@@ -634,6 +634,12 @@ namespace DOL.GS
         public static bool InstantBlastNow(int enemyPetsInIt, int awakeEnemiesInIt, bool sleeperInIt) =>
             !sleeperInIt && enemyPetsInIt + awakeEnemiesInIt >= 2;
 
+        /// <summary>
+        /// A point-blank area nuke: direct damage with a cast time, no range and a radius around the caster. It is nobody's
+        /// nuke, whatever it does for its cast: its reach is its radius.
+        /// </summary>
+        public static bool IsPointBlank(bool directDamage, int range, int radius, int castTimeMs) => directDamage && range <= 0 && radius > 0 && castTimeMs > 0;
+
         /// <summary>How near a sleeping enemy may come to a fighter's aura before it is put out: its radius and this much more.</summary>
         public const int AuraSleeperMargin = 150;
 
