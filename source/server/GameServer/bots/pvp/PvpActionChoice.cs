@@ -601,6 +601,16 @@ namespace DOL.GS
             asleep || reach <= 0 || distance > reach ? 0 : walkingPetOnItsGroup ? 2 : casterOrHealer && casting ? 1 : 0;
 
         /// <summary>
+        /// The healers that have a trained weapon and use it with nobody to heal (<see cref="StaffWork"/>): the healing Friar,
+        /// and the Warden. The owner, 2026-12-05, of the Warden: "Healer should be consider 2nd healer and use melee to kill
+        /// pets on himself or allies when available."
+        /// </summary>
+        public static bool HealerUsesItsWeapon(eCharacterClass characterClass) => characterClass is eCharacterClass.Friar or eCharacterClass.Warden;
+
+        /// <summary>Whether such a healer also goes at an enemy caster or healer in the middle of a cast: the Friar; the Warden strikes pets only.</summary>
+        public static bool HealerInterruptsWithItsWeapon(eCharacterClass characterClass) => characterClass == eCharacterClass.Friar;
+
+        /// <summary>
         /// Whether a fighter's kill target is running from it, for its snare: the target is moving, out of the
         /// fighter's reach and not slowed yet.
         /// </summary>

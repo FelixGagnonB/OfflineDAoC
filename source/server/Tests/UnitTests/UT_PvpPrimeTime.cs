@@ -673,6 +673,50 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void TheWardenHasOneBuildAndWhoeverHadAnotherKeepsItsNameUnderIt()
+        {
+            // The owner, 2026-12-05: "I would drop the battle warden and any build that make it fight."
+            Assert.That(PvpBuildCatalog.ForClass(eCharacterClass.Warden).Select(build => build.Id), Is.EqualTo(new[] { "warden-regrowth" }));
+            Assert.That(PvpBuffPlan.ArchetypeOf(PvpBuildCatalog.Find("warden-regrowth")), Is.EqualTo(PvpBuffArchetype.Healer));
+            Assert.That(PvpGuildBench.CoreOf(eRealm.Hibernia).Flex, Has.None.EqualTo(eCharacterClass.Warden), "a second healer, not a fighter for an open seat");
+            // A build that is no more is found as its successor; every successor is a build.
+            Assert.That(PvpBuildCatalog.Find("warden").Id, Is.EqualTo("warden-regrowth"));
+            Assert.That(PvpBuildCatalog.Find("Warden-Battle").Id, Is.EqualTo("warden-regrowth"));
+            Assert.That(PvpBuildCatalog.Current("hero"), Is.EqualTo("hero"));
+            foreach ((string old, string now) in PvpBuildCatalog.Retired)
+            {
+                Assert.That(PvpBuildCatalog.Builds.Select(build => build.Id), Has.None.EqualTo(old).And.Contains(now));
+                Assert.That(PvpBuildCatalog.Groups.Concat(PvpBuildCatalog.Variants).Concat(PvpBuildCatalog.PoolVariants).SelectMany(group => group.BuildIds), Has.None.EqualTo(old));
+            }
+            // A guild of the old world with the Nurture Warden in its eight, and one with both on its list.
+            var kept = new List<PvpGuildTeam>
+            {
+                new("hib-old", "Old", "Hibernia", "Decent", ["druid-regrowth", "druid-nurture", "bard", "hero", "warden", "blademaster", "eldritch-light", "mentalist-light"], 40, Evenings: 7),
+                new("hib-two", "Two", "Hibernia", "Bad", ["druid-nurture", "bard", "warden", "hero", "warden-battle", "blademaster", "eldritch-light", "champion"], 1, Composed: 2,
+                    Members: ["druid-nurture", "bard", "warden", "hero", "warden-battle", "blademaster", "eldritch-light", "champion", "warden-regrowth", "animist-verdant"]),
+                new("hib-fine", "Fine", "Hibernia", "Elite", MainOf(eRealm.Hibernia), 70),
+            };
+            Assert.That(kept.Select(PvpTeamPool.NamesARetiredBuild), Is.EqualTo(new[] { true, true, false }));
+            List<PvpGuildTeam> now_ = PvpTeamPool.WithCurrentBuilds(kept);
+            Assert.That(now_.Select(PvpTeamPool.NamesARetiredBuild), Has.All.False);
+            Assert.That(now_[0].Builds[4], Is.EqualTo("warden-regrowth"));
+            Assert.That((now_[0].Evenings, now_[0].Members), Is.EqualTo((7, (List<string>)null)));
+            Assert.That(now_[1].Members.Count(id => id == "warden-regrowth"), Is.EqualTo(3));
+            Assert.That(now_[2], Is.SameAs(kept[2]));
+            // Its members keep their names and what they earned, each under the place it has on the list now.
+            var roster = new List<PvpRosterEntry>
+            {
+                new("warden", 0, "Aed", 0, 500), new("warden-battle", 0, "Brigh", 1, 700), new("warden-regrowth", 0, "Cian", 0, 900), new("hero", 0, "Dara", 0, 100),
+            };
+            List<PvpRosterEntry> renamed = PvpRoster.Renamed(roster, kept[1].Members, now_[1].Members);
+            Assert.That(renamed, Has.Count.EqualTo(4));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 0), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 0, "Aed", 0, 500)));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 1), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 1, "Brigh", 1, 700)));
+            Assert.That(PvpRoster.Find(renamed, "warden-regrowth", 2), Is.EqualTo(new PvpRosterEntry("warden-regrowth", 2, "Cian", 0, 900)));
+            Assert.That(PvpRoster.Find(renamed, "hero", 0), Is.EqualTo(roster[3]));
+        }
+
+        [Test]
         public void AnEliteGuildIsOutWithItsMainEightTwoEveningsInThree()
         {
             // The owner, 2026-12-05: "They could have a smaller bench and rotate less frequently".

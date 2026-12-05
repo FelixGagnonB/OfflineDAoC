@@ -72,7 +72,7 @@ namespace DOL.GS
                 [eCharacterClass.Savage, eCharacterClass.Berserker, eCharacterClass.Warrior, eCharacterClass.Thane, eCharacterClass.Runemaster,
                     eCharacterClass.Spiritmaster, eCharacterClass.Bonedancer]),
             new(eRealm.Hibernia, ["druid-nurture", "bard"], ["druid-regrowth", "warden-regrowth"],
-                [eCharacterClass.Hero, eCharacterClass.Blademaster, eCharacterClass.Champion, eCharacterClass.Valewalker, eCharacterClass.Warden,
+                [eCharacterClass.Hero, eCharacterClass.Blademaster, eCharacterClass.Champion, eCharacterClass.Valewalker,
                     eCharacterClass.Eldritch, eCharacterClass.Enchanter, eCharacterClass.Mentalist, eCharacterClass.Animist]),
         ];
 

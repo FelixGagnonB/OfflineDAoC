@@ -13,6 +13,7 @@ namespace DOL.UnitTests
         [TestCase(eCharacterClass.Theurgist, PvpRole.Interrupt)]
         [TestCase(eCharacterClass.Cleric, PvpRole.Heal)]
         [TestCase(eCharacterClass.Shaman, PvpRole.Heal)]
+        [TestCase(eCharacterClass.Warden, PvpRole.Heal)]
         [TestCase(eCharacterClass.Armsman, PvpRole.Assist)]
         [TestCase(eCharacterClass.Cabalist, PvpRole.Assist)]
         [TestCase(eCharacterClass.Minstrel, PvpRole.Assist)]

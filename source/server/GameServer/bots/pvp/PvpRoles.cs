@@ -33,8 +33,9 @@ namespace DOL.GS
 
         public static PvpRole Of(eCharacterClass characterClass) => characterClass switch
         {
+            // (The Warden since 2026-12-05: the owner sees it as a healer, a group's second one, and it has no build that fights.)
             eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman or
-                eCharacterClass.Friar => PvpRole.Heal,
+                eCharacterClass.Friar or eCharacterClass.Warden => PvpRole.Heal,
             eCharacterClass.Sorcerer or eCharacterClass.Bard => PvpRole.Control,
             eCharacterClass.Theurgist => PvpRole.Interrupt,
             // The groups' shield fighters. An Armsman with a polearm takes its shield out only to Slam, and assists.

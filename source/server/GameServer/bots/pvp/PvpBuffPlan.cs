@@ -90,7 +90,7 @@ namespace DOL.GS
         public static PvpBuffArchetype ArchetypeOf(eCharacterClass characterClass) => characterClass switch
         {
             eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman or
-            eCharacterClass.Bard or eCharacterClass.Friar => PvpBuffArchetype.Healer,
+            eCharacterClass.Bard or eCharacterClass.Friar or eCharacterClass.Warden => PvpBuffArchetype.Healer,
             eCharacterClass.Sorcerer or eCharacterClass.Theurgist or eCharacterClass.Cabalist or
             eCharacterClass.Wizard or eCharacterClass.Necromancer or eCharacterClass.Runemaster or
             eCharacterClass.Spiritmaster or eCharacterClass.Bonedancer or eCharacterClass.Eldritch or

@@ -426,8 +426,23 @@ namespace DOL.UnitTests
             PvpOption damage = Option(PvpActionKind.Damage, 1);
             Assert.That(PvpActionChoice.Score(eCharacterClass.Sorcerer, damage, Weights, body.Id),
                 Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Cabalist, damage, Weights)));
-            // Its and the healing Warden's are the only parts that are not the class's or the staff Friar's.
-            Assert.That(PvpBuildCatalog.Builds.Where(build => build.Role != null).Select(build => build.Id), Is.EqualTo(new[] { "sorcerer-body", "warden-regrowth" }));
+            // No other build has a part that is not its class's or the staff Friar's.
+            Assert.That(PvpBuildCatalog.Builds.Where(build => build.Role != null).Select(build => build.Id), Is.EqualTo(new[] { "sorcerer-body" }));
+        }
+
+        [Test]
+        public void TheWardenStrikesPetsOnItsGroupAndTheFriarAlsoInterrupts()
+        {
+            // The owner, 2026-12-05: the Warden is a second healer and uses melee "to kill pets on himself or allies when available".
+            Assert.That(PvpActionChoice.HealerUsesItsWeapon(eCharacterClass.Warden), Is.True);
+            Assert.That(PvpActionChoice.HealerUsesItsWeapon(eCharacterClass.Friar), Is.True);
+            Assert.That(PvpActionChoice.HealerUsesItsWeapon(eCharacterClass.Druid), Is.False);
+            Assert.That(PvpActionChoice.HealerInterruptsWithItsWeapon(eCharacterClass.Warden), Is.False);
+            Assert.That(PvpActionChoice.HealerInterruptsWithItsWeapon(eCharacterClass.Friar), Is.True);
+            // A pet on its group within reach is work; one that sleeps or is too far is not.
+            Assert.That(PvpActionChoice.StaffWork(false, 200, 350, true, false, false), Is.GreaterThan(0));
+            Assert.That(PvpActionChoice.StaffWork(true, 200, 350, true, false, false), Is.Zero);
+            Assert.That(PvpActionChoice.StaffWork(false, 400, 350, true, false, false), Is.Zero);
         }
 
         [Test]

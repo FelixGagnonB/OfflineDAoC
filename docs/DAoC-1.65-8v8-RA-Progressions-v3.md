@@ -207,24 +207,31 @@ before Determination 5.
 17. Avoid Pain 3
 18. Augmented Constitution 4
 
-### Warden -- defensive support (not in the current roster)
+### Warden -- second healer (Regrowth 42, Nurture 45)
 
-1.  Tireless 1
-2.  Purge
+*Rewritten by the assistant on 2026-12-05, when the Warden became a healer only (the owner: "I mostly see it as healer");
+from what the class may train on this server, power first because it has the smallest pool of the healers. The owner's
+to correct.*
+
+1.  Purge
+2.  Tireless 1
 3.  Mystic Crystal Lore 2
-4.  First Aid 2
-5.  Ignore Pain
-6.  Augmented Constitution 3
-7.  Armor of Faith 1
-8.  Augmented Dexterity 2
-9.  Mastery of Parrying 2
-10. Toughness 2
-11. Armor of Faith 2
-12. Mastery of Parrying 3
-13. Augmented Dexterity 3
-14. Toughness 3
-15. Armor of Faith 3
-16. Augmented Constitution 4
+4.  Augmented Acuity 3
+5.  Raging Power
+6.  Serenity 2
+7.  Wild Healing 2
+8.  Mastery of Healing 2
+9.  Toughness 2
+10. Serenity 3
+11. Wild Healing 3
+12. Mastery of Healing 3
+13. Toughness 3
+14. Augmented Constitution 2
+15. Augmented Dexterity 2
+16. Augmented Acuity 4
+17. Wild Healing 4
+18. Mastery of Healing 4
+19. Augmented Constitution 3
 
 ### Eldritch -- nukes, nearsight, snare nuke
 

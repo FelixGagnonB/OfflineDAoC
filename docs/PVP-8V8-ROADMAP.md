@@ -4027,6 +4027,25 @@ kept; a way for a dead player to tell the group "just die".
   - **One Warden, one Friar.** The owner, of two Wardens in a group: "Should not happen, same for friar." No group is
     made with two, and a guild that has two on its list is out with one (`PvpGuildBench.MostOf`); a guild with the
     healing one out has no fighting one beside it. Unit-tested over every kind of group.
+  - **The Warden heals, and only heals.** The owner, shown how its three builds played (in three bot fights the two that
+    fought did 6,185 and 12,159 damage where the fighter beside them did 26,602): "I would drop the battle warden and
+    any build that make it fight. Healer should be consider 2nd healer and use melee to kill pets on himself or allies
+    when available. It should focus on healer, cure nearsight and cure desease." One build, `warden-regrowth`; `warden`
+    and `warden-battle` are no more (`PvpBuildCatalog.Retired`: a guild's list or roster that names one is given the
+    healing build, its member keeping its name and realm points, `PvpRoster.Renamed`). The class is a healer for the
+    8v8 brain (its part, where it stands, how the enemy reads it), and no longer a class the open seats are filled
+    from. With nobody to heal it strikes a pet that is on its group within 350 units, as the healing Friar does, but
+    no enemy caster (`PvpActionChoice.HealerUsesItsWeapon`). Its realm abilities are a healer's, power first (the
+    assistant's list). It has Cure Nearsight II (Regrowth 35; 3.5 seconds, 30 power) and no cure for disease or
+    poison: on this server only the Druid and the Bard have those. Six bot fights beside the Nurture Druid (three
+    against Albion's main group, won; three against Midgard's Bonedancer group, lost without a kill): 40 large heals
+    and 4 group heals, 16,138 healed, 8 nearsights cured, 74 swings all at pets (air spirits, simulacrums, the
+    Bonedancer's commander and its bone pets), none at an enemy member, 125 enemy swings taken by its bladeturn.
+    An earlier reading that its power "stayed around two thirds" was wrong (a number of points read as a percentage):
+    in the three fights before this it was under a fifth of its power for 18%, 41% and 72% of the fight, and the
+    Nurture Druid beside it for 20%, 67% and 78%, against 10% to 20% beside a Regrowth Druid. In these six it was
+    under a fifth for none of the time against Albion and 23% against Midgard; other opponents and another list of
+    realm abilities, so not a comparison.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4035,7 +4054,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,958); a four-minute evening and eighteen bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,945); a four-minute evening and twenty-four bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings

@@ -1387,8 +1387,10 @@ namespace DOL.AI.Brain
             GameLiving before = PvpStaffWorkTarget;
             PvpStaffWorkTarget = null;
             if (BotBody is { IsPvpBot: true, PvpBuild: { Fights: false } } && PvpEnemies != null && Body.Group != null && !Body.IsIncapacitated &&
-                PvpMember.ClassOf(BotBody) == eCharacterClass.Friar && PvpWeights.Of(BotBody).HealerStaffWorkReach is > 0 and var reach)
+                PvpActionChoice.HealerUsesItsWeapon(PvpMember.ClassOf(BotBody)) && PvpMember.RoleOf(BotBody) == PvpRole.Heal &&
+                PvpWeights.Of(BotBody).HealerStaffWorkReach is > 0 and var reach)
             {
+                bool interrupts = PvpActionChoice.HealerInterruptsWithItsWeapon(PvpMember.ClassOf(BotBody));
                 var candidates = new List<(GameLiving Enemy, int Rank, int Distance)>();
                 foreach (GameNPC npc in Body.GetNPCsInRadius((ushort)reach))
                 {
@@ -1402,7 +1404,7 @@ namespace DOL.AI.Brain
                 }
                 foreach (GameLiving enemy in PvpEnemies)
                 {
-                    if (!enemy.IsAlive)
+                    if (!enemy.IsAlive || !interrupts)
                         continue;
                     int distance = (int)Body.GetDistanceTo(enemy);
                     candidates.Add((enemy, PvpActionChoice.StaffWork(enemy.IsMezzed, distance, reach, false,

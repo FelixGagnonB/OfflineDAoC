@@ -205,10 +205,10 @@ namespace DOL.GS
             [eCharacterClass.Champion] = Order(("Tireless", 1), ("Purge", 1), ("DeterminationHybrid", 3), ("AugStr", 2), ("AugDex", 2),
                 ("MasteryOfPain", 2), ("AugCon", 3), ("AvoidPain", 1), ("Toughness", 2), ("FirstAid", 2), ("IgnorePain", 1), ("AvoidPain", 2),
                 ("AugStr", 3), ("MasteryOfPain", 3), ("AugDex", 3), ("Toughness", 3), ("AvoidPain", 3), ("AugCon", 4)),
-            // Warden -- defensive support (not in the current roster)
-            [eCharacterClass.Warden] = Order(("Tireless", 1), ("Purge", 1), ("MCL", 2), ("FirstAid", 2), ("IgnorePain", 1), ("AugCon", 3),
-                ("ArmorOfFaith", 1), ("AugDex", 2), ("MasteryOfParrying", 2), ("Toughness", 2), ("ArmorOfFaith", 2), ("MasteryOfParrying", 3),
-                ("AugDex", 3), ("Toughness", 3), ("ArmorOfFaith", 3), ("AugCon", 4)),
+            // Warden -- second healer (Regrowth 42, Nurture 45)
+            [eCharacterClass.Warden] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("AugAcuity", 3), ("RagingPower", 1), ("Serenity", 2),
+                ("WildHealing", 2), ("MasteryOfHealing", 2), ("Toughness", 2), ("Serenity", 3), ("WildHealing", 3), ("MasteryOfHealing", 3),
+                ("Toughness", 3), ("AugCon", 2), ("AugDex", 2), ("AugAcuity", 4), ("WildHealing", 4), ("MasteryOfHealing", 4), ("AugCon", 3)),
             // Eldritch -- nukes, nearsight, snare nuke
             [eCharacterClass.Eldritch] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("AugAcuity", 3), ("MasteryOfConcentration", 1),
                 ("RagingPower", 1), ("MasteryOfMagery", 2), ("WildPower", 2), ("EmptyMind", 1), ("Serenity", 2), ("Toughness", 2),

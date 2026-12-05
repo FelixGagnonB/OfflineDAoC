@@ -322,6 +322,18 @@ namespace DOL.GS
                 Members = PvpGuildBench.Founded(team.ToRealm(), team.ToProfile().Lineup, team.Builds, random),
             }).ToList();
 
+        /// <summary>True when a guild's lists name a build that is no more (PvpBuildCatalog.Retired).</summary>
+        public static bool NamesARetiredBuild(PvpGuildTeam team) =>
+            team.Builds.Concat(team.Members ?? []).Any(id => PvpBuildCatalog.Current(id) != id);
+
+        /// <summary>The teams with every build that is no more named as its successor. Nothing is written.</summary>
+        public static List<PvpGuildTeam> WithCurrentBuilds(IEnumerable<PvpGuildTeam> teams) =>
+            teams.Select(team => !NamesARetiredBuild(team) ? team : team with
+            {
+                Builds = team.Builds.Select(PvpBuildCatalog.Current).ToList(),
+                Members = team.Members?.Select(PvpBuildCatalog.Current).ToList(),
+            }).ToList();
+
         /// <summary>A short id for a guild's team: the realm and the letters of its name ("hib-thewildhunt").</summary>
         public static string IdOf(eRealm realm, string guild) =>
             (realm switch { eRealm.Albion => "alb-", eRealm.Midgard => "mid-", _ => "hib-" }) +
@@ -506,6 +518,20 @@ namespace DOL.GS
             lock (Gate)
             {
                 List<PvpGuildTeam> teams = Load(folder, pool);
+                // A build that is no more: the guild's lists name its successor, and whoever had it keeps its name and what it earned.
+                if (teams.Any(NamesARetiredBuild))
+                {
+                    foreach (PvpGuildTeam team in teams.Where(NamesARetiredBuild))
+                    {
+                        List<string> before = team.Members is { Count: > 0 } all ? all : team.Builds;
+                        string roster = PvpRealmPoints.EnemyRoster(pool ?? World, team.Id);
+                        List<PvpRosterEntry> members = PvpRoster.Load(folder, roster);
+                        if (members.Count > 0)
+                            PvpRoster.Save(folder, roster, PvpRoster.Renamed(members, before, before.Select(PvpBuildCatalog.Current).ToList()));
+                    }
+                    teams = WithCurrentBuilds(teams);
+                    Save(folder, pool, teams);
+                }
                 // Guilds kept from before they had a bench get one. Their rosters are not touched: the eight keep their places.
                 if (teams.Any(team => team.Composed < CompositionVersion || team.Members is not { Count: > 0 }))
                 {

@@ -693,7 +693,7 @@ namespace DOL.GS
         private static bool IsFighter(GameLiving bot) => PvpMember.ArchetypeOf(bot) == PvpBuffArchetype.Melee;
 
         private static PvpMemberState StateOf(GameLiving bot, bool seen = true) => new(IsFighter(bot),
-            PvpMember.ClassOf(bot) is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Friar,
+            PvpMember.ClassOf(bot) is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Friar or eCharacterClass.Warden,
             bot.IsAlive, seen && (bot.IsMezzed || bot.IsStunned), seen && IsSlowed(bot), seen && (bot.IsBeingInterrupted || bot.IsSilenced));
 
         /// <summary>Takes the readings for both groups and chooses the order from them.</summary>

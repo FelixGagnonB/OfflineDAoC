@@ -192,8 +192,6 @@ namespace DOL.GS
             // level 45 nuke, and level 30 would add only a stronger damage shield.
             Caster("enchanter-light", eCharacterClass.Enchanter, eSpecType.LightEnchanter,
                 L(Specs.Light, 45), L(Specs.Mana, 29), L(Specs.Enchantments, 6)),
-            Melee("warden", eCharacterClass.Warden, eSpecType.NurtureWarden, eObjectType.Blades, eObjectType.GenericItem, false,
-                L(Specs.Nurture, 34), L(Specs.Blades, 39), L(Specs.Regrowth, 28), L(Specs.Parry, 29)),
             Melee("champion", eCharacterClass.Champion, eSpecType.TwoHanded, eObjectType.Blades, eObjectType.LargeWeapons, true,
                 L(Specs.Valor, 50), L(Specs.Large_Weapons, 50), L(Specs.Parry, 28)),
             Caster("mentalist-light", eCharacterClass.Mentalist, eSpecType.LightMenta,
@@ -210,14 +208,13 @@ namespace DOL.GS
                 L(Specs.Mana, 45), L(Specs.Enchantments, 28), L(Specs.Light, 8)),
             // Nurture 26 for the bladeturn chant (Nature's Guard, every ten seconds on the whole group): with Nurture 20, until
             // 2026-12-04, the fighting Warden had none, and that chant is what a group brings a Warden for.
-            Melee("warden-battle", eCharacterClass.Warden, eSpecType.BattleWarden, eObjectType.Blades, eObjectType.GenericItem, false,
-                L(Specs.Blades, 50), L(Specs.Nurture, 26), L(Specs.Regrowth, 26), L(Specs.Parry, 21)),
-            // The healing Warden, a group's second healer beside the Nurture Druid (the owner, 2026-12-05: "a classic dual healing
+            // The Warden heals: a group's second healer beside the Nurture Druid (the owner, 2026-12-05: "a classic dual healing
             // group composition in the last few years"; how good it was in 1.65 is not known). Regrowth 42 for its largest heal
-            // (387), Nurture 45 for the bladeturn chant that pulses every six seconds. It heals: it stands with the healers
-            // and does not join the assist train (Role).
-            new PvpBuild("warden-regrowth", eCharacterClass.Warden, eSpecType.RegrowthWarden, eObjectType.Blades, eObjectType.GenericItem, false,
-                L(Specs.Regrowth, 42), L(Specs.Nurture, 45), L(Specs.Blades, 23)) { Role = PvpRole.Heal },
+            // (387) and its cure for nearsight, Nurture 45 for the bladeturn chant that pulses every six seconds. Its only
+            // build: the two that fought (warden, warden-battle) did a quarter and a half of a fighter's damage, and the owner
+            // the same day: "I would drop the battle warden and any build that make it fight" (Retired).
+            Melee("warden-regrowth", eCharacterClass.Warden, eSpecType.RegrowthWarden, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Regrowth, 42), L(Specs.Nurture, 45), L(Specs.Blades, 23)),
             Melee("champion-shield", eCharacterClass.Champion, eSpecType.OneHandAndShield, eObjectType.Blades, eObjectType.GenericItem, false,
                 L(Specs.Valor, 50), L(Specs.Blades, 44), L(Specs.Shields, 30), L(Specs.Parry, 20)),
             Caster("mentalist-mind", eCharacterClass.Mentalist, eSpecType.MentaMenta,
@@ -288,8 +285,9 @@ namespace DOL.GS
                 ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "spiritmaster-dark", "savage", "warrior"]),
             new("hib-champ", eRealm.Hibernia,
                 ["druid-regrowth", "druid-nurture", "bard", "hero", "champion", "blademaster", "eldritch-light", "enchanter-light"]),
+            // (The Warden in the Regrowth Druid's place since 2026-12-05: it heals, and does not fight.)
             new("hib-warden", eRealm.Hibernia,
-                ["druid-regrowth", "druid-nurture", "bard", "hero", "warden", "blademaster", "eldritch-light", "mentalist-light"]),
+                ["warden-regrowth", "druid-nurture", "bard", "hero", "blademaster", "blademaster", "eldritch-light", "mentalist-light"]),
             // 2026-12-04, the owner: "make sure the bot team can use these classes". The six classes that came with the second specs,
             // each in the place of one damage dealer of its realm's main group.
             new("alb-reaver", eRealm.Albion,
@@ -311,8 +309,21 @@ namespace DOL.GS
         private static readonly Dictionary<string, PvpBuild> _byId =
             Builds.ToDictionary(build => build.Id, StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Builds that are no more, and the build a bot kept under one of them has now: a guild's list, a roster or a player's
+        /// own group may still name them. The two Wardens that fought, 2026-12-05.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, string> Retired = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["warden"] = "warden-regrowth",
+            ["warden-battle"] = "warden-regrowth",
+        };
+
+        /// <summary>A build's id as it is now: its own, or its successor's for one that is no more.</summary>
+        public static string Current(string id) => id != null && Retired.TryGetValue(id, out string now) ? now : id;
+
         public static PvpBuild Find(string id) =>
-            id != null && _byId.TryGetValue(id, out PvpBuild build) ? build : null;
+            id != null && _byId.TryGetValue(Current(id), out PvpBuild build) ? build : null;
 
         public static IEnumerable<PvpBuild> ForClass(eCharacterClass characterClass) =>
             Builds.Where(build => build.Class == characterClass);
