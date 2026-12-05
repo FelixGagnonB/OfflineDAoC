@@ -22,6 +22,14 @@ namespace DOL.UnitTests
         {
             // An even fight: five or six of the enemy's eight aim at the group.
             Assert.That(PvpKite.Outnumbered(8, 6, Weights), Is.False);
+            // A group of casters gives ground to two fighters among its healers and casters, whatever the numbers; no other group
+            // does (the owner, 2026-12-05: "kite a lot more").
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 2, Weights), Is.True);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 1, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Mixed, 4, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(PvpLineupStyle.Train, 4, Weights), Is.False);
+            Assert.That(PvpKite.CastersGiveGround(null, 4, Weights), Is.False);
+            Assert.That(PvpKite.TakesLeg(PvpKite.CastersGiveGround(PvpLineupStyle.Casters, 2, Weights), 2, 10_000, 1_000, false, 60_000, Weights), Is.True);
             Assert.That(PvpKite.Outnumbered(8, 8, Weights), Is.False);
             // Two groups on one.
             Assert.That(PvpKite.Outnumbered(8, 10, Weights), Is.True);

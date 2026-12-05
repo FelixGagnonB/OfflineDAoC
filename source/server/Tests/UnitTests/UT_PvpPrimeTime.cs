@@ -633,9 +633,58 @@ namespace DOL.UnitTests
                         if (founding == 0)
                             lineups.Add(string.Join(",", eight));
                     }
-                    Assert.That(seen, Has.Count.EqualTo(members.Count), $"{realm} {lineup}: every member is out some evening");
+                    Assert.That(seen, Has.Count.EqualTo(members.Count), $"{realm} {lineup} founding {founding}: never out {string.Join(",", Enumerable.Range(0, members.Count).Where(at => !seen.Contains(at)).Select(at => members[at] + (PvpGuildBench.CanBeOut(realm, members, at) ? " (can)" : " (cannot)")))} of {string.Join(",", members)}");
                 }
                 Assert.That(lineups.Count, Is.GreaterThan(3), $"{realm} {lineup}: different line-ups");
+            }
+        }
+
+        [Test]
+        public void AGroupThatKeepsACoreIsBuiltAroundSomething()
+        {
+            // The owner, 2026-12-05: "it should not randomly pick a class. For example, if albion pick the necro with AF debuff,
+            // they should lean toward heavy fighter assist train. If either realm pick more casters, they should have at least 1
+            // peel fighter ... Similarly with hibernia picking animist."
+            string[] albCore = ["cleric-enhance", "cleric-rejuv", "sorcerer-mind", "minstrel", "paladin"];
+            string[] hibCore = ["druid-nurture", "druid-regrowth", "bard"];
+            PvpLineupStyle? Alb(params string[] open) => PvpGuildBench.StyleOf(albCore.Concat(open).ToList());
+            PvpLineupStyle? Hib(params string[] open) => PvpGuildBench.StyleOf(hibCore.Concat(open).ToList());
+            Assert.That(Alb("armsman-polearm", "mercenary", "necromancer-sight"), Is.EqualTo(PvpLineupStyle.Train), "the Necromancer with fighters");
+            Assert.That(Alb("armsman-polearm", "theurgist-air", "necromancer-sight"), Is.Null, "the Necromancer among casters");
+            Assert.That(Alb("armsman-polearm", "theurgist-air", "cabalist-tri"), Is.EqualTo(PvpLineupStyle.Mixed), "Albion's main group");
+            Assert.That(Alb("wizard-fire", "theurgist-air", "cabalist-tri"), Is.EqualTo(PvpLineupStyle.Casters), "casters behind the Paladin");
+            Assert.That(Hib("hero", "eldritch-light", "enchanter-light", "mentalist-light", "animist-creeping"), Is.EqualTo(PvpLineupStyle.Casters));
+            Assert.That(Hib("hero", "blademaster", "blademaster", "eldritch-light", "animist-creeping"), Is.Null, "the Animist in a fighter train");
+            Assert.That(Hib("blademaster", "eldritch-light", "enchanter-light", "mentalist-light", "animist-creeping"), Is.Null, "casters and nobody to peel for them");
+            Assert.That(Hib("hero", "blademaster", "blademaster", "champion", "valewalker-scythe"), Is.EqualTo(PvpLineupStyle.Train));
+            // Every group of the catalogue is built around something.
+            foreach (PvpGroupTemplate group in PvpBuildCatalog.Groups.Concat(PvpBuildCatalog.Variants).Concat(PvpBuildCatalog.PoolVariants))
+                Assert.That(PvpGuildBench.StyleOf(group.BuildIds), Is.Not.Null, group.Id);
+            // And so is every eight a guild that keeps a core is out with, whatever its bench; over many guilds every style is seen,
+            // the Necromancer only in a train and the Animist only among casters.
+            foreach (eRealm realm in Three)
+            {
+                var seen = new HashSet<PvpLineupStyle>();
+                for (int founding = 0; founding < 40; founding++)
+                {
+                    List<string> members = PvpGuildBench.Founded(realm, PvpLineup.MetaVariant, MainOf(realm), new Random(founding));
+                    for (int at = 0; at < members.Count; at++)
+                        Assert.That(PvpGuildBench.CanBeOut(realm, members, at), Is.True, $"{realm}: {members[at]} of {string.Join(",", members)}");
+                    for (int evening = 0; evening < 40; evening++)
+                    {
+                        List<string> eight = PvpGuildBench.Fielded(realm, PvpLineup.MetaVariant, members, new Random(evening)).Select(index => members[index]).ToList();
+                        PvpLineupStyle? style = PvpGuildBench.StyleOf(eight);
+                        Assert.That(style, Is.Not.Null, $"{realm}: {string.Join(",", eight)}");
+                        seen.Add(style.Value);
+                        if (eight.Any(id => id.StartsWith("necromancer-")))
+                            Assert.That(style, Is.EqualTo(PvpLineupStyle.Train), string.Join(",", eight));
+                        if (eight.Any(id => id.StartsWith("animist-")))
+                            Assert.That(style, Is.EqualTo(PvpLineupStyle.Casters), string.Join(",", eight));
+                        if (style == PvpLineupStyle.Casters)
+                            Assert.That(eight.Count(id => PvpRoles.Of(PvpBuildCatalog.Find(id)) == PvpRole.Peel), Is.EqualTo(1), string.Join(",", eight));
+                    }
+                }
+                Assert.That(seen, Is.EquivalentTo(Enum.GetValues<PvpLineupStyle>()), realm.ToString());
             }
         }
 

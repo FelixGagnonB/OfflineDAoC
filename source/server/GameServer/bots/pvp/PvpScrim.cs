@@ -300,6 +300,12 @@ namespace DOL.GS
         public static bool BotsRoam { get; set; }
 
         /// <summary>
+        /// Set for a series of bots (scrim-start Kite=1): each group falls back as one by its own choice, as a team of bots
+        /// does in a roam (PvpSquad.KitesOnItsOwn). Without it a group in a scrim never does.
+        /// </summary>
+        public static bool BotsKite { get; set; }
+
+        /// <summary>
         /// For testing the player's calls without a player (scrim-call): one member of a group of
         /// bots makes the call, as if it were the player. <paramref name="who"/> is the build or
         /// class of the caller (a healer when empty); for an assist, <paramref name="target"/> is
@@ -750,6 +756,13 @@ namespace DOL.GS
             }
             _a.Squad = _squadBrainA ? new PvpSquad(_a.Bots, _leader != null ? [_leader] : null) : null;
             _b.Squad = _squadBrainB ? new PvpSquad(_b.Bots) : null;
+            if (BotsKite && _leader == null)
+            {
+                if (_a.Squad != null)
+                    _a.Squad.KitesOnItsOwn = true;
+                if (_b.Squad != null)
+                    _b.Squad.KitesOnItsOwn = true;
+            }
             // The groups buff where they came in, standing together, and take their rows at the ready
             // (TakePlaces): a buff on the group reaches 1,000 units, and from the end of a row the far
             // members stood 1,140 away. In twelve matches a third of Hibernia's members began the

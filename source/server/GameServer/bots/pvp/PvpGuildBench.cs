@@ -21,6 +21,22 @@ namespace DOL.GS
     }
 
     /// <summary>
+    /// What a group that keeps a core is built around on an evening. The owner, 2026-12-05, of how a guild picks its eight: "it
+    /// should not randomly pick a class. For example, if albion pick the necro with AF debuff, they should lean toward heavy
+    /// fighter assist train. If either realm pick more casters, they should have at least 1 peel fighter and kite a lot more
+    /// ... Similarly with hibernia picking animist."
+    /// </summary>
+    public enum PvpLineupStyle
+    {
+        /// <summary>Fighters on one target, with one caster at the most; the Necromancer and its armor factor debuff belong here.</summary>
+        Train,
+        /// <summary>Two fighters or more and two casters or more, as Albion's and Hibernia's main groups.</summary>
+        Mixed,
+        /// <summary>Casters behind one shield fighter that peels for them; the Animist belongs here.</summary>
+        Casters,
+    }
+
+    /// <summary>
     /// A guild is more than eight (the owner, 2026-12-05): "A guild could have more than 8 and at the start of evening, or when
     /// it logs in, it could select 8 to form its group. That way, we could fight guild ABC but with different line up." Its
     /// members are kept in order (PvpGuildTeam.Members), the eight of its making first, so that each keeps its name and what it
@@ -95,11 +111,81 @@ namespace DOL.GS
             ? PvpTeamPool.BuildsOf(realm).Where(build => core.Flex.Contains(build.Class) && PvpRoles.Of(build) != PvpRole.Heal).ToList()
             : [];
 
-        /// <summary>True when eight builds have their realm's core: every build of it, a second healer where the realm has one, and the fighters.</summary>
+        /// <summary>A caster that is there for its damage: not the group's controller (the Mind Sorcerer).</summary>
+        public static bool IsDamageCaster(string buildId) => PvpBuildCatalog.Find(buildId) is { } build &&
+            PvpBuffPlan.ArchetypeOf(build) == PvpBuffArchetype.Caster && PvpRoles.Of(build) != PvpRole.Control;
+
+        /// <summary>
+        /// What eight builds are built around, by their fighters and their casters (healers, speed and the controller are not
+        /// counted); null for eight that are built around nothing: a Necromancer among casters, an Animist in a fighter train,
+        /// casters with nobody to peel for them, or one fighter that is not a shield fighter.
+        /// </summary>
+        public static PvpLineupStyle? StyleOf(IReadOnlyList<string> eight)
+        {
+            int fighters = eight.Count(IsFighter), casters = eight.Count(IsDamageCaster);
+            bool necromancer = eight.Any(id => PvpBuildCatalog.Find(id)?.Class == eCharacterClass.Necromancer);
+            bool animist = eight.Any(id => PvpBuildCatalog.Find(id)?.Class == eCharacterClass.Animist);
+            bool peel = eight.Any(id => IsFighter(id) && PvpRoles.Of(PvpBuildCatalog.Find(id)) == PvpRole.Peel);
+            if (fighters >= FightersAtLeast && casters <= 1 && !animist)
+                return PvpLineupStyle.Train;
+            if (fighters == 1 && peel && casters >= 2 && !necromancer)
+                return PvpLineupStyle.Casters;
+            if (fighters >= FightersAtLeast && casters >= 2 && !necromancer && !animist)
+                return PvpLineupStyle.Mixed;
+            return null;
+        }
+
+        /// <summary>How often each style is picked, of those a guild's members allow.</summary>
+        public static int WeightOf(PvpLineupStyle style) => style switch { PvpLineupStyle.Mixed => 40, PvpLineupStyle.Train => 35, _ => 25 };
+
+        /// <summary>True when eight builds have their realm's core: every build of it, a second healer where the realm has one, and a style (<see cref="StyleOf"/>).</summary>
         public static bool HasCore(eRealm realm, IReadOnlyList<string> eight) => CoreOf(realm) is { } core &&
             core.Always.All(id => eight.Any(build => Same(build, id))) &&
             (core.SecondHealer.Count == 0 || core.SecondHealer.Any(id => eight.Any(build => Same(build, id)))) &&
-            eight.Count(IsFighter) >= FightersAtLeast;
+            StyleOf(eight) != null;
+
+        /// <summary>
+        /// Every way a guild that keeps a core can fill its open seats beside the members already picked (the core and a second
+        /// healer), so that the eight have a style and no class more members than it may: the seats' members, by style.
+        /// </summary>
+        private static Dictionary<PvpLineupStyle, List<List<int>>> OpenSeats(PvpRealmCore core, IReadOnlyList<string> members, IReadOnlyList<int> picked)
+        {
+            var ways = new Dictionary<PvpLineupStyle, List<List<int>>>();
+            eCharacterClass ClassOf(int index) => PvpBuildCatalog.Find(members[index])?.Class ?? eCharacterClass.Unknown;
+            // Nobody who heals for the group: the core has its healers.
+            List<int> pool = Enumerable.Range(0, members.Count).Where(index => !picked.Contains(index) && !HealerClasses.Contains(ClassOf(index)) &&
+                !core.SecondHealer.Any(id => Same(members[index], id))).ToList();
+            int seats = GroupSize - picked.Count;
+            if (seats <= 0 || pool.Count < seats || pool.Count > 16)
+                return ways;
+            for (int mask = 0; mask < 1 << pool.Count; mask++)
+            {
+                if (System.Numerics.BitOperations.PopCount((uint)mask) != seats)
+                    continue;
+                List<int> seated = Enumerable.Range(0, pool.Count).Where(bit => (mask & 1 << bit) != 0).Select(bit => pool[bit]).ToList();
+                List<int> all = picked.Concat(seated).ToList();
+                if (seated.Any(index => all.Count(other => ClassOf(other) == ClassOf(index)) > MostOf(ClassOf(index))) ||
+                    StyleOf(all.Select(index => members[index]).ToList()) is not { } style)
+                    continue;
+                if (!ways.TryGetValue(style, out List<List<int>> ofStyle))
+                    ways[style] = ofStyle = [];
+                ofStyle.Add(seated);
+            }
+            return ways;
+        }
+
+        /// <summary>True when a member of a guild that keeps a core can be out on some evening: there is a group with a style that has it.</summary>
+        public static bool CanBeOut(eRealm realm, IReadOnlyList<string> members, int index)
+        {
+            if (CoreOf(realm) is not { } core)
+                return true;
+            List<int> always = core.Always.Select(id => Enumerable.Range(0, members.Count).FirstOrDefault(at => Same(members[at], id), -1)).Where(at => at >= 0).ToList();
+            List<int> healers = Enumerable.Range(0, members.Count).Where(at => core.SecondHealer.Any(id => Same(members[at], id))).ToList();
+            foreach (List<int> picked in healers.Count == 0 ? [always] : healers.Select(healer => always.Append(healer).ToList()))
+                if (picked.Contains(index) || OpenSeats(core, members, picked).Values.Any(ofStyle => ofStyle.Any(seated => seated.Contains(index))))
+                    return true;
+            return false;
+        }
 
         /// <summary>
         /// A guild's members: its eight first, in their order (so that those who have been out keep their place), then, for a
@@ -136,6 +222,15 @@ namespace DOL.GS
                 // A class the guild does not have yet first: the bench is there for another line-up.
                 List<PvpBuild> fresh = open.Where(build => !members.Any(id => PvpBuildCatalog.Find(id)?.Class == build.Class)).ToList();
                 List<PvpBuild> from = fresh.Count > 0 ? fresh : open;
+                if (core != null && KeepsCore(lineup))
+                {
+                    // And somebody the guild has a group for (a Necromancer where there are fighters for a train, an Animist where
+                    // there are casters and a shield fighter): not a member who would never be out.
+                    List<PvpBuild> Usable(List<PvpBuild> builds) =>
+                        builds.Where(build => CanBeOut(realm, members.Append(build.Id).ToList(), members.Count)).ToList();
+                    List<PvpBuild> usable = Usable(from);
+                    from = usable.Count > 0 ? usable : Usable(open) is { Count: > 0 } any ? any : from;
+                }
                 members.Add(from[random.Next(from.Count)].Id);
             }
             return members;
@@ -143,10 +238,10 @@ namespace DOL.GS
 
         /// <summary>
         /// Which of a guild's members are out this evening: eight of them, by their place in the member list, in its order. A
-        /// guild that keeps a core fields the core, one of its second healers, and fills the other seats from the rest with
-        /// <see cref="FightersAtLeast"/> fighters; a casual one fields two healers and its speed class when it has them, a bad
-        /// one a healer; the rest by chance, with no more than <see cref="MostOfAClass"/> of a class where there is a choice.
-        /// A guild of eight or fewer fields them all.
+        /// guild that keeps a core fields the core and one of its second healers, picks a style its members allow
+        /// (<see cref="PvpLineupStyle"/>, by <see cref="WeightOf"/>) and fills the other seats to it; a casual one fields two
+        /// healers and its speed class when it has them, a bad one a healer, and the rest by chance. No more than
+        /// <see cref="MostOf"/> of a class where there is a choice. A guild of eight or fewer fields them all.
         /// </summary>
         public static List<int> Fielded(eRealm realm, PvpLineup lineup, IReadOnlyList<string> members, Random random)
         {
@@ -178,6 +273,22 @@ namespace DOL.GS
                 foreach (string id in core.Always)
                     Take(index => Same(members[index], id), 1, whoever: true);
                 Take(index => core.SecondHealer.Any(id => Same(members[index], id)), core.SecondHealer.Count > 0 ? 1 : 0);
+                // The open seats. Somebody who is out tonight first, then a style that has a place for it, then one of the ways
+                // to fill the seats to that style: the Necromancer brings a fighter train with it, the Animist casters and a
+                // shield fighter, and every member is out as often as another.
+                Dictionary<PvpLineupStyle, List<List<int>>> ways = OpenSeats(core, members, picked);
+                if (ways.Count > 0)
+                {
+                    List<int> anyOf = ways.Values.SelectMany(ofStyle => ofStyle).SelectMany(seated => seated).Distinct().OrderBy(index => index).ToList();
+                    int first = anyOf[random.Next(anyOf.Count)];
+                    Dictionary<PvpLineupStyle, List<List<int>>> with = ways
+                        .Select(entry => (entry.Key, Ways: entry.Value.Where(seated => seated.Contains(first)).ToList()))
+                        .Where(entry => entry.Ways.Count > 0).ToDictionary(entry => entry.Key, entry => entry.Ways);
+                    int roll = random.Next(with.Keys.Sum(WeightOf));
+                    PvpLineupStyle style = with.Keys.OrderBy(key => key).First(key => (roll -= WeightOf(key)) < 0);
+                    picked.AddRange(with[style][random.Next(with[style].Count)]);
+                }
+                // (A guild whose members allow none: two fighters at the least, and whoever fits.)
                 Take(index => IsFighter(members[index]), FightersAtLeast - picked.Count(index => IsFighter(members[index])));
                 // The other seats: nobody who heals for the group (the core has its healers), unless there is nobody else.
                 Take(index => !HealerClasses.Contains(ClassOf(index)) && !core.SecondHealer.Any(id => Same(members[index], id)), GroupSize);

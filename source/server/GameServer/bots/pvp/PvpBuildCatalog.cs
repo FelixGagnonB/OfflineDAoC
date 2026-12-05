@@ -294,14 +294,16 @@ namespace DOL.GS
                 ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "paladin", "reaver-flex", "cabalist-tri"]),
             new("alb-friar", eRealm.Albion,
                 ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "friar-staff", "paladin", "armsman-polearm", "cabalist-tri"]),
+            // (A fighter train around the Necromancer and its armor factor debuff, and casters behind the Hero around the Animist:
+            // the owner, 2026-12-05, PvpLineupStyle. Until then each stood in one seat of the main group.)
             new("alb-necro", eRealm.Albion,
-                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "paladin", "armsman-polearm", "necromancer-sight"]),
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "mercenary", "paladin", "armsman-polearm", "necromancer-sight"]),
             new("mid-thane", eRealm.Midgard,
                 ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "thane-storm", "savage", "warrior"]),
             new("mid-thane2", eRealm.Midgard,
                 ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "thane-hammer", "savage", "berserker"]),
             new("hib-animist", eRealm.Hibernia,
-                ["druid-regrowth", "druid-nurture", "bard", "hero", "blademaster", "blademaster", "eldritch-light", "animist-creeping"]),
+                ["druid-regrowth", "druid-nurture", "bard", "hero", "mentalist-light", "enchanter-light", "eldritch-light", "animist-creeping"]),
             new("hib-vale", eRealm.Hibernia,
                 ["druid-regrowth", "druid-nurture", "bard", "hero", "valewalker-scythe", "blademaster", "eldritch-light", "enchanter-light"]),
         ];

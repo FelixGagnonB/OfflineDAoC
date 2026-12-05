@@ -4046,6 +4046,30 @@ kept; a way for a dead player to tell the group "just die".
     Nurture Druid beside it for 20%, 67% and 78%, against 10% to 20% beside a Regrowth Druid. In these six it was
     under a fifth for none of the time against Albion and 23% against Midgard; other opponents and another list of
     realm abilities, so not a comparison.
+  - **A group is built around something.** The owner, 2026-12-05, of how a guild picks its eight: "it should not
+    randomly pick a class. For example, if albion pick the necro with AF debuff, they should lean toward heavy fighter
+    assist train. If either realm pick more casters, they should have at least 1 peel fighter and kite a lot more to
+    assist train which ever class is too close to them. Similarly with hibernia picking animist." A guild that keeps
+    a core (elite, hunter, strong, decent) fields the core and a second healer, then somebody who is out tonight, then
+    a style that has a place for that member, then one of the ways to fill the seats to it (`PvpLineupStyle`,
+    `PvpGuildBench.StyleOf`): a **train** (two fighters or more, one caster at the most; the Necromancer only here), a
+    **mixed** group (two fighters and two casters or more, as the main groups), or **casters** behind one shield
+    fighter (the Animist only here). Eight that are none of the three are not fielded, and a bench member is drawn
+    only when the guild has a group for it. The catalogue's Necromancer group is now a train and its Animist group
+    casters behind the Hero. The casual and bad guilds are left as they were: a Necromancer among casters is still
+    seen there.
+    A group of casters also **falls back sooner**: once two free enemy fighters are within 700 units of its healers
+    and casters, whatever the numbers (`PvpKiteWeights.CastersKiteFrom`, the assistant's numbers), and then turns on
+    whoever followed, as any group that falls back does. Only teams of bots in an evening fall back by themselves;
+    `scrim-start Kite=1` lets the groups of a scrim do it. Three bot fights each way, the Animist group against
+    Midgard's main group: with it the group fell back six times (17 legs), turned on 11 followers, took 13.6 weapon
+    hits a minute on its healers and casters against 21.6 and 2,471 damage a minute against 5,901, but its casters
+    walked for 40% to 64% of the fight against 22% to 30% and started 22 casts a minute against 50; it won two of
+    three (8-0, 8-3, 1-8), and three of three without. So it does what was asked and, in six fights, does not make
+    the group better. Not watched by the owner.
+    An evening of seven minutes on the scrim copy (18 guilds out): its 27 guilds that named a fighting Warden name
+    the healing one, the 14 members that had been out kept their names and realm points, and no roster has a place
+    twice. One group of casters was out and did not fall back in that time.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4054,7 +4078,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,945); a four-minute evening and twenty-four bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,946); two short evenings and thirty bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
