@@ -4165,7 +4165,8 @@ kept; a way for a dead player to tell the group "just die".
     (the owner: "It can keep point-blank spell on enemy pet swarms, like thurghist pets"). Of the build itself the
     owner: "I think the mana enchanter is the PvE AoE specs"; and then "remove the mana enchanter
     spec". It is retired (`PvpBuildCatalog.Retired`): a guild's list, a roster or a player's group that names it gets
-    the Light Enchanter, and the Enchanter has one build, as the Warden has.
+    the Light Enchanter, and the Enchanter has one build, as the Warden has
+    (asked whether it should get a second, the owner: "Nah, just light build").
     What it does in a fight is its heat debuff for its own nuke and the other heat nukers of its group, below.
   - **Debuffs, in the three realms.** The owner, 2026-12-05: "Caster should use their debuff for their own nuke type
     or when running a caster debuf train. That goes for all 3 realms. Also, every classes that have instant stats
