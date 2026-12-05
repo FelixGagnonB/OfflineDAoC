@@ -475,6 +475,34 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void TheLightEldritchMezzesWhenItsGroupsMezzerCannot()
+        {
+            // The owner, 2026-12-05: "Light eld should cast it's area mez if needed, ie bards are busy and can't interupt.
+            // Probably should not value it over stun nuke, but still value it".
+            var weights = new PvpWeights();
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Eldritch, weights, "eldritch-light"), Does.Contain(PvpActionKind.MezArea));
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Eldritch, weights, "eldritch-void"), Does.Not.Contain(PvpActionKind.MezArea));
+            Assert.That(PvpActionChoice.IsController(eCharacterClass.Eldritch, weights), Is.False, "the enemy does not take it for a mezzer");
+            PvpOption Mez(int caught, bool bardCanCast) =>
+                new(PvpActionKind.MezArea, 1, PvpBuffArchetype.Melee, false, false, 100, false, false, false, false, 100, Caught: caught, LeftToTheController: bardCanCast);
+            Assert.That(PvpActionChoice.Useful(Mez(3, bardCanCast: true)), Is.False);
+            Assert.That(PvpActionChoice.Useful(Mez(3, bardCanCast: false)), Is.True);
+            // A mezzer that is asleep, stunned, silenced or being hit cannot.
+            Assert.That(PvpActionChoice.ControllerCanCast(false, false, false, false), Is.True);
+            Assert.That(PvpActionChoice.ControllerCanCast(true, false, false, false) || PvpActionChoice.ControllerCanCast(false, true, false, false) ||
+                        PvpActionChoice.ControllerCanCast(false, false, true, false) || PvpActionChoice.ControllerCanCast(false, false, false, true), Is.False);
+            // Valued: two caught are worth the turn. Not over the stun and the nuke on its kill target.
+            int two = PvpActionChoice.Score(eCharacterClass.Eldritch, Mez(2, false), weights, "eldritch-light");
+            Assert.That(PvpActionChoice.WorthIt(Mez(2, false), two, weights), Is.True);
+            var nuke = new PvpOption(PvpActionKind.Damage, 0, PvpBuffArchetype.Healer, true, false, 100, false, false, true, false, 100);
+            var stun = new PvpOption(PvpActionKind.Stun, 0, PvpBuffArchetype.Healer, true, false, 100, false, false, true, false, 100);
+            Assert.That(two, Is.LessThan(PvpActionChoice.Score(eCharacterClass.Eldritch, nuke, weights, "eldritch-light")));
+            Assert.That(two, Is.LessThan(PvpActionChoice.Score(eCharacterClass.Eldritch, stun, weights, "eldritch-light")));
+            // The Bard's own area mez is not left to anybody.
+            Assert.That(PvpActionChoice.Useful(new PvpOption(PvpActionKind.MezArea, 1, PvpBuffArchetype.Melee, false, false, 100, false, false, false, false, 100, Caught: 3)), Is.True);
+        }
+
+        [Test]
         public void ADamageOverTimeGoesOnAnEnemyCasterNoMezWouldHoldOn()
         {
             // The owner, 2026-12-05, of the Mentalist's damage over time on enemy healers and casters: "Yes good idea".

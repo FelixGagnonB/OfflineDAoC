@@ -802,6 +802,15 @@ namespace DOL.AI.Brain
         private bool PvpStunOnItsWay(GameLiving enemy) => Body.Group?.GetMembersInTheGroup().Any(member => member != Body && member.IsAlive &&
             member.IsCasting && member.CurrentSpellHandler is { Spell.SpellType: eSpellType.Stun } stun && stun.Target == enemy) == true;
 
+        /// <summary>
+        /// True while a mezzer of this bot's group, another than itself, is able to cast: alive, awake, not stunned or
+        /// silenced, and not kept from casting. A caster with an area mez that is not the group's mezzer (the Light
+        /// Eldritch) leaves the mez to it. The owner, 2026-12-05: "if needed, ie bards are busy and can't interupt".
+        /// </summary>
+        private bool PvpAControllerCanCast(PvpWeights weights) => Body.Group?.GetMembersInTheGroup().Any(member =>
+            member != Body && member.IsAlive && PvpActionChoice.IsController(PvpMember.ClassOf(member), weights) &&
+            PvpActionChoice.ControllerCanCast(member.IsMezzed, member.IsStunned, member.IsSilenced, member.IsBeingInterrupted)) == true;
+
         /// <summary>True for an enemy with a damage over time on it: a mez on it would be broken at the next tick.</summary>
         private static bool PvpHasDamageOverTime(GameLiving living) => living.effectListComponent.ContainsEffectForEffectType(eEffect.DamageOverTime);
 
@@ -1058,6 +1067,8 @@ namespace DOL.AI.Brain
 
             List<GameLiving> enemies = PvpEnemies.Where(enemy => enemy.IsAlive && enemy.ObjectState == GameObject.eObjectState.Active).ToList();
             bool groupHasAMezzer = spells.ContainsKey(PvpActionKind.DamageOverTime) && PvpGroupHasAMezzer(weights);
+            bool leftToTheController = (spells.ContainsKey(PvpActionKind.MezArea) || instants.ContainsKey(PvpActionKind.MezArea)) &&
+                                       !PvpActionChoice.IsController(characterClass, weights) && PvpAControllerCanCast(weights);
             GameLiving kill = PvpKillTarget is { IsAlive: true } called ? called : null;
             var nav = PathfindingProvider.Instance;
             var here = new Vector3(Body.X, Body.Y, Body.Z);
@@ -1206,7 +1217,8 @@ namespace DOL.AI.Brain
                         Called: PvpSquad?.IsCalledControl(enemy) == true,
                         Flees: kind == PvpActionKind.Root && PvpActionChoice.FleesFrom(fighter, enemy == kill, enemy.IsMoving, distance, weaponReach,
                             enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff)),
-                        LeftToTheMezzer: kind == PvpActionKind.DamageOverTime && groupHasAMezzer && !PvpNotice.ThinksImmune(Body, enemy, eEffect.MezImmunity)));
+                        LeftToTheMezzer: kind == PvpActionKind.DamageOverTime && groupHasAMezzer && !PvpNotice.ThinksImmune(Body, enemy, eEffect.MezImmunity),
+                        LeftToTheController: kind == PvpActionKind.MezArea && leftToTheController));
                 }
             }
             // Enemy pets in melee on this group's healers and casters, after the enemies and the friends: a target for

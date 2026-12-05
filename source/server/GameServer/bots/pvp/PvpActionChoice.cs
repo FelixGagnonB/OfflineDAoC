@@ -68,7 +68,8 @@ namespace DOL.GS
         bool PetOnBackline = false, // the target is an enemy pet in melee on one of the group's healers or casters
         bool Called = false,      // the player of the group has called for control on this enemy (/8v8 call control)
         bool Flees = false,       // the kill target of a fighter, moving and out of its reach: a snare lets the fighter catch it
-        bool LeftToTheMezzer = false); // a damage over time: the group has a mezzer alive and this enemy is not known to be immune to a mez
+        bool LeftToTheMezzer = false, // a damage over time: the group has a mezzer alive and this enemy is not known to be immune to a mez
+        bool LeftToTheController = false); // an area mez of a caster that is not its group's mezzer, while a mezzer of the group is able to cast
 
     /// <summary>
     /// The numbers behind the choice. Every one is a weight added to an option's score, so none is
@@ -174,6 +175,12 @@ namespace DOL.GS
             // and in two bot fights it cast its level 50 base nuke 27 times and nothing else, with a groupmate asleep for 41
             // member-seconds. The assistant's reading of the build; the owner has not said how a Mentalist is to play.
             ["mentalist-mind"] = new() { ["Mez"] = 100, ["CureMez"] = 130 },
+            // The Light Eldritch has an area mez of its specialization (Paralyzing Sphere at Light 45: 26 seconds, 350
+            // around its target). The owner, 2026-12-05: "Light eld should cast it's area mez if needed, ie bards are
+            // busy and can't interupt. Probably should not value it over stun nuke, but still value it". It is an option
+            // only while no mezzer of its group is able to cast (PvpOption.LeftToTheController); with this, two enemies
+            // caught are worth 70, under a nuke on the kill target (90 to 140) and the stun before it (160), three 100.
+            ["eldritch-light"] = new() { ["MezArea"] = 10 },
         };
 
         /// <summary>
@@ -681,6 +688,9 @@ namespace DOL.GS
         public static bool IsController(eCharacterClass characterClass, PvpWeights weights) =>
             weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds) && kinds.ContainsKey(nameof(PvpActionKind.MezArea));
 
+        /// <summary>Whether a mezzer is able to cast its mez now: not asleep, stunned or silenced, and not being hit.</summary>
+        public static bool ControllerCanCast(bool asleep, bool stunned, bool silenced, bool interrupted) => !asleep && !stunned && !silenced && !interrupted;
+
         /// <summary>False for an option that does nothing: a second nearsight or disease, or nearsight on a fighter.</summary>
         public static bool Useful(PvpOption option) => option.Kind switch
         {
@@ -688,7 +698,7 @@ namespace DOL.GS
             PvpActionKind.Disease => !option.HasEffect,
             // Not on an enemy that is asleep, immune or the one being killed; an area mez must catch somebody.
             PvpActionKind.Mez => !option.HasEffect && !option.IsKill,
-            PvpActionKind.MezArea => option.Caught > 0,
+            PvpActionKind.MezArea => option.Caught > 0 && !option.LeftToTheController,
             PvpActionKind.Stun => !option.HasEffect,
             PvpActionKind.CureMez => option.Mezzed,
             // Worth a turn only while somebody inside it is casting.

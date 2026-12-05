@@ -4131,6 +4131,15 @@ kept; a way for a dead player to tell the group "just die".
       fight is not charmed again until the fight is over.
     - The Mind Mentalist with all of it, two fights against Albion: 13 mezzes landed, 6 cures, 3,350 healed in 9
       heals, 5 stuns, 4 damages over time, a pet in 78% of its seconds.
+    - **The Light Eldritch's area mez** (Paralyzing Sphere at Light 45: 26 seconds, 350 around its target), never
+      cast until now. The owner, 2026-12-05: "Light eld should cast it's area mez if needed, ie bards are busy and
+      can't interupt. Probably should not value it over stun nuke, but still value it". It is an option only while no
+      mezzer of its group is able to cast (dead, asleep, stunned, silenced or being hit;
+      `PvpOption.LeftToTheController`), weighed under the nuke on the kill target and the stun before it
+      (`BuildLean`, the assistant's number); the enemy does not take the Eldritch for a mezzer. Four more bot fights,
+      the Bard unable in 221 of its 498 seconds: the mez among the Eldritch's five best choices 28 times, begun 3
+      times, finished once (the Bard stunned), and all 5 enemies it reached resisted it. Too few to say what it is
+      worth.
     These eight fights the group won five of; the eight before, seven. Two were lost by a wipe (in one the group's
     own members were stunned for most of the first half minute, in the other Midgard killed its Bard at 18 seconds)
     and one at the time limit with six alive against eight; nothing in them was traced to these changes, and eight
@@ -4143,7 +4152,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,952); two short evenings and sixty-six bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,953); two short evenings and seventy bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
