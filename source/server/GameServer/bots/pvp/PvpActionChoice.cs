@@ -153,6 +153,11 @@ namespace DOL.GS
             ["healer-mend"] = new() { ["Mez"] = -30, ["MezArea"] = -30, ["Stun"] = -20 },
             // The Body Sorcerer (Mind Magic 4): its damage as a Cabalist's, and no mez; its root and its amnesia as the class's.
             ["sorcerer-body"] = new() { ["Mez"] = -200, ["MezArea"] = -200, ["Damage"] = 65 },
+            // The Mind Mentalist (Mentalism 45): its mez on one enemy (68 seconds) and its cure for mez, as the other
+            // classes that have them weigh theirs; its nuke as the class's. Until 2026-12-05 it had the class's leaning only,
+            // and in two bot fights it cast its level 50 base nuke 27 times and nothing else, with a groupmate asleep for 41
+            // member-seconds. The assistant's reading of the build; the owner has not said how a Mentalist is to play.
+            ["mentalist-mind"] = new() { ["Mez"] = 100, ["CureMez"] = 130 },
         };
 
         /// <summary>
@@ -170,6 +175,9 @@ namespace DOL.GS
             // A mezzer first; it heals when somebody is hurt. (The assistant's reading of the class,
             // not the owner's word: the question is open in the playbook.)
             ["Bard"] = 75,
+            // The Mind Mentalist has a healer's large heal (387) and is not one of the group's healers: it heals when
+            // somebody is hurt, as the Bard does. (Also the assistant's reading.)
+            ["mentalist-mind"] = 75,
         };
 
         /// <summary>The threshold for a build, by its id first and its class second; above 100 means heals always come first.</summary>
@@ -525,6 +533,8 @@ namespace DOL.GS
                 // And a build it does not mention.
                 foreach ((string name, Dictionary<string, int> leans) in new PvpWeights().BuildLean)
                     loaded.BuildLean.TryAdd(name, leans);
+                foreach ((string name, int below) in new PvpWeights().HealsFirstBelow)
+                    loaded.HealsFirstBelow.TryAdd(name, below);
                 return (loaded, path);
             }
             catch (Exception exception)
@@ -553,6 +563,19 @@ namespace DOL.GS
             weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds)
                 ? Enum.GetValues<PvpActionKind>().Where(kind => kinds.ContainsKey(kind.ToString()))
                 : [];
+
+        /// <summary>
+        /// The kinds a build would ever cast: its class's, and those its own leaning adds (<see cref="PvpWeights.BuildLean"/>,
+        /// a kind the class has none of, with a leaning above nothing: the Mind Mentalist's mez and cure for mez).
+        /// </summary>
+        public static IEnumerable<PvpActionKind> KindsFor(eCharacterClass characterClass, PvpWeights weights, string build)
+        {
+            if (build == null || !weights.BuildLean.TryGetValue(build, out Dictionary<string, int> leans))
+                return KindsFor(characterClass, weights);
+            weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds);
+            return Enum.GetValues<PvpActionKind>().Where(kind => kinds?.ContainsKey(kind.ToString()) == true ||
+                leans.TryGetValue(kind.ToString(), out int lean) && lean > 0);
+        }
 
         /// <summary>
         /// Whether a fighter begins a spell that has a cast time: only while it is held in place and no enemy is

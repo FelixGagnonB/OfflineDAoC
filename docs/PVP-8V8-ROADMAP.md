@@ -4090,6 +4090,25 @@ kept; a way for a dead player to tell the group "just die".
     vents gone as well (1,315, 637 and 575). No sleeping enemy was woken by a turret in any of the twelve. Not
     watched by the owner; a group that falls back leaves its turrets behind (an enemy in reach about half the time,
     wherever they were put), and nothing was done about that.
+  - **The Mentalist.** The owner, 2026-12-05: "Let's finish animist then we can work on Mentalist. It's also a tricky
+    one." What was found and set right, before the owner has said how the class is to play:
+    a caster took the nuke of the **highest level**, and for the three Hibernian casters of the Light line that is the
+    base line's (Aurora Blast, level 50: 179 in 2.6 seconds, 33 power) and not their specialization's (level 45: 209
+    in 2.8, 29 power): in four bot fights a Light Mentalist, Enchanter and Eldritch cast Aurora Blast 212 times and
+    their own nuke never. A caster now takes the nuke that does the most for a second of its cast
+    (`PvpActionChoice.DamagePerCastSecond`; the Darkness Spiritmaster's lifedrain is the fourth such case). After, in
+    four fights: Coruscating Visions 59, Insidious Rapture 95, Shadowdoom 33.
+    The **Mind Mentalist** (Mentalism 45) had the class's one leaning, damage, and with eight points of Light that is
+    the base nuke: 27 casts and nothing else in two fights, a groupmate asleep beside it. It has a mez on one enemy
+    (68 seconds), a cure for mez, a healer's large heal (387) and a heal over time. Now a build's own leaning can add
+    kinds its class has none of (`PvpActionChoice.KindsFor` with the build): its mez and its cure are weighed as the
+    other classes weigh theirs, and it heals when somebody is hurt, as the Bard does (`HealsFirstBelow`, 75; a class
+    that is no healer never came to the healing routine before, `PvpHealsAsABackup`). Four bot fights with each
+    step: 18 mezzes landed and 5 cures in both; with the heals 3,436 healed in 11 heals and 17 heals over time, its
+    damage 683 a minute against 796. These weights are the assistant's reading of the build.
+    Not done, and the owner's to decide: its damage over time (three lines of it, none cast), the Light line's stun
+    of nine seconds at level 46 of the base line (Prismatic Strobe; no Hibernian caster casts it), its charm, and
+    whether a guild fields the Mind Mentalist as a caster or in a healer's seat.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4098,7 +4117,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,948); two short evenings and forty-six bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,950); two short evenings and fifty-eight bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings

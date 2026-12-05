@@ -805,7 +805,7 @@ namespace DOL.AI.Brain
 
         /// <summary>True when this class's mez and stun are chosen by score here, not by the old crowd-control routine.</summary>
         private bool PvpCrowdControlIsScored() => PvpEnemies != null && BotBody?.IsPvpBot == true &&
-            PvpActionChoice.KindsFor((eCharacterClass)BotBody.CharacterClass.ID, PvpWeights.Of(BotBody))
+            PvpActionChoice.KindsFor((eCharacterClass)BotBody.CharacterClass.ID, PvpWeights.Of(BotBody), BotBody.PvpBuild?.Id)
                 .Any(kind => kind is PvpActionKind.Mez or PvpActionKind.MezArea or PvpActionKind.Stun);
 
         /// <summary>Whom to wake first, for the healing routine's cure mez; 0 for everyone outside an 8v8 group.</summary>
@@ -853,6 +853,15 @@ namespace DOL.AI.Brain
             Body.PathTo(nav.GetFloorBeneath(Body.CurrentZone, new Vector3(point.X, point.Y, 20_000), 20_000, nav.DefaultFilters)
                 is { } floor && floor.Z < 19_999 ? floor : new Vector3(point.X, point.Y, Body.Z), Body.MaxSpeed);
         }
+
+        /// <summary>
+        /// True for an 8v8 bot of a class that is no healer whose build heals when somebody is hurt (the Mind Mentalist:
+        /// <see cref="PvpWeights.HealsFirstBelow"/> names its build): it has the healing routine's turn as the Bard has, after
+        /// its scored choice while nobody is hurt. Until 2026-12-05 a class that was no healer never came to that routine: in
+        /// six bot fights the Mind Mentalist, with a heal of 387, healed nothing.
+        /// </summary>
+        public bool PvpHealsAsABackup() => BotBody is { IsPvpBot: true, PvpBuild: { } build } && PvpEnemies != null && Body.CanCastHealSpells &&
+            PvpWeights.Of(BotBody).HealsFirstBelowFor(build.Id, PvpMember.ClassOf(BotBody)) <= 100;
 
         /// <summary>
         /// True when this healer's scored choice goes before its healing routine this turn: its
@@ -1004,7 +1013,7 @@ namespace DOL.AI.Brain
             int weaponReach = Body.MeleeAttackRange + 50;
             bool fighterCasts = !fighter || PvpActionChoice.FighterCasts(Body.MaxSpeed < 50,
                 PvpEnemies.Any(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, weaponReach)));
-            foreach (PvpActionKind kind in PvpActionChoice.KindsFor(characterClass, weights))
+            foreach (PvpActionKind kind in PvpActionChoice.KindsFor(characterClass, weights, BotBody.PvpBuild?.Id))
             {
                 // The fight is won: nobody puts the last of them to sleep (PvpPositionWeights.MopsUp).
                 if (PvpSquad?.MopsUp == true && PvpPositionWeights.NotInAMopUp(kind))

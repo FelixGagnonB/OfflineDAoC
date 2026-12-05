@@ -3066,7 +3066,7 @@ namespace DOL.AI.Brain
                 {
                     _brain.PerformGroupSupport();
                 }
-                else if (_brain.IsHealer)
+                else if (_brain.IsHealer || _brain.PvpHealsAsABackup())
                 {
                     // A healing 8v8 caster with nobody to heal works its rotation (a Shaman's
                     // disease) without first needing an attack target of its own.

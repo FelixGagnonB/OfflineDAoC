@@ -431,6 +431,22 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void TheMindMentalistHasItsMezAndItsCureAndHealsWhenSomebodyIsHurt()
+        {
+            var weights = new PvpWeights();
+            // The class nukes; the Mind build also puts one enemy to sleep and wakes its own, the Light build does not.
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights), Is.EqualTo(new[] { PvpActionKind.Damage }));
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights, "mentalist-light"), Is.EqualTo(new[] { PvpActionKind.Damage }));
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights, "mentalist-mind"),
+                Is.EquivalentTo(new[] { PvpActionKind.Damage, PvpActionKind.Mez, PvpActionKind.CureMez }));
+            // A leaning that only takes away adds no kind (the Body Sorcerer keeps the class's kinds).
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Sorcerer, weights, "sorcerer-body"), Is.EquivalentTo(PvpActionChoice.KindsFor(eCharacterClass.Sorcerer, weights)));
+            // It is not one of the group's healers: its scored choice goes first until somebody is hurt, as the Bard's.
+            Assert.That(weights.HealsFirstBelowFor("mentalist-mind", eCharacterClass.Mentalist), Is.EqualTo(weights.HealsFirstBelowFor("bard", eCharacterClass.Bard)));
+            Assert.That(weights.HealsFirstBelowFor("mentalist-light", eCharacterClass.Mentalist), Is.GreaterThan(100));
+        }
+
+        [Test]
         public void ACasterPicksTheNukeThatDoesTheMostForItsCast()
         {
             // The Light line's base nuke at level 50 against the specialization's at 45 (Aurora Blast, Coruscating Visions).
