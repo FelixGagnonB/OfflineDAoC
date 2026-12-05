@@ -4161,7 +4161,10 @@ kept; a way for a dead player to tell the group "just die".
     kill target and nuked no more (an evening of bots: 8 stuns, 2 point-blank casts, no nuke). A point-blank spell
     is nobody's nuke now (`PvpActionChoice.IsPointBlank`). The owner, the same day: "I don't think mana enchanter
     should use it's point-blank spell in 8v8", so it is cast at nobody (a rule that cast it with two enemies in it
-    was built and taken out again); the squad's use of it on a swarm of enemy pets on the back line is as it was.
+    was built and taken out again); the squad's use of it on a swarm of enemy pets on the back line is as it was
+    (the owner: "It can keep point-blank spell on enemy pet swarms, like thurghist pets"). Of the build itself the
+    owner: "I think the mana enchanter is the PvE AoE specs"; whether it stays among the 8v8 builds is the owner's
+    to say.
     What it does in a fight is its heat debuff for its own nuke and the other heat nukers of its group, below.
   - **Debuffs, in the three realms.** The owner, 2026-12-05: "Caster should use their debuff for their own nuke type
     or when running a caster debuf train. That goes for all 3 realms. Also, every classes that have instant stats
@@ -4177,9 +4180,17 @@ kept; a way for a dead player to tell the group "just die".
       Sorcerer's power on them and was switched off). Two kinds now, for any class that has the spell: `Weaken`
       (strength, constitution, attack speed, melee damage) on an enemy fighter that is the kill target or is on
       the group's healers and casters or its trained member; `Slow` (dexterity) on the kill target and on an enemy
-      healer or caster that is casting or is the bot's to interrupt, where it stops the cast as any spell does.
+      healer or caster that is casting or is the bot's to keep from casting: its casts take a twelfth longer.
       Cast from where the bot stands, never on or beside a sleeper (one that is resisted wakes it), and during
       its nuke's cast, which an instant does not disturb.
+    - *It stops no cast.* The dexterity debuff was first valued as an interrupt, on the assistant's word. The owner:
+      "I am not sure it interrupt anyway. Could you validate?" It does not: only a few listed spells do
+      (`StatDebuffECSEffect.TryDebuffInterrupt`: the Bonedancer's instants and the Reaver's point-blank ones, on a
+      player), and of 83 casts in twelve bot fights that only such a debuff landed on, 67 were finished (80%), as
+      82% of the 3,873 nothing landed on and 24% of the 622 another hit landed on. The value was taken off; six
+      fights after, 88 dexterity debuffs arrived on healers and casters where 138 had. The strength, attack speed
+      and melee damage ones go on fighters only (the owner: "No need to use ... on caster"): 120 arrivals in those
+      six fights, none on a healer or caster.
     - *Power.* As first built (six fights) 399 were cast and the casters ran dry: the Light Eldritch under 15% of
       its power 26% of the time where it had never been, the Sorcerer 53 to 71% against 23%. So an instant debuff
       loses half a point for each hundredth of power spent (`InstantDebuffPerPowerSpent`), the Sorcerer leans to
@@ -4212,7 +4223,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,956); three short evenings and ninety bot fights on the scrim copy (the third on the last
+  *Built; unit-tested (3,956); three short evenings and ninety-six bot fights on the scrim copy (the third on the last
   build, nine minutes: 18 guilds out, 91 deaths, no error after the world had loaded; a Necromancer, a Reaver, a
   Friar, four Thanes, three Wardens, three Valewalkers and two Mentalists among them, both Mentalists with a charmed
   pet, 13 stuns of the Light line and 4 area mezzes of an Eldritch cast; no Animist was drawn). Not installed in the play

@@ -529,8 +529,12 @@ namespace DOL.UnitTests
             Assert.That(PvpActionChoice.LeanOf(eCharacterClass.Wizard, PvpActionKind.Weaken, weights), Is.EqualTo(50));
             Assert.That(Cast(eCharacterClass.Wizard, Weaken(PvpBuffArchetype.Melee, kill: true, power: 70)), Is.True);
             Assert.That(Cast(eCharacterClass.Sorcerer, Weaken(PvpBuffArchetype.Melee, kill: true, power: 70)), Is.False, "its power is its group's mezzes");
-            // One that stops an enemy healer's cast is worth the power when little is left: it lands at once.
-            Assert.That(Cast(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, casting: true, power: 30)), Is.True);
+            // It stops no cast (the owner: "I am not sure it interrupt anyway"; it does not), so a healer that is casting adds
+            // nothing to it and it is not worth the last of a caster's power.
+            Assert.That(PvpActionChoice.Score(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, casting: true), weights),
+                Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, assigned: false), weights)));
+            Assert.That(Cast(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, casting: true, power: 80)), Is.True);
+            Assert.That(Cast(eCharacterClass.Wizard, Slow(PvpBuffArchetype.Healer, casting: true, power: 30)), Is.False);
             // One from a line it has barely trained is not on its bar.
             Assert.That(PvpActionChoice.InstantDebuffIsKept(spellLevel: 7, casterLevel: 50), Is.False);
             Assert.That(PvpActionChoice.InstantDebuffIsKept(28, 50), Is.True);

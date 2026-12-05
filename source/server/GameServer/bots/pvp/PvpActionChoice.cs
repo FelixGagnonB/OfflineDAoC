@@ -42,7 +42,13 @@ namespace DOL.GS
         /// instant stats decrease should use them. I don't remember seeing any").
         /// </summary>
         Weaken,
-        /// <summary>An instant debuff of dexterity (it slows a cast), on the kill target, or on an enemy healer or caster that is casting or is this bot's to interrupt.</summary>
+        /// <summary>
+        /// An instant debuff of dexterity, on the kill target, or on an enemy healer or caster that is casting or is this
+        /// bot's to keep from casting: its casts take a twelfth longer (a cast is 1/600 longer for each point of dexterity
+        /// lost, and these take 48 to 70). It stops no cast: the owner, 2026-12-05, "I am not sure it interrupt anyway",
+        /// and it does not (<c>StatDebuffECSEffect.TryDebuffInterrupt</c> is for a few listed spells; of 83 casts in
+        /// twelve bot fights that only such a debuff landed on, 67 were finished, as 82% of those nothing landed on).
+        /// </summary>
         Slow,
     }
 
@@ -201,6 +207,8 @@ namespace DOL.GS
         /// <summary>An instant debuff on the group's kill target, and on an enemy fighter that is on the group's healers and casters.</summary>
         public int InstantDebuffOnKillTarget { get; set; } = 20;
         public int InstantDebuffOnPursuer { get; set; } = 20;
+        /// <summary>An instant debuff of dexterity on an enemy healer or caster: longer casts are what it is for.</summary>
+        public int SlowOnCaster { get; set; } = 15;
         /// <summary>
         /// What an instant debuff loses for each hundredth of the caster's power that is spent: power is for its nukes, mezzes
         /// and heals first. Without it (six bot fights, 2026-12-05) the Light Eldritch cast 117 of them and was under 15% of
@@ -845,8 +853,7 @@ namespace DOL.GS
                 case PvpActionKind.Slow:
                     score += option.IsKill ? weights.InstantDebuffOnKillTarget : 0;
                     score += option.Pursuer || option.OnTrained ? weights.InstantDebuffOnPursuer : 0;
-                    // (One that lands on a healer or caster that is casting stops the cast, as any spell does: that is counted
-                    // below for every kind, and is worth the power when nothing else is.)
+                    score += option.Kind == PvpActionKind.Slow && soft ? weights.SlowOnCaster : 0;
                     score -= weights.InstantDebuffPerPowerSpent * (100 - option.PowerPercent);
                     break;
             }
@@ -865,7 +872,8 @@ namespace DOL.GS
                 score += weights.WalkEndsNearFighter * Math.Min(3, option.WalkDanger) - weights.WalkInsideEdgePerHundred * option.WalkInsideEdge / 100.0;
             if (option.IsAssigned)
                 score += weights.OnAssignedTarget;
-            if (soft && !option.Interrupted)
+            // (Not an instant debuff of what a body has: it stops no cast. PvpActionKind.Slow.)
+            if (soft && !option.Interrupted && option.Kind is not (PvpActionKind.Weaken or PvpActionKind.Slow))
                 score += weights.TargetIsFree + (option.Casting ? weights.InterruptsACast : 0);
             // (Not when every enemy is asleep: then there is nobody else to hit, and the option is not marked. SleepCounts.)
             if (option.Mezzed && !option.IsKill)
