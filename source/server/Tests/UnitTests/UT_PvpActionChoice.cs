@@ -410,6 +410,27 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void TheBodySorcererKillsWithTheCastersAndDoesNotMez()
+        {
+            // Mind Magic 4: its mez is of the fourth level. In three bot fights it was cast 94 times, 48 of them resisted,
+            // and the Sorcerer did 947 damage where the casters beside it did 13,000 to 36,000.
+            PvpBuild body = PvpBuildCatalog.Find("sorcerer-body");
+            Assert.That(PvpRoles.Of(body), Is.EqualTo(PvpRole.Assist));
+            Assert.That(PvpRoles.Of(PvpBuildCatalog.Find("sorcerer-mind")), Is.EqualTo(PvpRole.Control));
+            foreach (PvpActionKind kind in new[] { PvpActionKind.Mez, PvpActionKind.MezArea })
+            {
+                PvpOption mez = Option(kind, 3);
+                Assert.That(PvpActionChoice.WorthIt(mez, PvpActionChoice.Score(eCharacterClass.Sorcerer, mez, Weights, body.Id), Weights), Is.False);
+                Assert.That(PvpActionChoice.WorthIt(mez, PvpActionChoice.Score(eCharacterClass.Sorcerer, mez, Weights, "sorcerer-mind"), Weights), Is.True);
+            }
+            PvpOption damage = Option(PvpActionKind.Damage, 1);
+            Assert.That(PvpActionChoice.Score(eCharacterClass.Sorcerer, damage, Weights, body.Id),
+                Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Cabalist, damage, Weights)));
+            // No other build has a part that is not its class's or the staff Friar's.
+            Assert.That(PvpBuildCatalog.Builds.Where(build => build.Role != null).Select(build => build.Id), Is.EqualTo(new[] { "sorcerer-body" }));
+        }
+
+        [Test]
         public void WhoHealsFirstIsSetByBuildThenByClass()
         {
             Assert.That(Weights.HealsFirstBelowFor("healer-pac", eCharacterClass.Healer), Is.EqualTo(75));

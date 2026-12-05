@@ -86,8 +86,11 @@ namespace DOL.GS
                 L(Specs.Flexible, 50), L(Specs.Soulrending, 40), L(Specs.Shields, 32), L(Specs.Parry, 26)),
             Melee("reaver-soul", eCharacterClass.Reaver, eSpecType.OneHandAndShield, eObjectType.Flexible, eObjectType.GenericItem, false,
                 L(Specs.Soulrending, 50), L(Specs.Flexible, 44), L(Specs.Shields, 30), L(Specs.Parry, 18)),
-            Caster("sorcerer-body", eCharacterClass.Sorcerer, eSpecType.BodySorc,
-                L(Specs.Body_Magic, 44), L(Specs.Matter_Magic, 30), L(Specs.Mind_Magic, 4)),
+            // It kills with the casters (its part, and its leanings in PvpWeights.BuildLean): played as the class's
+            // controller it cast a mez of the fourth level 94 times in three bot fights, half of them resisted, and did
+            // 947 damage in all, where the other casters of its group did 13,000 to 36,000 (2026-12-04).
+            new PvpBuild("sorcerer-body", eCharacterClass.Sorcerer, eSpecType.BodySorc, eObjectType.Staff, eObjectType.GenericItem, false,
+                L(Specs.Body_Magic, 44), L(Specs.Matter_Magic, 30), L(Specs.Mind_Magic, 4)) { Role = PvpRole.Assist },
             Caster("theurgist-ice", eCharacterClass.Theurgist, eSpecType.IceTheur,
                 L(Specs.Cold_Magic, 44), L(Specs.Earth_Magic, 28), L(Specs.Wind_Magic, 12)),
             Melee("paladin-2h", eCharacterClass.Paladin, eSpecType.TwoHandHybrid, eObjectType.SlashingWeapon, eObjectType.TwoHandedWeapon, true,

@@ -29,7 +29,7 @@ namespace DOL.GS
         public const int CriticalHealthPercent = 35;
 
         /// <summary>A build's part: its class's, or the assist train for a healing class's fighting build (the staff Friar).</summary>
-        public static PvpRole Of(PvpBuild build) => build.Fights ? PvpRole.Assist : Of(build.Class);
+        public static PvpRole Of(PvpBuild build) => build.Role ?? (build.Fights ? PvpRole.Assist : Of(build.Class));
 
         public static PvpRole Of(eCharacterClass characterClass) => characterClass switch
         {

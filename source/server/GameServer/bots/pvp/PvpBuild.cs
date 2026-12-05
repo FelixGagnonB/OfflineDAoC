@@ -28,6 +28,12 @@ namespace DOL.GS
         /// </summary>
         public bool Fights { get; init; }
 
+        /// <summary>
+        /// The build's part in an 8v8 group when it is not its class's (PvpRoles.Of): a Sorcerer trained in Body Magic kills
+        /// with the casters; it does not put the enemy to sleep with a mez of the fourth level. Null: the class's part.
+        /// </summary>
+        public PvpRole? Role { get; init; }
+
         public PvpBuild(string id, eCharacterClass characterClass, eSpecType specType, eObjectType weaponOne,
             eObjectType weaponTwo, bool twoHanded, params PvpSpecLine[] lines)
         {

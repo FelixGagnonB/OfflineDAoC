@@ -3968,6 +3968,12 @@ kept; a way for a dead player to tell the group "just die".
     Regrowth 26, Parry 21 now. Both Wardens heal (33 and 38 heals finished in three fights) and fight on the kill
     target at about half a Hero's damage. Open, the owner's: whether the Nurture Warden should stand with the healers
     as the shield fighters do; Nurture 36 for the chant that pulses every eight seconds.
+  - **Body Sorcerer** (`sorcerer-body`, one of the second specs). It has Mind Magic 4 and was played as the class's
+    controller: in three bot fights it cast its mez of the fourth level 43 times (94 landings and resists, half of them
+    resists) and did 947 damage, where the casters beside it did 13,000 to 36,000. A build may now name its part in the
+    group (`PvpBuild.Role`) and it leans as a Cabalist does, with no mez (`PvpWeights.BuildLean`); its root and its
+    amnesia stay. The same three fights again: one mez cast, 27 lifedrains and 16 snaring blasts, 9,189 damage, no
+    death. The assistant's reading of one build, not asked for by the owner.
   - **Realm abilities.** The six classes and the Bonedancer have their own lists in
     `docs/DAoC-1.65-8v8-RA-Progressions-v3.md` (the assistant's, from what each may train here; the owner's to
     correct), checked against the game's data and written into the game by `pvp_ra_orders.py`. Until then each bought
@@ -3981,10 +3987,12 @@ kept; a way for a dead player to tell the group "just die".
     evening of 18 teams ran 14 minutes with no error, a Necromancer, a Reaver, a Thane and two Animists among them
     at the middle of the fighters' damage a minute.
 
-  *Built; unit-tested (3,942); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
+  *Built; unit-tested (3,943); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
   the play install and not played by the owner: there the guilds are drawn again the first time an evening begins on
   this build. Not done: the Animist's root turret and its resistance vents, a Necromancer comparison against an
-  opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).*
+  opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).
+  Seen and left: a group of Hibernia's second specs with two fighters lost three of three to Midgard's main group
+  without a kill, its Mana Enchanter casting 34 times in three fights.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built

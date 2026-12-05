@@ -151,6 +151,8 @@ namespace DOL.GS
         {
             ["healer-pac"] = new() { ["Mez"] = 15, ["MezArea"] = 15, ["Stun"] = 10, ["CureMez"] = 30 },
             ["healer-mend"] = new() { ["Mez"] = -30, ["MezArea"] = -30, ["Stun"] = -20 },
+            // The Body Sorcerer (Mind Magic 4): its damage as a Cabalist's, and no mez; its root and its amnesia as the class's.
+            ["sorcerer-body"] = new() { ["Mez"] = -200, ["MezArea"] = -200, ["Damage"] = 65 },
         };
 
         /// <summary>
@@ -520,6 +522,9 @@ namespace DOL.GS
                 // A class the file does not mention keeps its built-in leaning.
                 foreach ((string name, Dictionary<string, int> kinds) in new PvpWeights().ClassBase)
                     loaded.ClassBase.TryAdd(name, kinds);
+                // And a build it does not mention.
+                foreach ((string name, Dictionary<string, int> leans) in new PvpWeights().BuildLean)
+                    loaded.BuildLean.TryAdd(name, leans);
                 return (loaded, path);
             }
             catch (Exception exception)
