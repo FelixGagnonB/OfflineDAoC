@@ -17,7 +17,7 @@ import pvp_ra_check as check
 HERE = os.path.dirname(os.path.abspath(__file__))
 CODE = os.path.join(HERE, "..", "server", "GameServer", "bots", "pvp", "PvpRealmAbilities.cs")
 PAGE = os.path.join(HERE, "..", "..", "docs", "PVP-8V8-REALM-ABILITIES.md")
-REALM = {"Albion": ["Cleric", "Sorcerer", "Minstrel", "Theurgist", "Paladin", "Armsman", "Cabalist", "Mercenary", "Wizard", "Friar", "Reaver"],
+REALM = {"Albion": ["Cleric", "Sorcerer", "Minstrel", "Theurgist", "Paladin", "Armsman", "Cabalist", "Mercenary", "Wizard", "Friar", "Necromancer", "Reaver"],
          "Midgard": ["Healer", "Shaman", "Skald", "Runemaster", "Savage", "Berserker", "Warrior", "Spiritmaster", "Thane", "Bonedancer"],
          "Hibernia": ["Druid", "Bard", "Hero", "Blademaster", "Eldritch", "Enchanter", "Warden", "Champion", "Mentalist", "Valewalker", "Animist"]}
 

@@ -751,6 +751,41 @@ namespace DOL.AI.Brain
             return true;
         }
 
+        private long _pvpAuraTick;
+
+        private bool TryPvpAura()
+        {
+            long now = GameLoop.GameLoopTime;
+            if (PvpEnemies == null || now < _pvpAuraTick || PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee || Body.Spells == null)
+                return false;
+            _pvpAuraTick = now + 1_000;
+            Spell aura = Body.Spells
+                .Where(spell => spell is { SpellType: eSpellType.ArmorAbsorptionDebuff, CastTime: 0, Target: eSpellTarget.ENEMY, IsPulsing: true } &&
+                                spell.Range <= 0 && spell.Radius > 0 && spell.Level <= Body.Level)
+                .OrderByDescending(spell => spell.Level).FirstOrDefault();
+            if (aura == null)
+                return false;
+            ECSPulseEffect running = Body.effectListComponent.GetPulseEffects()
+                .FirstOrDefault(effect => !effect.IsEnding && !effect.IsEnded && effect.SpellHandler?.Spell?.ID == aura.ID);
+            int radius = aura.Radius;
+            List<GameLiving> near = PvpEnemies.Where(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, radius * 2)).ToList();
+            bool wanted = PvpActionChoice.AuraOn(running != null,
+                near.Count(enemy => !enemy.IsMezzed && Body.IsWithinRadius(enemy, radius)), near.Count(enemy => !enemy.IsMezzed),
+                near.Any(enemy => enemy.IsMezzed && Body.IsWithinRadius(enemy, radius + PvpActionChoice.AuraSleeperMargin)), Body.ManaPercent);
+            if (wanted == (running != null))
+                return false;
+            if (!wanted)
+            {
+                running.End();
+                PvpRecorder.Decision(BotBody, new { kind = "AuraOff", spell = aura.Name, score = 0 }, [], null);
+                return false;
+            }
+            if (Body.GetSkillDisabledDuration(aura) != 0 || Body.Mana < BotBody.PowerCost(aura) || !Body.CastSpell(aura, m_mobSpellLine))
+                return false;
+            PvpRecorder.Decision(BotBody, new { kind = "Aura", spell = aura.Name, score = 0 }, [], null);
+            return true;
+        }
+
         private static bool IsPvpResistDebuff(Spell spell) => spell.SpellType is eSpellType.BodyResistDebuff or eSpellType.SpiritResistDebuff or
             eSpellType.EnergyResistDebuff or eSpellType.HeatResistDebuff or eSpellType.ColdResistDebuff or eSpellType.MatterResistDebuff;
 
@@ -904,6 +939,9 @@ namespace DOL.AI.Brain
                 return true;
             // A fighter's instant area damage around itself, on enemy pets and on whoever stands with them (the Thane's).
             if (TryPvpInstantBlast())
+                return true;
+            // A fighter's aura on the enemies around it (the Reaver's), put out when a sleeper comes near.
+            if (TryPvpAura())
                 return true;
             // The target of the mez, stun or root it is casting has been dealt with or is immune now: stop, and choose again.
             if (midCast && weights.DropsAWastedControlCast && _pvpLastCast is { Radius: 0, CastTime: > 0 } running &&

@@ -487,6 +487,32 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AFightersAuraIsOnAmongAwakeEnemiesAndOutBesideASleeper()
+        {
+            // Put on with an awake enemy in it and power for it.
+            Assert.That(PvpActionChoice.AuraOn(onAlready: false, awakeEnemiesInIt: 1, awakeEnemiesNearIt: 1, sleeperNear: false, powerPercent: 60), Is.True);
+            Assert.That(PvpActionChoice.AuraOn(false, 0, 2, false, 60), Is.False);
+            Assert.That(PvpActionChoice.AuraOn(false, 2, 2, false, 20), Is.False);
+            // Kept on between two targets, and until its power is nearly gone.
+            Assert.That(PvpActionChoice.AuraOn(true, 0, 1, false, 15), Is.True);
+            Assert.That(PvpActionChoice.AuraOn(true, 0, 0, false, 60), Is.False);
+            Assert.That(PvpActionChoice.AuraOn(true, 2, 2, false, 5), Is.False);
+            // Never with a sleeper near.
+            Assert.That(PvpActionChoice.AuraOn(true, 3, 3, sleeperNear: true, 80), Is.False);
+            Assert.That(PvpActionChoice.AuraOn(false, 3, 3, true, 80), Is.False);
+        }
+
+        [Test]
+        public void AnEightVEightTanksChantGoesOnWhenItFights()
+        {
+            Assert.That(BotSongTwistPolicy.KeepsChantWithWeaponOut(pvpBot: true, eCharacterClass.Warden), Is.True);
+            Assert.That(BotSongTwistPolicy.KeepsChantWithWeaponOut(true, eCharacterClass.Paladin), Is.True);
+            // A song needs its instrument, and the other bots are as they were.
+            Assert.That(BotSongTwistPolicy.KeepsChantWithWeaponOut(true, eCharacterClass.Minstrel), Is.False);
+            Assert.That(BotSongTwistPolicy.KeepsChantWithWeaponOut(false, eCharacterClass.Warden), Is.False);
+        }
+
+        [Test]
         public void AFightersHasteIsForCombatOnly()
         {
             // fighter, target in reach, has it already, ready

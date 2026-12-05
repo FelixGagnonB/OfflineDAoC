@@ -572,6 +572,20 @@ namespace DOL.GS
         public static bool InstantBlastNow(int enemyPetsInIt, int awakeEnemiesInIt, bool sleeperInIt) =>
             !sleeperInIt && enemyPetsInIt + awakeEnemiesInIt >= 2;
 
+        /// <summary>How near a sleeping enemy may come to a fighter's aura before it is put out: its radius and this much more.</summary>
+        public const int AuraSleeperMargin = 150;
+
+        /// <summary>
+        /// Whether a fighter's pulsing aura on the enemies around it is on (the Reaver's Aura of the Inevitable: those within
+        /// 350 absorb 15% less, a pulse every ten seconds for 16 power). The owner, 2026-12-04: "you can do the reaver aura.
+        /// We can adjust after playing"; in seven bot fights the Reavers had never used any of their three. Put on with an
+        /// awake enemy in it and a quarter of its power; kept on while one is within twice its radius (a fighter between two
+        /// targets does not pay the eight seconds before it can be cast again) and a tenth of its power is left. Never with
+        /// a sleeping enemy near: a pulse that is resisted wakes it.
+        /// </summary>
+        public static bool AuraOn(bool onAlready, int awakeEnemiesInIt, int awakeEnemiesNearIt, bool sleeperNear, int powerPercent) =>
+            !sleeperNear && (onAlready ? awakeEnemiesNearIt > 0 && powerPercent >= 10 : awakeEnemiesInIt > 0 && powerPercent >= 25);
+
         /// <summary>
         /// How much an enemy near a healer with a trained weapon is work for that weapon, 0 for none: a pet that is
         /// on its group first (one that walks: not a turret, which is where its owner put it, nor a bomber, which is

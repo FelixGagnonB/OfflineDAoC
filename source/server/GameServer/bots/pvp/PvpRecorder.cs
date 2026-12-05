@@ -206,6 +206,8 @@ namespace DOL.GS
                 res = ad.AttackResult.ToString(), type = ad.AttackType.ToString(), dmg = ad.Damage, crit = ad.CriticalDamage,
                 resisted = ad.Modifier, spell = ad.SpellHandler?.Spell?.Name, st = ad.SpellHandler?.Spell?.SpellType.ToString(),
                 style = ad.Style?.Name,
+                // A swing a bladeturn took: the game calls it a miss, with a miss chance of 100 (AttackComponent).
+                turned = ad.AttackResult == eAttackResult.Missed && ad.MissChance >= 100 ? true : (bool?)null,
                 // A guarded attack lands on the guard's shield: who it was meant for.
                 guardFor = ad.OriginalTarget != null && ad.OriginalTarget != ad.Target ? recording.Who(ad.OriginalTarget).Name : null,
             });

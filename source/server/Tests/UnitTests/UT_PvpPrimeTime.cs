@@ -516,6 +516,62 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void EveryNewClassIsInACompositionTheDecentAndStrongTeamsDraw()
+        {
+            HashSet<eCharacterClass> fielded = PvpBuildCatalog.PoolVariants.SelectMany(group => group.BuildIds)
+                .Select(id => PvpBuildCatalog.Find(id).Class).ToHashSet();
+            foreach (eCharacterClass added in new[] { eCharacterClass.Friar, eCharacterClass.Necromancer, eCharacterClass.Reaver, eCharacterClass.Thane,
+                         eCharacterClass.Animist, eCharacterClass.Valewalker })
+                Assert.That(fielded, Does.Contain(added));
+        }
+
+        [Test]
+        public void AKeptTeamOfAnOlderCatalogueDrawsItsEightAgainOnce()
+        {
+            List<string> main = PvpBuildCatalog.Groups.First(group => group.Realm == eRealm.Midgard).BuildIds.ToList();
+            List<string> old = ["healer-pac", "shaman-aug", "skald", "savage", "savage", "warrior", "warrior", "runemaster-rune"];
+            var kept = new List<PvpGuildTeam>
+            {
+                new("mid-elite", "Elite", "Midgard", "Elite", main.ToList(), 70, Evenings: 4, Kills: 30),
+                new("mid-bad", "Bad", "Midgard", "Bad", old.ToList(), 1, Evenings: 9, Deaths: 80),
+                new("mid-new", "New", "Midgard", "Bad", old.ToList(), 1, Composed: PvpTeamPool.CompositionVersion),
+            };
+            List<PvpGuildTeam> drawn = PvpTeamPool.Recomposed(kept, new Random(3));
+            Assert.That(drawn.Select(team => team.Composed), Has.All.EqualTo(PvpTeamPool.CompositionVersion));
+            // The elite team keeps the main group; a team of this catalogue is left alone; what a team has done is kept.
+            Assert.That(drawn[0].Builds, Is.EqualTo(main));
+            Assert.That(drawn[2].Builds, Is.EqualTo(old));
+            Assert.That(drawn[1].Builds, Has.Count.EqualTo(8).And.Not.EqualTo(old));
+            Assert.That((drawn[1].Guild, drawn[1].Kind, drawn[1].Evenings, drawn[1].Deaths), Is.EqualTo(("Bad", "Bad", 9, 80)));
+            // Once: drawn again, nothing changes.
+            Assert.That(PvpTeamPool.Recomposed(drawn, new Random(4)).Select(team => string.Join(",", team.Builds)),
+                Is.EqualTo(drawn.Select(team => string.Join(",", team.Builds))));
+            // Over many bad teams the new classes come out.
+            HashSet<string> seen = Enumerable.Range(0, 60).SelectMany(seed => PvpTeamPool.Recomposed([kept[1]], new Random(seed))[0].Builds).ToHashSet();
+            Assert.That(seen, Does.Contain("thane-storm").Or.Contain("thane-hammer").Or.Contain("thane-axe"));
+        }
+
+        [Test]
+        public void AMemberWhoseBuildChangedKeepsItsNameAndWhatItEarned()
+        {
+            List<string> before = ["healer-pac", "savage", "savage", "warrior"];
+            List<string> after = ["healer-pac", "thane-storm", "savage", "thane-storm"];
+            var roster = new List<PvpRosterEntry>
+            {
+                new("healer-pac", 0, "Asta", 1, 900), new("savage", 0, "Bjorn", 0, 500), new("savage", 1, "Dag", 0, 700), new("warrior", 0, "Egil", 0, 300),
+            };
+            List<PvpRosterEntry> moved = PvpRoster.Moved(roster, before, after);
+            Assert.That(moved, Has.Count.EqualTo(4));
+            // Those whose build is still there are who they were; the others take the new places in order.
+            Assert.That(PvpRoster.Find(moved, "healer-pac", 0), Is.EqualTo(roster[0]));
+            Assert.That(PvpRoster.Find(moved, "savage", 0), Is.EqualTo(roster[1]));
+            Assert.That(PvpRoster.Find(moved, "thane-storm", 0), Is.EqualTo(new PvpRosterEntry("thane-storm", 0, "Dag", 0, 700)));
+            Assert.That(PvpRoster.Find(moved, "thane-storm", 1), Is.EqualTo(new PvpRosterEntry("thane-storm", 1, "Egil", 0, 300)));
+            // A member that was never out has no entry, and gets none.
+            Assert.That(PvpRoster.Moved(roster.Take(1).ToList(), before, after), Has.Count.EqualTo(1));
+        }
+
+        [Test]
         public void ARealmThatIsBehindGetsAStrongerTeamInThePlaceOfOneThatLoggedOff()
         {
             // The owner, 2026-11-30: "if an elite team are dominating, when one of the realm log off, another elite team would join".

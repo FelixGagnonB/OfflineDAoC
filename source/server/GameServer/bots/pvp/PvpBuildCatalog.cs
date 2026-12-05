@@ -198,8 +198,10 @@ namespace DOL.GS
                 L(Specs.Void, 46), L(Specs.Mana, 24), L(Specs.Light, 14)),
             Caster("enchanter-mana", eCharacterClass.Enchanter, eSpecType.ManaEnchanter,
                 L(Specs.Mana, 45), L(Specs.Enchantments, 28), L(Specs.Light, 8)),
+            // Nurture 26 for the bladeturn chant (Nature's Guard, every ten seconds on the whole group): with Nurture 20, until
+            // 2026-12-04, the fighting Warden had none, and that chant is what a group brings a Warden for.
             Melee("warden-battle", eCharacterClass.Warden, eSpecType.BattleWarden, eObjectType.Blades, eObjectType.GenericItem, false,
-                L(Specs.Blades, 50), L(Specs.Regrowth, 30), L(Specs.Nurture, 20), L(Specs.Parry, 18)),
+                L(Specs.Blades, 50), L(Specs.Nurture, 26), L(Specs.Regrowth, 26), L(Specs.Parry, 21)),
             Melee("champion-shield", eCharacterClass.Champion, eSpecType.OneHandAndShield, eObjectType.Blades, eObjectType.GenericItem, false,
                 L(Specs.Valor, 50), L(Specs.Blades, 44), L(Specs.Shields, 30), L(Specs.Parry, 20)),
             Caster("mentalist-mind", eCharacterClass.Mentalist, eSpecType.MentaMenta,
@@ -272,6 +274,22 @@ namespace DOL.GS
                 ["druid-regrowth", "druid-nurture", "bard", "hero", "champion", "blademaster", "eldritch-light", "enchanter-light"]),
             new("hib-warden", eRealm.Hibernia,
                 ["druid-regrowth", "druid-nurture", "bard", "hero", "warden", "blademaster", "eldritch-light", "mentalist-light"]),
+            // 2026-12-04, the owner: "make sure the bot team can use these classes". The six classes that came with the second specs,
+            // each in the place of one damage dealer of its realm's main group.
+            new("alb-reaver", eRealm.Albion,
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "paladin", "reaver-flex", "cabalist-tri"]),
+            new("alb-friar", eRealm.Albion,
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "friar-staff", "paladin", "armsman-polearm", "cabalist-tri"]),
+            new("alb-necro", eRealm.Albion,
+                ["cleric-rejuv", "cleric-enhance", "sorcerer-mind", "minstrel", "theurgist-air", "paladin", "armsman-polearm", "necromancer-sight"]),
+            new("mid-thane", eRealm.Midgard,
+                ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "thane-storm", "savage", "warrior"]),
+            new("mid-thane2", eRealm.Midgard,
+                ["healer-pac", "healer-mend", "shaman-aug", "skald", "runemaster-rune", "thane-hammer", "savage", "berserker"]),
+            new("hib-animist", eRealm.Hibernia,
+                ["druid-regrowth", "druid-nurture", "bard", "hero", "blademaster", "blademaster", "eldritch-light", "animist-creeping"]),
+            new("hib-vale", eRealm.Hibernia,
+                ["druid-regrowth", "druid-nurture", "bard", "hero", "valewalker-scythe", "blademaster", "eldritch-light", "enchanter-light"]),
         ];
 
         private static readonly Dictionary<string, PvpBuild> _byId =

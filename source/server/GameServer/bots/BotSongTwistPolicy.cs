@@ -120,6 +120,17 @@ namespace DOL.GS
                 (!pending || IsMobileSong(living, requested));
         }
 
+        /// <summary>
+        /// Whether a bot's chant goes on when it turns to its weapon (BotBrain.StopTwistedSong, called when it is struck in
+        /// melee or has no power left to attack with). That stop was written for the songs, which need an instrument in the
+        /// hand; a Paladin's or a Warden's chant needs none. In three 8v8 bot fights of 2026-12-04 the Warden cast its
+        /// bladeturn chant 27 times, every 16 to 20 seconds, where one cast lasts until it has no power: each time it was
+        /// struck the chant was ended, and it could not be cast again for sixteen seconds. For 8v8 bots only: the others
+        /// were not watched.
+        /// </summary>
+        public static bool KeepsChantWithWeaponOut(bool pvpBot, eCharacterClass characterClass) =>
+            pvpBot && characterClass is eCharacterClass.Paladin or eCharacterClass.Warden;
+
         public static eSpellType WardenAnchor(bool traveling, bool combat, bool grouped, bool hasBladeturn)
         {
             if (traveling && !combat) return eSpellType.SpeedEnhancement;

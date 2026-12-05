@@ -2479,6 +2479,9 @@ namespace DOL.AI.Brain
         {
             if (Body == null)
                 return;
+            if (BotBody?.CharacterClass != null &&
+                BotSongTwistPolicy.KeepsChantWithWeaponOut(BotBody.IsPvpBot, (eCharacterClass)BotBody.CharacterClass.ID))
+                return;
 
             // End the maintained pulse, not the short-duration child buffs it
             // already applied. Scanning also adopts/corrects a song that was

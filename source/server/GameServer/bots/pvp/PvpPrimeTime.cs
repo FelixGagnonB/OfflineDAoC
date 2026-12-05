@@ -114,8 +114,9 @@ namespace DOL.GS
     /// </summary>
     /// <param name="SeedLevel">The realm level its members had on their first evening; what they earn comes on top.</param>
     /// <param name="WipedByPlayer">How often the player's group has wiped it, over all evenings; and how often it was in the fight that wiped the player's.</param>
+    /// <param name="Composed">The catalogue its eight were drawn from (PvpTeamPool.CompositionVersion); 0 for a team kept from before there was one.</param>
     public sealed record PvpGuildTeam(string Id, string Guild, string Realm, string Kind, List<string> Builds, int SeedLevel,
-        int Evenings = 0, int Fights = 0, int Kills = 0, int Deaths = 0, int Wipes = 0, int WipedByPlayer = 0, int WipedPlayer = 0)
+        int Evenings = 0, int Fights = 0, int Kills = 0, int Deaths = 0, int Wipes = 0, int WipedByPlayer = 0, int WipedPlayer = 0, int Composed = 0)
     {
         public eRealm ToRealm() => Enum.TryParse(Realm, true, out eRealm realm) ? realm : eRealm.None;
         public PvpTeamProfile ToProfile() => PvpTeamProfile.Of(Kind);
@@ -293,6 +294,25 @@ namespace DOL.GS
             return builds;
         }
 
+        /// <summary>
+        /// Which catalogue the teams are drawn from. A guild's eight are kept from evening to evening, so a pool made before a
+        /// class had a build never fields it: the owner's world of 108 guilds, on 2026-12-04, had the 29 builds of its making and
+        /// none of the 37 added since (the owner: "make sure the bot team can use these classes"; and of 2026-11-30, composition
+        /// variety). When this number is raised, every kept team that is not on its realm's main group draws its eight again by
+        /// its kind's rule (<see cref="Recomposed"/>), once; its members keep their names and what they have earned
+        /// (PvpRoster.Moved). 1: the second specs and the Friar, Necromancer, Reaver, Thane, Animist and Valewalker.
+        /// </summary>
+        public const int CompositionVersion = 1;
+
+        /// <summary>The teams with those of an older catalogue drawn again: the elite teams and the hunters keep the main group, the others draw by their kind's rule. Nothing is written.</summary>
+        public static List<PvpGuildTeam> Recomposed(IEnumerable<PvpGuildTeam> teams, Random random) =>
+            teams.Select(team => team.Composed >= CompositionVersion ? team : team with
+            {
+                Composed = CompositionVersion,
+                Builds = team.ToProfile().Lineup == PvpLineup.Meta || !Realms.Contains(team.ToRealm())
+                    ? team.Builds : Compose(team.ToRealm(), team.ToProfile().Lineup, random),
+            }).ToList();
+
         /// <summary>A short id for a guild's team: the realm and the letters of its name ("hib-thewildhunt").</summary>
         public static string IdOf(eRealm realm, string guild) =>
             (realm switch { eRealm.Albion => "alb-", eRealm.Midgard => "mid-", _ => "hib-" }) +
@@ -315,7 +335,8 @@ namespace DOL.GS
                 {
                     PvpTeamProfile profile = PvpTeamProfile.Of(kinds[index]);
                     teams.Add(new PvpGuildTeam(IdOf(realm, names[index]), names[index], PvpRoam.NameOf(realm), profile.Kind.ToString(),
-                        Compose(realm, profile.Lineup, random), fromTheBottom ? 1 : random.Next(profile.MinRealmLevel, profile.MaxRealmLevel + 1)));
+                        Compose(realm, profile.Lineup, random), fromTheBottom ? 1 : random.Next(profile.MinRealmLevel, profile.MaxRealmLevel + 1),
+                        Composed: CompositionVersion));
                 }
             }
             return teams;
@@ -475,6 +496,21 @@ namespace DOL.GS
             lock (Gate)
             {
                 List<PvpGuildTeam> teams = Load(folder, pool);
+                if (teams.Any(team => team.Composed < CompositionVersion))
+                {
+                    List<PvpGuildTeam> drawn = Recomposed(teams, random);
+                    for (int index = 0; index < teams.Count; index++)
+                    {
+                        if (teams[index].Builds.SequenceEqual(drawn[index].Builds, StringComparer.OrdinalIgnoreCase))
+                            continue;
+                        string roster = PvpRealmPoints.EnemyRoster(pool ?? World, teams[index].Id);
+                        List<PvpRosterEntry> members = PvpRoster.Load(folder, roster);
+                        if (members.Count > 0)
+                            PvpRoster.Save(folder, roster, PvpRoster.Moved(members, teams[index].Builds, drawn[index].Builds));
+                    }
+                    teams = drawn;
+                    Save(folder, pool, teams);
+                }
                 int missing = Realms.Max(realm => Math.Min(perRealm, MostPerRealm) - teams.Count(team => team.ToRealm() == realm));
                 if (missing <= 0)
                     return teams;

@@ -224,6 +224,16 @@ namespace DOL.GS
                 ("MasteryOfConcentration", 1), ("RagingPower", 1), ("MasteryOfMagery", 2), ("WildPower", 2), ("EmptyMind", 1), ("Serenity", 2),
                 ("Toughness", 2), ("EmptyMind", 2), ("AugCon", 2), ("AugDex", 2), ("Toughness", 3), ("Serenity", 3), ("WildPower", 3),
                 ("AugAcuity", 4), ("WildPower", 4), ("MasteryOfMagery", 4)),
+            // Animist -- turrets / lifedrain / root
+            [eCharacterClass.Animist] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("AugAcuity", 3), ("MasteryOfConcentration", 1),
+                ("RagingPower", 1), ("Serenity", 2), ("MasteryOfMagery", 2), ("WildPower", 2), ("EmptyMind", 1), ("Toughness", 2), ("Serenity", 3),
+                ("MasteryOfMagery", 3), ("EmptyMind", 2), ("AugCon", 2), ("AugDex", 2), ("Toughness", 3), ("WildPower", 3), ("AugAcuity", 4),
+                ("WildPower", 4), ("MasteryOfMagery", 4)),
+            // Valewalker -- assist (scythe)
+            [eCharacterClass.Valewalker] = Order(("Tireless", 1), ("Purge", 1), ("DeterminationHybrid", 3), ("AugStr", 2), ("AugDex", 2),
+                ("MasteryOfPain", 2), ("FirstAid", 2), ("IgnorePain", 1), ("AugCon", 2), ("Toughness", 2), ("MasteryOfParrying", 2), ("AugStr", 3),
+                ("MasteryOfPain", 3), ("AugDex", 3), ("Toughness", 3), ("MCL", 2), ("AugCon", 3), ("MasteryOfPain", 4), ("AugStr", 4),
+                ("Toughness", 4)),
             // Cleric -- primary healer (Rejuvenation) / buffer (Enhancement)
             [eCharacterClass.Cleric] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("AugAcuity", 3), ("MasteryOfConcentration", 1),
                 ("BatteryOfLife", 1), ("BunkerOfFaith", 1), ("RagingPower", 1), ("WildHealing", 2), ("MasteryOfHealing", 2), ("Serenity", 2),
@@ -265,6 +275,21 @@ namespace DOL.GS
                 ("RagingPower", 1), ("MasteryOfMagery", 2), ("WildPower", 2), ("EmptyMind", 1), ("Serenity", 2), ("Toughness", 2),
                 ("MasteryOfMagery", 3), ("EmptyMind", 2), ("AugCon", 2), ("AugDex", 2), ("Toughness", 3), ("Serenity", 3), ("WildPower", 3),
                 ("AugAcuity", 4), ("WildPower", 4), ("MasteryOfMagery", 4)),
+            // Friar -- staff fighter / secondary heal
+            [eCharacterClass.Friar] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("FirstAid", 2), ("IgnorePain", 1), ("AugCon", 3),
+                ("ArmorOfFaith", 1), ("AugDex", 2), ("MasteryOfPain", 2), ("AugAcuity", 2), ("MasteryOfHealing", 2), ("RagingPower", 1),
+                ("Toughness", 2), ("MasteryOfParrying", 2), ("ArmorOfFaith", 2), ("AugDex", 3), ("MasteryOfPain", 3), ("Toughness", 3),
+                ("Serenity", 2), ("MasteryOfHealing", 3), ("AugCon", 4)),
+            // Necromancer -- servant: lifedrain / power drain / debuffs
+            [eCharacterClass.Necromancer] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("RagingPower", 1), ("AugAcuity", 2), ("Serenity", 2),
+                ("WildPower", 2), ("WildMinion", 2), ("MasteryOfMagery", 2), ("AugAcuity", 3), ("Serenity", 3), ("WildPower", 3), ("WildMinion", 3),
+                ("Toughness", 2), ("AugCon", 2), ("MasteryOfMagery", 3), ("Toughness", 3), ("AugAcuity", 4), ("WildPower", 4),
+                ("MasteryOfMagery", 4)),
+            // Reaver -- assist (flexible and shield) / instant drains
+            [eCharacterClass.Reaver] = Order(("Tireless", 1), ("Purge", 1), ("DeterminationHybrid", 3), ("AugStr", 2), ("AugDex", 2),
+                ("MasteryOfPain", 2), ("AugCon", 3), ("ArmorOfFaith", 1), ("Toughness", 2), ("FirstAid", 2), ("IgnorePain", 1), ("AugAcuity", 2),
+                ("Serenity", 2), ("MasteryOfBlocking", 2), ("AugStr", 3), ("MasteryOfPain", 3), ("AugDex", 3), ("Toughness", 3), ("ArmorOfFaith", 2),
+                ("AugCon", 4)),
             // Healer -- main healer (Mending) / control-leaning (Pacification)
             [eCharacterClass.Healer] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("PerfectRecovery", 1), ("AugAcuity", 3),
                 ("MasteryOfConcentration", 1), ("BatteryOfLife", 1), ("RagingPower", 1), ("WildHealing", 2), ("MasteryOfHealing", 2),
@@ -304,7 +329,12 @@ namespace DOL.GS
                 ("RagingPower", 1), ("EmptyMind", 1), ("MasteryOfMagery", 2), ("WildPower", 2), ("Serenity", 2), ("Toughness", 2),
                 ("MasteryOfMagery", 3), ("EmptyMind", 2), ("AugCon", 2), ("AugDex", 2), ("Toughness", 3), ("Serenity", 3), ("WildPower", 3),
                 ("AugAcuity", 4), ("WildPower", 4), ("MasteryOfMagery", 4)),
-            // Bonedancer -- the Spiritmaster's order (mid-bd, 2026-11-26)
+            // Thane -- assist (shield) / instant and cast lightning
+            [eCharacterClass.Thane] = Order(("Tireless", 1), ("Purge", 1), ("DeterminationHybrid", 3), ("MCL", 2), ("AugStr", 2), ("AugDex", 2),
+                ("MasteryOfPain", 2), ("AugAcuity", 2), ("Serenity", 2), ("AugCon", 3), ("ArmorOfFaith", 1), ("Toughness", 2), ("FirstAid", 2),
+                ("IgnorePain", 1), ("AugStr", 3), ("MasteryOfPain", 3), ("AugDex", 3), ("Toughness", 3), ("MasteryOfBlocking", 2),
+                ("ArmorOfFaith", 2)),
+            // Bonedancer -- pets / lifedrain (the Spiritmaster's order)
             [eCharacterClass.Bonedancer] = Order(("Purge", 1), ("Tireless", 1), ("MCL", 2), ("AugAcuity", 3), ("MasteryOfConcentration", 1),
                 ("RagingPower", 1), ("EmptyMind", 1), ("MasteryOfMagery", 2), ("WildPower", 2), ("Serenity", 2), ("Toughness", 2),
                 ("MasteryOfMagery", 3), ("EmptyMind", 2), ("AugCon", 2), ("AugDex", 2), ("Toughness", 3), ("Serenity", 3), ("WildPower", 3),
@@ -312,28 +342,10 @@ namespace DOL.GS
         };
         // </orders>
 
-        /// <summary>
-        /// The classes that came to the catalogue with the second specs (2026-11-30) and have no list of the owner's yet: each buys what
-        /// the nearest class of its realm does, until the owner writes its own (docs/DAoC-1.65-8v8-RA-Progressions-v3.md, then
-        /// source/tools/pvp_ra_orders.py).
-        /// </summary>
-        private static readonly Dictionary<eCharacterClass, eCharacterClass> Borrowed = new()
-        {
-            [eCharacterClass.Friar] = eCharacterClass.Cleric,
-            [eCharacterClass.Necromancer] = eCharacterClass.Wizard,
-            [eCharacterClass.Reaver] = eCharacterClass.Champion,
-            [eCharacterClass.Thane] = eCharacterClass.Champion,
-            [eCharacterClass.Animist] = eCharacterClass.Eldritch,
-            [eCharacterClass.Valewalker] = eCharacterClass.Warden,
-        };
-
         /// <summary>What a class buys first; a class without an order keeps the one every 8v8 bot had.</summary>
         public static IReadOnlyList<Step> OrderOf(int classId)
         {
-            var characterClass = (eCharacterClass)classId;
-            if (!Orders.TryGetValue(characterClass, out Step[] order) && Borrowed.TryGetValue(characterClass, out eCharacterClass nearest))
-                Orders.TryGetValue(nearest, out order);
-            return order ?? AutonomousBotRealmAbilities.PvpFirst;
+            return Orders.TryGetValue((eCharacterClass)classId, out Step[] order) ? order : AutonomousBotRealmAbilities.PvpFirst;
         }
 
         /// <summary>How long after one member has used an ability for the whole group the others keep theirs (PvpRealmAbilityWeights.GroupPurgeApartSeconds); 0 for an ability of one's own.</summary>

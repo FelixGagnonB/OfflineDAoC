@@ -90,7 +90,7 @@ PRESSED = {A + k for k in ("Purge", "PurgeReduced", "IgnorePainTank", "IgnorePai
                            "AmelioratingMelodies", "MasteryOfConcentration", "AvoidPain", "ArmorOfFaith", "EmptyMind", "MCL", "RagingPower")}
 
 CLASS_ID = {"Cleric": 6, "Sorcerer": 8, "Minstrel": 4, "Theurgist": 5, "Paladin": 1, "Armsman": 2, "Cabalist": 13, "Mercenary": 11, "Wizard": 7,
-            "Friar": 10, "Reaver": 19, "Healer": 26, "Shaman": 28, "Skald": 24, "Runemaster": 29, "Savage": 32, "Berserker": 31, "Warrior": 22,
+            "Friar": 10, "Necromancer": 12, "Reaver": 19, "Healer": 26, "Shaman": 28, "Skald": 24, "Runemaster": 29, "Savage": 32, "Berserker": 31, "Warrior": 22,
             "Spiritmaster": 27, "Thane": 21, "Bonedancer": 30, "Druid": 47, "Bard": 48, "Hero": 44, "Blademaster": 43, "Eldritch": 40,
             "Enchanter": 41, "Warden": 46, "Champion": 45, "Mentalist": 42, "Valewalker": 56, "Animist": 55}
 

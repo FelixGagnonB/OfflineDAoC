@@ -3951,14 +3951,40 @@ kept; a way for a dead player to tell the group "just die".
     stays where it was planted, no taunt turret and none of a line it has hardly trained. Damage over three bot fights:
     Creeping 11,006 to 30,767, Verdant 5,465 to 30,001.
   - **Reaver.** With a Paladin in its group it has endurance for a style on every swing (62% in the middle; about 10%
-    without one). Its three pulsing auras are not used: a resisted pulse wakes a sleeper. Open.
+    without one). Of its three pulsing auras it uses the one that lowers absorption (the owner: "you can do the reaver
+    aura. We can adjust after playing"): on with an awake enemy within its 350, kept on while one is within 700 and a
+    tenth of its power is left, out with a sleeping enemy within 500 (`PvpActionChoice.AuraOn`). Three bot fights, two
+    Reavers: put on 20 times, 73 pulses on an enemy (60 landed), nobody woken by it. What it adds to the group's damage
+    is not measured. The damage aura and the one against melee damage are not used.
   - **Thane.** Its instant area damage (Thunder Roar) once it strikes two enemies or pets and no sleeper (the owner: it
     "could help to kill theurgist pets"): 40 casts in three bot fights, 79 hits (19 on pets), 3,054 damage, nobody woken.
     A hit does about half of what its instant Ram does, for the same power; the Thanes' damage a fight did not change.
+  - **Warden.** The owner, 2026-12-04: "There's still 1 class we did not review. The Warden. It's a tricky one". In three
+    bot fights the Warden cast its bladeturn chant 27 times, every 16 to 20 seconds: each time it was struck in melee
+    the chant was ended (a stop written for songs, which need an instrument), and it cannot be cast again for sixteen
+    seconds. An 8v8 Paladin's or Warden's chant now goes on (`BotSongTwistPolicy.KeepsChantWithWeaponOut`): one cast a
+    fight, and 18, 26 and 25 of the enemy's swings in three fights taken by a bladeturn (about one in six; the
+    recording marks them `turned`). The fighting build (`warden-battle`) had Nurture 20 and no such chant: Nurture 26,
+    Regrowth 26, Parry 21 now. Both Wardens heal (33 and 38 heals finished in three fights) and fight on the kill
+    target at about half a Hero's damage. Open, the owner's: whether the Nurture Warden should stand with the healers
+    as the shield fighters do; Nurture 36 for the chant that pulses every eight seconds.
+  - **Realm abilities.** The six classes and the Bonedancer have their own lists in
+    `docs/DAoC-1.65-8v8-RA-Progressions-v3.md` (the assistant's, from what each may train here; the owner's to
+    correct), checked against the game's data and written into the game by `pvp_ra_orders.py`. Until then each bought
+    another class's list, with steps it cannot train (a Reaver has no Avoid Pain, a Valewalker no Armor of Faith).
+  - **Guild teams.** A guild keeps its eight from evening to evening, so the 108 guilds of the world, made before these
+    builds, fielded none of them. Seven more compositions for the decent and strong teams, one for each new class
+    (`PvpBuildCatalog.PoolVariants`); and once, when the catalogue's number is raised
+    (`PvpTeamPool.CompositionVersion`), every kept team that is not on its realm's main group draws its eight again by
+    its kind's rule, its members keeping their names and realm points (`PvpRoster.Moved`). On the scrim copy's world:
+    71 of 108 teams drawn again, 51 with a new class, all 71 rosters with the same names and points as before; an
+    evening of 18 teams ran 14 minutes with no error, a Necromancer, a Reaver, a Thane and two Animists among them
+    at the middle of the fighters' damage a minute.
 
-  *Built; unit-tested (3,937); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
-  the play install and not played by the owner. Not done: realm ability orders of the six new classes, the Animist's root
-  turret and its resistance vents, a Necromancer comparison against an opponent that did not change.*
+  *Built; unit-tested (3,942); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
+  the play install and not played by the owner: there the guilds are drawn again the first time an evening begins on
+  this build. Not done: the Animist's root turret and its resistance vents, a Necromancer comparison against an
+  opponent that did not change, a Friar, Valewalker or Warden seen in a guild team (none was drawn in the evening).*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
