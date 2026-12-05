@@ -4090,6 +4090,14 @@ kept; a way for a dead player to tell the group "just die".
     vents gone as well (1,315, 637 and 575). No sleeping enemy was woken by a turret in any of the twelve. Not
     watched by the owner; a group that falls back leaves its turrets behind (an enemy in reach about half the time,
     wherever they were put), and nothing was done about that.
+    **Sleepers, the game's way.** As first built a damage turret left a sleeping enemy alone. The owner, the same
+    day: "What's the default behavior? I prefer to stay true to daoc behavior than modifying it." In the game a
+    fire-and-forget turret shoots whoever is in its reach by chance, players and pets alike, asleep or not
+    (`TurretFNFBrain`), and so it does again: the rule that keeps a bot's attack off a sleeping enemy no longer holds
+    for it (`BotPvpCrowdControl.Protected`). The main turret is its owner's to command and is not sent at a sleeper.
+    Four bot fights after: one enemy woken by a turret (one in the four before), the group's mezzes landed 22 (25 and
+    21), the Animist's damage 3,155 a minute. A turret is left where it was planted when its group kites, as in the
+    game.
   - **The Mentalist.** The owner, 2026-12-05: "Let's finish animist then we can work on Mentalist. It's also a tricky
     one." What was found and set right, before the owner has said how the class is to play:
     a caster took the nuke of the **highest level**, and for the three Hibernian casters of the Light line that is the

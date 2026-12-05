@@ -19,23 +19,28 @@ namespace DOL.UnitTests
         private static readonly PvpKiteWeights Weights = new();
 
         [Test]
-        public void ATurretShootsOnlyAtAnEnemyInItsReachThatIsAwake()
+        public void ATurretShootsOnlyAtAnEnemyInItsReach()
         {
             // In four bot fights of 2026-12-05, 253 of a damage turret's 331 shots and 415 of the main turret's 460 never began:
             // their target was out of the turret's reach.
             static PvpTurretView View(int distance, bool asleep = false, bool kill = false, bool pet = false, bool has = false) => new(distance, asleep, kill, pet, has);
             Func<int, int> first = _ => 0, last = count => count - 1;
-            // Nobody in reach, or only somebody asleep: no shot.
+            // Nobody in reach: no shot. The main turret, which its owner commands, is not sent at a sleeper; a damage turret,
+            // which nobody commands, shoots it as the game has it (the owner, 2026-12-05: "I prefer to stay true to daoc
+            // behavior than modifying it").
+            Assert.That(PvpTurret.Choose([View(1_200), View(1_400)], 1_000, true, first), Is.EqualTo(-1));
+            Assert.That(PvpTurret.Choose([View(1_200), View(1_400)], 1_000, false, first), Is.EqualTo(-1));
             Assert.That(PvpTurret.Choose([View(1_200), View(400, asleep: true)], 1_000, true, first), Is.EqualTo(-1));
-            Assert.That(PvpTurret.Choose([View(1_200), View(400, asleep: true)], 1_000, false, first), Is.EqualTo(-1));
+            Assert.That(PvpTurret.Choose([View(1_200), View(400, asleep: true)], 1_000, false, first), Is.EqualTo(1));
             // The main turret: the group's kill target when it is in reach, otherwise the nearest member, before a pet.
             Assert.That(PvpTurret.Choose([View(300), View(900, kill: true), View(100, pet: true)], 1_000, true, first), Is.EqualTo(1));
             Assert.That(PvpTurret.Choose([View(700), View(1_400, kill: true), View(100, pet: true), View(500)], 1_000, true, first), Is.EqualTo(3));
             Assert.That(PvpTurret.Choose([View(1_400, kill: true), View(600, pet: true)], 1_000, true, first), Is.EqualTo(1));
-            // A damage turret: one of the members in its reach by chance, whatever the kill target; one without its effect first.
+            // A damage turret: one of those in its reach by chance, members and pets alike, whatever the kill target; one
+            // without its effect first.
             PvpTurretView[] three = [View(300, kill: true), View(1_100), View(800), View(900, pet: true)];
             Assert.That(PvpTurret.Choose(three, 1_000, false, first), Is.EqualTo(0));
-            Assert.That(PvpTurret.Choose(three, 1_000, false, last), Is.EqualTo(2));
+            Assert.That(PvpTurret.Choose(three, 1_000, false, last), Is.EqualTo(3));
             Assert.That(PvpTurret.Choose([View(300, has: true), View(800)], 1_000, false, first), Is.EqualTo(1));
             Assert.That(PvpTurret.Choose([View(300, has: true), View(800, has: true)], 1_000, false, last), Is.EqualTo(1));
             Assert.That(PvpTurret.Choose([View(1_300), View(800, pet: true)], 1_000, false, first), Is.EqualTo(1));
