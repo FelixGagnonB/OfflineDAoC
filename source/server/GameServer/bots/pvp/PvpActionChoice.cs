@@ -30,6 +30,12 @@ namespace DOL.GS
         Debuff,
         /// <summary>A ranged area nuke, cast on enemy pets that are on the group's healers and casters.</summary>
         AreaDamage,
+        /// <summary>
+        /// A damage over time with a cast time, on one enemy healer or caster. It stops a cast when it lands, as any spell
+        /// does; its ticks do not (on this server only a monster's do: DamageOverTimeECSEffect), but they wake a sleeper,
+        /// so it is not for an enemy the group's mezzer could still put to sleep.
+        /// </summary>
+        DamageOverTime,
     }
 
     /// <summary>One thing the caster could do now: this kind of spell on this enemy, and what is known about the enemy.</summary>
@@ -61,7 +67,8 @@ namespace DOL.GS
         bool Rooted = false,      // held by a root or slowed by a spell, which damage would break
         bool PetOnBackline = false, // the target is an enemy pet in melee on one of the group's healers or casters
         bool Called = false,      // the player of the group has called for control on this enemy (/8v8 call control)
-        bool Flees = false);      // the kill target of a fighter, moving and out of its reach: a snare lets the fighter catch it
+        bool Flees = false,       // the kill target of a fighter, moving and out of its reach: a snare lets the fighter catch it
+        bool LeftToTheMezzer = false); // a damage over time: the group has a mezzer alive and this enemy is not known to be immune to a mez
 
     /// <summary>
     /// The numbers behind the choice. Every one is a weight added to an option's score, so none is
@@ -87,7 +94,9 @@ namespace DOL.GS
             // Root, for the casters that have one: low, so that it is cast on a fighter that is on
             // their healers and casters (RootOnPursuer) and seldom otherwise.
             // The Eldritch has no root; its snare nuke stands in for one.
-            ["Eldritch"] = new() { ["Nearsight"] = 80, ["Disease"] = 70, ["Damage"] = 55, ["Root"] = 30 },
+            // Stun: the stun of the Light base line (Prismatic Strobe, nine seconds), on the target it is about to nuke
+            // (StunBeforeItsNuke); the Enchanter and the Mentalist have the same one.
+            ["Eldritch"] = new() { ["Nearsight"] = 80, ["Disease"] = 70, ["Damage"] = 55, ["Root"] = 30, ["Stun"] = 20 },
             // Debuff (owner, 2026-11-18): the tri-spec Cabalist has a body resistance debuff, for
             // when the casters kill a target together.
             ["Cabalist"] = new() { ["Nearsight"] = 60, ["Disease"] = 70, ["Damage"] = 55, ["Root"] = 30, ["Debuff"] = 45 },
@@ -119,9 +128,16 @@ namespace DOL.GS
             // passing; its instant mez on a free enemy that is not a fighter. Changing target often
             // is right for it. All of these are instants, so they cost it no swing.
             ["Skald"] = new() { ["Damage"] = 60, ["Mez"] = 100, ["Root"] = 35 },
-            ["Enchanter"] = new() { ["Damage"] = 60 },
+            ["Enchanter"] = new() { ["Damage"] = 60, ["Stun"] = 20 },
             ["Wizard"] = new() { ["Damage"] = 60 },
-            ["Mentalist"] = new() { ["Damage"] = 60 },
+            // The owner, 2026-12-05, of the Mentalist: "a caster, but with backup heals option. It can also cure mezz, etc.
+            // It should be able to do everthing when needed"; its damage over time on enemy healers and casters to
+            // interrupt them: "Yes good idea"; the stun: "yes they should".
+            // (Damage over time at 80: it is cast on an enemy healer or caster that is free and casting, and otherwise the
+            // nuke on the kill target goes first: 8 of them in four bot fights against 81 nukes. 110 was tried, 14 in two
+            // fights, and the enemy's healers were kept from casting no more than before, 51% of their seconds against 50%:
+            // only its landing stops a cast, and every one of them is a nuke less on the kill target.)
+            ["Mentalist"] = new() { ["Damage"] = 60, ["Stun"] = 20, ["DamageOverTime"] = 80 },
             ["Spiritmaster"] = new() { ["Damage"] = 60 },
             // The Bonedancer: its lifedrain that needs no cast, and its root of the base line on a fighter that follows.
             ["Bonedancer"] = new() { ["Damage"] = 60, ["Root"] = 30, ["Debuff"] = 45 },
@@ -178,6 +194,10 @@ namespace DOL.GS
             // The Mind Mentalist has a healer's large heal (387) and is not one of the group's healers: it heals when
             // somebody is hurt, as the Bard does. (Also the assistant's reading.)
             ["mentalist-mind"] = 75,
+            // Every Mentalist has a heal (231 in its base line) and is a caster first: the owner, 2026-12-05, "Mentalist
+            // shoul be consider a caster, but with backup heals option." Half health is the assistant's mark for the builds
+            // that nuke: at 75 a group in a fight always has somebody under it.
+            ["Mentalist"] = 50,
         };
 
         /// <summary>The threshold for a build, by its id first and its class second; above 100 means heals always come first.</summary>
@@ -284,6 +304,13 @@ namespace DOL.GS
         /// <summary>An area mez that also lands on the kill target: the group's own damage wakes it and it comes out immune.</summary>
         public int MezCatchesKillTarget { get; set; } = -60;
         public int StunOnKillTarget { get; set; } = 40;
+        /// <summary>
+        /// For a class that both stuns and nukes (the Light base line's stun: Eldritch, Enchanter, Mentalist), on its kill
+        /// target: the stun goes before the nuke. The owner, 2026-12-05: "Stun should be cast before, if possible or if
+        /// they know their target has no stun immune, before casting their nuke". A nuke on the kill target reaches 140;
+        /// the stun with this is at 160. (A stun the bot takes for useless is no option at all: <see cref="PvpActionChoice.Useful"/>.)
+        /// </summary>
+        public int StunBeforeItsNuke { get; set; } = 100;
         /// <summary>
         /// A mez or stun on one of the enemy's own mezzers: asleep, it mezzes nobody. The owner, 2026-11-17:
         /// a Healer has a hard time against a Sorcerer's mez range, so it goes in and puts its instant mez on the Sorcerer.
@@ -668,6 +695,10 @@ namespace DOL.GS
             PvpActionKind.Amnesia => option.Caught > 0,
             PvpActionKind.Debuff => option.IsKill && !option.HasEffect,
             PvpActionKind.AreaDamage => option.Caught >= 2,
+            // On an enemy healer or caster that is awake and has none; and one the group's mezzer could still put to
+            // sleep is left to it, the kill target apart (nobody puts that one to sleep).
+            PvpActionKind.DamageOverTime => !option.HasEffect && !option.Mezzed && option.Archetype != PvpBuffArchetype.Melee &&
+                                            (option.IsKill || !option.LeftToTheMezzer),
             _ => true,
         };
 
@@ -730,6 +761,7 @@ namespace DOL.GS
                     break;
                 case PvpActionKind.Stun:
                     score += option.IsKill ? weights.StunOnKillTarget : 0;
+                    score += option.IsKill && kinds != null && kinds.TryGetValue(nameof(PvpActionKind.Damage), out int nukes) && nukes > 0 ? weights.StunBeforeItsNuke : 0;
                     score += option.Pursuer && !option.HasEffect ? weights.StunOnPursuer : 0;
                     break;
                 case PvpActionKind.Amnesia:

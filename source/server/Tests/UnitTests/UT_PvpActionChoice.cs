@@ -435,15 +435,64 @@ namespace DOL.UnitTests
         {
             var weights = new PvpWeights();
             // The class nukes; the Mind build also puts one enemy to sleep and wakes its own, the Light build does not.
-            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights), Is.EqualTo(new[] { PvpActionKind.Damage }));
-            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights, "mentalist-light"), Is.EqualTo(new[] { PvpActionKind.Damage }));
+            PvpActionKind[] ofTheClass = [PvpActionKind.Damage, PvpActionKind.Stun, PvpActionKind.DamageOverTime];
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights), Is.EquivalentTo(ofTheClass));
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights, "mentalist-light"), Is.EquivalentTo(ofTheClass));
             Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Mentalist, weights, "mentalist-mind"),
-                Is.EquivalentTo(new[] { PvpActionKind.Damage, PvpActionKind.Mez, PvpActionKind.CureMez }));
+                Is.EquivalentTo(ofTheClass.Concat([PvpActionKind.Mez, PvpActionKind.CureMez])));
             // A leaning that only takes away adds no kind (the Body Sorcerer keeps the class's kinds).
             Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Sorcerer, weights, "sorcerer-body"), Is.EquivalentTo(PvpActionChoice.KindsFor(eCharacterClass.Sorcerer, weights)));
             // It is not one of the group's healers: its scored choice goes first until somebody is hurt, as the Bard's.
             Assert.That(weights.HealsFirstBelowFor("mentalist-mind", eCharacterClass.Mentalist), Is.EqualTo(weights.HealsFirstBelowFor("bard", eCharacterClass.Bard)));
-            Assert.That(weights.HealsFirstBelowFor("mentalist-light", eCharacterClass.Mentalist), Is.GreaterThan(100));
+            // The owner, 2026-12-05: "Mentalist shoul be consider a caster, but with backup heals option." Every build of it
+            // heals; the ones that nuke, only somebody at half its health.
+            Assert.That(weights.HealsFirstBelowFor("mentalist-light", eCharacterClass.Mentalist), Is.EqualTo(50));
+            Assert.That(weights.HealsFirstBelowFor("enchanter-light", eCharacterClass.Enchanter), Is.GreaterThan(100), "a class with no heal is as before");
+        }
+
+        [Test]
+        public void ALightCasterStunsItsTargetBeforeItNukesIt()
+        {
+            // The owner, 2026-12-05: "Stun should be cast before, if possible or if they know their target has no stun
+            // immune, before casting their nuke".
+            var weights = new PvpWeights();
+            PvpOption Nuke(int health) => new(PvpActionKind.Damage, 0, PvpBuffArchetype.Healer, true, false, health, false, true, false, false, 100);
+            PvpOption Stun(bool kill, bool stunnedOrImmune = false) =>
+                new(PvpActionKind.Stun, kill ? 0 : 1, PvpBuffArchetype.Healer, kill, false, 100, stunnedOrImmune, true, false, false, 100);
+            foreach (eCharacterClass caster in new[] { eCharacterClass.Mentalist, eCharacterClass.Enchanter, eCharacterClass.Eldritch })
+            {
+                // Whatever the target's health: the nuke is worth the most on one that is nearly dead.
+                foreach (int health in new[] { 100, 50, 1 })
+                    Assert.That(PvpActionChoice.Rank(caster, [Nuke(health), Stun(kill: true)], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Stun), $"{caster} at {health}");
+                // A target it takes for stunned or immune is nuked.
+                Assert.That(PvpActionChoice.Rank(caster, [Nuke(100), Stun(kill: true, stunnedOrImmune: true)], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));
+                // And it does not leave its target to stun somebody else.
+                Assert.That(PvpActionChoice.Rank(caster, [Nuke(100), Stun(kill: false)], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));
+            }
+            // The Healer has no nuke: its stun is weighed as it was.
+            var healers = new PvpOption(PvpActionKind.Stun, 0, PvpBuffArchetype.Melee, true, false, 100, false, false, false, false, 100);
+            Assert.That(PvpActionChoice.Score(eCharacterClass.Healer, healers, weights), Is.EqualTo(70 + weights.StunOnKillTarget));
+        }
+
+        [Test]
+        public void ADamageOverTimeGoesOnAnEnemyCasterNoMezWouldHoldOn()
+        {
+            // The owner, 2026-12-05, of the Mentalist's damage over time on enemy healers and casters: "Yes good idea".
+            var weights = new PvpWeights();
+            PvpOption On(PvpBuffArchetype who, bool kill = false, bool has = false, bool asleep = false, bool mezzers = false) =>
+                new(PvpActionKind.DamageOverTime, 0, who, kill, false, 100, has, false, false, asleep, 100, LeftToTheMezzer: mezzers);
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Healer)), Is.True);
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Caster)), Is.True);
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Melee)), Is.False, "a fighter casts nothing to interrupt");
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Healer, has: true)), Is.False);
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Healer, asleep: true)), Is.False, "it would wake it");
+            // One the group's mezzer could still put to sleep is left to it; the kill target is nobody's to put to sleep.
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Healer, mezzers: true)), Is.False);
+            Assert.That(PvpActionChoice.Useful(On(PvpBuffArchetype.Healer, kill: true, mezzers: true)), Is.True);
+            // On a free healer it is worth the turn; on a hurt kill target the nuke goes first.
+            Assert.That(PvpActionChoice.WorthIt(On(PvpBuffArchetype.Healer), PvpActionChoice.Score(eCharacterClass.Mentalist, On(PvpBuffArchetype.Healer), weights), weights), Is.True);
+            var nuke = new PvpOption(PvpActionKind.Damage, 1, PvpBuffArchetype.Caster, true, false, 40, false, false, false, false, 100);
+            Assert.That(PvpActionChoice.Rank(eCharacterClass.Mentalist, [On(PvpBuffArchetype.Healer), nuke], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));
         }
 
         [Test]

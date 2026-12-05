@@ -443,7 +443,7 @@ public static class AutonomousPetSupport
             GeneratedCharmProfile charmProfile = default;
             // (Not an 8v8 bot: MakesItsOwnCharmPet.)
             bool mayCreateSyntheticCharm = MakesItsOwnCharmPet(owner is GameBot, owner is GameBot { IsPvpBot: true },
-                                               ownerClass == eCharacterClass.Sorcerer && owner is GameBot { IsPvpBot: true } charmer &&
+                                               CharmsIn8v8(ownerClass) && owner is GameBot { IsPvpBot: true } charmer &&
                                                PvpWeights.Of(charmer).Real.SorcererCharms) &&
                                            CanCreateSyntheticCharmInRegion(owner.CurrentRegion?.IsCapitalCity == true) &&
                                            !owner.InCombat && !owner.IsAttacking && !ownerHasAggro &&
@@ -1696,9 +1696,16 @@ public static class AutonomousPetSupport
     /// where the six others ran 503, and was more than 1,500 units behind the player for 44% of
     /// the way.
     /// </summary>
-    /// <param name="theSettingsLetIt">An 8v8 Sorcerer with PvpRealWeights.SorcererCharms on.</param>
+    /// <param name="theSettingsLetIt">An 8v8 Sorcerer or Mentalist (<see cref="CharmsIn8v8"/>) with PvpRealWeights.SorcererCharms on.</param>
     public static bool MakesItsOwnCharmPet(bool isABot, bool isAn8v8Bot, bool theSettingsLetIt = false) =>
         isABot && (!isAn8v8Bot || theSettingsLetIt);
+
+    /// <summary>
+    /// The classes that charm in 8v8 where the setting lets them: the Sorcerer, and the Mentalist. The owner, 2026-12-05,
+    /// of the Mentalist's charm: "Should charm a pet, like the sorcerer". The Sorcerer casts its own charm; the Mentalist's
+    /// own is a pulse that must be kept up, and it has the bond the gamebots have (one cast, kept until the pet dies).
+    /// </summary>
+    public static bool CharmsIn8v8(eCharacterClass characterClass) => characterClass is eCharacterClass.Sorcerer or eCharacterClass.Mentalist;
 
     /// <summary>
     /// A monster made for a bot to charm, not charmed yet. To an 8v8 bot it is not the world its match leaves alone

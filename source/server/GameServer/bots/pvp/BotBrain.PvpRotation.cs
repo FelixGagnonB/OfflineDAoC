@@ -671,6 +671,8 @@ namespace DOL.AI.Brain
             PvpActionKind.Debuff => IsPvpResistDebuff(spell),
             // Aimed at an enemy: a ground-targeted one (Mark of Undoing) was begun 21 times in two matches and never finished.
             PvpActionKind.AreaDamage => spell.SpellType == eSpellType.DirectDamage && spell.Radius > 0 && spell.Range > 0 && spell.Target == eSpellTarget.ENEMY,
+            // On one enemy: one that bursts around its target would wake whoever sleeps beside it.
+            PvpActionKind.DamageOverTime => spell is { SpellType: eSpellType.DamageOverTime, CastTime: > 0, Radius: 0, Target: eSpellTarget.ENEMY },
             _ => false,
         };
 
@@ -795,6 +797,18 @@ namespace DOL.AI.Brain
 
         private bool PvpStunnedOrImmune(GameLiving living) =>
             living.IsStunned || PvpNotice.ThinksImmune(Body, living, eEffect.StunImmunity);
+
+        /// <summary>True while another member of this bot's group is casting a stun at this enemy: a second one would meet the first.</summary>
+        private bool PvpStunOnItsWay(GameLiving enemy) => Body.Group?.GetMembersInTheGroup().Any(member => member != Body && member.IsAlive &&
+            member.IsCasting && member.CurrentSpellHandler is { Spell.SpellType: eSpellType.Stun } stun && stun.Target == enemy) == true;
+
+        /// <summary>True for an enemy with a damage over time on it: a mez on it would be broken at the next tick.</summary>
+        private static bool PvpHasDamageOverTime(GameLiving living) => living.effectListComponent.ContainsEffectForEffectType(eEffect.DamageOverTime);
+
+        /// <summary>True while somebody of this bot's group that is alive, itself included, has a mez among what it casts.</summary>
+        private bool PvpGroupHasAMezzer(PvpWeights weights) => (Body.Group?.GetMembersInTheGroup() ?? [Body]).OfType<GameBot>().Any(member =>
+            member.IsAlive && PvpActionChoice.KindsFor(PvpMember.ClassOf(member), weights, member.PvpBuild?.Id)
+                .Any(kind => kind is PvpActionKind.Mez or PvpActionKind.MezArea));
 
         // As it is: for a cast under way, which is dropped when it can no longer land.
         private static bool PvpMezzedOrImmuneNow(GameLiving living) =>
@@ -1002,6 +1016,7 @@ namespace DOL.AI.Brain
                 .Concat(Body.Spells?.Where(spell => spell != null && IsPvpResistDebuff(spell)) ?? [])
                 // Nor every area nuke: the Runemaster's level 44 one was not in them.
                 .Concat(Body.Spells?.Where(spell => spell != null && IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage)) ?? [])
+                .Concat(Body.Spells?.Where(spell => spell != null && IsPvpSpellOfKind(spell, PvpActionKind.DamageOverTime)) ?? [])
                 .Where(spell => spell != null).DistinctBy(spell => spell.ID).ToList();
             // A resistance debuff is of use only against the kind of damage this caster's own spells do.
             HashSet<eDamageType> ownDamage = known.Where(spell => IsPvpSpellOfKind(spell, PvpActionKind.Damage)).Select(spell => PvpCarried(spell).DamageType).ToHashSet();
@@ -1027,7 +1042,8 @@ namespace DOL.AI.Brain
                 // (Of its nukes the one that does the most for its cast, not the one of the highest level: PvpActionChoice.DamagePerCastSecond.)
                 Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind
                     .Where(spell => spell.CastTime > 0 && Ready(spell) && (spell.Uninterruptible || !Body.IsBeingInterrupted))
-                    .OrderByDescending(spell => kind == PvpActionKind.Damage ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime) : 0)
+                    .OrderByDescending(spell => kind == PvpActionKind.Damage ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime)
+                        : kind == PvpActionKind.DamageOverTime ? spell.Damage : 0)
                     .FirstOrDefault();
                 Spell instant = ofKind.FirstOrDefault(spell => spell.CastTime == 0 && Ready(spell));
                 if (cast != null)
@@ -1041,6 +1057,7 @@ namespace DOL.AI.Brain
             }
 
             List<GameLiving> enemies = PvpEnemies.Where(enemy => enemy.IsAlive && enemy.ObjectState == GameObject.eObjectState.Active).ToList();
+            bool groupHasAMezzer = spells.ContainsKey(PvpActionKind.DamageOverTime) && PvpGroupHasAMezzer(weights);
             GameLiving kill = PvpKillTarget is { IsAlive: true } called ? called : null;
             var nav = PathfindingProvider.Instance;
             var here = new Vector3(Body.X, Body.Y, Body.Z);
@@ -1139,10 +1156,11 @@ namespace DOL.AI.Brain
                     }
                     bool hasEffect = kind switch
                     {
-                        PvpActionKind.Mez => PvpMezzedOrImmune(enemy),
+                        // (A mez on an enemy with a damage over time on it would not hold.)
+                        PvpActionKind.Mez => PvpMezzedOrImmune(enemy) || PvpHasDamageOverTime(enemy),
                         // The enemy an area mez is aimed at may itself be immune; the ones around it count.
                         PvpActionKind.MezArea => false,
-                        PvpActionKind.Stun => PvpStunnedOrImmune(enemy),
+                        PvpActionKind.Stun => PvpStunnedOrImmune(enemy) || PvpStunOnItsWay(enemy),
                         PvpActionKind.Pet => false,
                         // A bomber: what it carries, or one of the same kind that is still on its way to this enemy. Its
                         // root arrives seconds after the cast, so one that would meet an immunity is not sent to interrupt.
@@ -1161,7 +1179,8 @@ namespace DOL.AI.Brain
                     {
                         GameObject centre = aroundCaster ? Body : enemy;
                         List<GameLiving> inside = enemies.Where(other => other.IsWithinRadius(centre, spell.Radius)).ToList();
-                        List<GameLiving> asleep = inside.Where(other => other != kill && !PvpMezzedOrImmune(other) && !BotPvpCrowdControl.Protected(Body, other)).ToList();
+                        List<GameLiving> asleep = inside.Where(other => other != kill && !PvpMezzedOrImmune(other) && !PvpHasDamageOverTime(other) &&
+                                                                        !BotPvpCrowdControl.Protected(Body, other)).ToList();
                         caughtBy[(kind, id, instant)] = asleep;
                         caught = asleep.Count;
                         catchesKill = kill != null && inside.Contains(kill) && !PvpMezzedOrImmune(kill);
@@ -1186,7 +1205,8 @@ namespace DOL.AI.Brain
                         enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff),
                         Called: PvpSquad?.IsCalledControl(enemy) == true,
                         Flees: kind == PvpActionKind.Root && PvpActionChoice.FleesFrom(fighter, enemy == kill, enemy.IsMoving, distance, weaponReach,
-                            enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff))));
+                            enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff)),
+                        LeftToTheMezzer: kind == PvpActionKind.DamageOverTime && groupHasAMezzer && !PvpNotice.ThinksImmune(Body, enemy, eEffect.MezImmunity)));
                 }
             }
             // Enemy pets in melee on this group's healers and casters, after the enemies and the friends: a target for

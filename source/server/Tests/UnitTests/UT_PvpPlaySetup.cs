@@ -70,6 +70,10 @@ namespace DOL.UnitTests
             Assert.That(new PvpRealWeights().SorcererCharms, Is.False);
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(true, true, theSettingsLetIt: true), Is.True);
             Assert.That(AutonomousPetSupport.MakesItsOwnCharmPet(false, true, true), Is.False, "never a player");
+            // The owner, 2026-12-05, of the Mentalist: "Should charm a pet, like the sorcerer". The same switch lets both.
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Sorcerer), Is.True);
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Mentalist), Is.True);
+            Assert.That(AutonomousPetSupport.CharmsIn8v8(eCharacterClass.Minstrel), Is.False);
         }
 
         [Test]

@@ -4106,9 +4106,33 @@ kept; a way for a dead player to tell the group "just die".
     that is no healer never came to the healing routine before, `PvpHealsAsABackup`). Four bot fights with each
     step: 18 mezzes landed and 5 cures in both; with the heals 3,436 healed in 11 heals and 17 heals over time, its
     damage 683 a minute against 796. These weights are the assistant's reading of the build.
-    Not done, and the owner's to decide: its damage over time (three lines of it, none cast), the Light line's stun
-    of nine seconds at level 46 of the base line (Prismatic Strobe; no Hibernian caster casts it), its charm, and
-    whether a guild fields the Mind Mentalist as a caster or in a healer's seat.
+    Asked, the owner the same day: the damage over time, "Yes good idea"; the stun, "yes they should. Stun should be
+    cast before, if possible or if they know their target has no stun immune, before casting their nuke"; the seat,
+    "Mentalist shoul be consider a caster, but with backup heals option. It can also cure mezz, etc. It should be able
+    to do everthing when needed"; the charm, "Should charm a pet, like the sorcerer".
+    - **The stun** of the Light base line (Prismatic Strobe, nine seconds, 2.5 to cast): the Mentalist, the Enchanter
+      and the Eldritch cast it on their kill target before they nuke it (`PvpWeights.StunBeforeItsNuke`), not on a
+      target they take for stunned or immune, and not while a groupmate's stun is on its way to it. Eight bot fights:
+      33 cast, 27 landed, 6 resisted, one of them on a target another's stun had reached first.
+    - **The damage over time** (a kind of its own, `PvpActionKind.DamageOverTime`; Illusory Neuralgia, 87 a tick for
+      20 seconds): on an enemy healer or caster that is awake, and not on one the group's mezzer could still put to
+      sleep, the kill target apart; a mezzer leaves an enemy that has one alone. **The assistant asked for it on a
+      wrong ground**, that each tick stops a cast: on this server only its landing does
+      (`DamageOverTimeECSEffect`). Weighed so that the nuke on the kill target goes first, 8 were cast in four fights
+      against 81 nukes; weighed above the nuke, 14 in two fights, and the enemy's healers were kept from casting 51%
+      of their seconds against 50%. It is left at the first.
+    - **The heals**: every Mentalist heals when a member in reach is under half its health (the Mind build under 75).
+      The Light Mentalist, four fights: 945 healed in 7 heals and 10 heals over time; its own damage 1,351 a minute
+      against 1,641 in the four fights before.
+    - **The charm**: the setting that lets the Sorcerer charm lets the Mentalist (`AutonomousPetSupport.CharmsIn8v8`).
+      It has the gamebots' bond, one cast kept until the pet dies, not its own pulse. Four fights: one charm before
+      each, a pet in 511 of its 518 living seconds, 33 blows landed for 2,463, nobody woken by it; a pet lost in a
+      fight is not charmed again until the fight is over.
+    - The Mind Mentalist with all of it, two fights against Albion: 13 mezzes landed, 6 cures, 3,350 healed in 9
+      heals, 5 stuns, 4 damages over time, a pet in 78% of its seconds.
+    These eight fights the group won five of; the eight before, seven. In the two lost by a wipe the group's own
+    members were stunned for most of the first half minute by Albion's Theurgist pets, and Midgard killed its Bard at
+    18 seconds; nothing in them was traced to these changes, and eight fights do not say.
   - **The Necromancer's armor debuff.** The owner: "does it have the AF debuff?" It has two: one in its base line (59
     at level 49) and one in Deathsight (201 at 40, 153 at 30, 250 at 50). The servant was told to cast the one of the
     higher level: in the bot fights of the two days before, the one of 59 seventy-four times and the other once. It
@@ -4117,7 +4141,7 @@ kept; a way for a dead player to tell the group "just die".
     Painworking build the one of 153 eleven times (10 landed), neither the one of 59. It comes after the servant's
     instant debuffs and only on a target above half health, which is why it is cast twice to four times a fight.
 
-  *Built; unit-tested (3,950); two short evenings and fifty-eight bot fights on the scrim copy. Not installed in the play
+  *Built; unit-tested (3,952); two short evenings and sixty-six bot fights on the scrim copy. Not installed in the play
   install and not played by the owner: there the 108 guilds get their benches the first time an evening begins on
   this build. Not looked at: how the two healers of a pair share the healing between them.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings

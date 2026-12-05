@@ -36,7 +36,8 @@ namespace DOL.GS
         public bool EnemyNamesHidden { get; set; } = true;
 
         /// <summary>
-        /// On: an 8v8 Sorcerer makes itself a monster and charms it, as a gamebot does (AutonomousPetSupport). Off as
+        /// On: an 8v8 Sorcerer, and since 2026-12-05 a Mentalist (AutonomousPetSupport.CharmsIn8v8; the owner: "Should
+        /// charm a pet, like the sorcerer"), makes itself a monster and charms it, as a gamebot does (AutonomousPetSupport). Off as
         /// built: since 2026-11-25 no 8v8 bot charms (AutonomousPetSupport.MakesItsOwnCharmPet), and the owner,
         /// 2026-11-29: "before allowing the sorc to charm a pet, let's figure what's going on with the pet". A switch
         /// to try it on the scrim copy with.
