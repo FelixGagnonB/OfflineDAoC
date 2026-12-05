@@ -2324,12 +2324,18 @@ namespace DOL.GS
         /// </summary>
         public List<Spell> PvpAreaHeals { get; private set; } = [];
 
+        /// <summary>The 8v8 bot's strongest heal over time for its group that has a cast time (a Friar's); null without one.</summary>
+        public Spell PvpGroupHealOverTime { get; private set; }
+
         private void ChoosePvpHeals()
         {
             CureNearsight = null;
             PvpAreaHeals = [];
+            PvpGroupHealOverTime = null;
             if (!IsPvpBot || Spells == null)
                 return;
+            PvpGroupHealOverTime = Spells.Where(spell => spell is { SpellType: eSpellType.HealOverTime, Target: eSpellTarget.GROUP, IsInstantCast: false } &&
+                    spell.Level <= Level).OrderByDescending(spell => spell.Value).FirstOrDefault();
             // The owner, 2026-11-17: spread heals when needed, never a group heal for one member.
             // 2026-11-18: between the spread heal and a group heal, the one with the best ratio of
             // healing to power. So the group heal is no longer the single-target routine's last

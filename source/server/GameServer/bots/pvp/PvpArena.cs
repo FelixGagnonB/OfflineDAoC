@@ -128,6 +128,9 @@ namespace DOL.GS
         public static IReadOnlyList<GameBot> SpawnCompanions(GamePlayer player, int realmLevel, ICollection<GameBot> all = null,
             PvpGroupTemplate template = null, bool real = false)
         {
+            // A player's own picks (PvpCustomGroup) are made fresh: its place in the group follows the class it is now.
+            if (PvpCustomGroup.IsCustom(template?.Id))
+                template = PvpCustomGroup.For(player);
             if (template == null || template.Realm != player.Realm)
                 template = PvpBuildCatalog.Groups.First(group => group.Realm == player.Realm);
             List<string> builds = template.BuildIds.ToList();

@@ -312,9 +312,29 @@ namespace DOL.GS
         };
         // </orders>
 
+        /// <summary>
+        /// The classes that came to the catalogue with the second specs (2026-11-30) and have no list of the owner's yet: each buys what
+        /// the nearest class of its realm does, until the owner writes its own (docs/DAoC-1.65-8v8-RA-Progressions-v3.md, then
+        /// source/tools/pvp_ra_orders.py).
+        /// </summary>
+        private static readonly Dictionary<eCharacterClass, eCharacterClass> Borrowed = new()
+        {
+            [eCharacterClass.Friar] = eCharacterClass.Cleric,
+            [eCharacterClass.Necromancer] = eCharacterClass.Wizard,
+            [eCharacterClass.Reaver] = eCharacterClass.Champion,
+            [eCharacterClass.Thane] = eCharacterClass.Champion,
+            [eCharacterClass.Animist] = eCharacterClass.Eldritch,
+            [eCharacterClass.Valewalker] = eCharacterClass.Warden,
+        };
+
         /// <summary>What a class buys first; a class without an order keeps the one every 8v8 bot had.</summary>
-        public static IReadOnlyList<Step> OrderOf(int classId) =>
-            Orders.TryGetValue((eCharacterClass)classId, out Step[] order) ? order : AutonomousBotRealmAbilities.PvpFirst;
+        public static IReadOnlyList<Step> OrderOf(int classId)
+        {
+            var characterClass = (eCharacterClass)classId;
+            if (!Orders.TryGetValue(characterClass, out Step[] order) && Borrowed.TryGetValue(characterClass, out eCharacterClass nearest))
+                Orders.TryGetValue(nearest, out order);
+            return order ?? AutonomousBotRealmAbilities.PvpFirst;
+        }
 
         /// <summary>How long after one member has used an ability for the whole group the others keep theirs (PvpRealmAbilityWeights.GroupPurgeApartSeconds); 0 for an ability of one's own.</summary>
         public static int KeptApartSeconds(string key, PvpRealmAbilityWeights weights) => key switch

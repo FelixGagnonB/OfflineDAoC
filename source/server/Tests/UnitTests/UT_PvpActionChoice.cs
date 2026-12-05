@@ -431,5 +431,98 @@ namespace DOL.UnitTests
             Assert.That(PvpActionChoice.Covers(eCharacterClass.Armsman, Weights), Is.False);
             Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Shaman, Weights), Is.EquivalentTo(new[] { PvpActionKind.Disease, PvpActionKind.Root }));
         }
+
+        // The owner, 2026-12-04, of the Valewalker with a scythe: "it's a melee spec, it should prioritize melee but still have
+        // instant damage and root", and its instant haste in combat only. In its fight of that day it began its lifedrain 21 times
+        // and swung 15 times in 190 seconds, and used neither its snare nor its haste.
+        [Test]
+        public void TheValewalkerSwingsAndUsesItsInstants()
+        {
+            var weights = new PvpWeights();
+            Assert.That(PvpActionChoice.Covers(eCharacterClass.Valewalker, weights), Is.True);
+            Assert.That(PvpActionChoice.ScoresOffense(eCharacterClass.Valewalker, weights), Is.True, "the old brain no longer picks its casts");
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Valewalker, weights), Is.EquivalentTo(new[] { PvpActionKind.Damage, PvpActionKind.Root }));
+            // A spell with a cast time only while it is held and nobody is in reach of its scythe.
+            Assert.That(PvpActionChoice.FighterCasts(heldInPlace: false, enemyInReach: false), Is.False);
+            Assert.That(PvpActionChoice.FighterCasts(true, true), Is.False);
+            Assert.That(PvpActionChoice.FighterCasts(true, false), Is.True);
+            // Its instant damage on the kill target is worth the turn.
+            var kill = new PvpOption(PvpActionKind.Damage, 0, PvpBuffArchetype.Melee, true, false, 100, false, false, true, false, 100) { Instant = true };
+            Assert.That(PvpActionChoice.WorthIt(kill, PvpActionChoice.Score(eCharacterClass.Valewalker, kill, weights), weights), Is.True);
+        }
+
+        [Test]
+        public void TheValewalkersSnareIsForARunnerAPursuerAndACast()
+        {
+            var weights = new PvpWeights();
+            bool Casts(PvpOption option) => PvpActionChoice.WorthIt(option, PvpActionChoice.Score(eCharacterClass.Valewalker, option, weights), weights);
+            // Its kill target, a fighter that stands and fights: no snare.
+            var fighter = new PvpOption(PvpActionKind.Root, 0, PvpBuffArchetype.Melee, true, false, 100, false, false, true, false, 100) { Instant = true };
+            Assert.That(Casts(fighter), Is.False);
+            // The same one running from it: snared, unless it is slowed already.
+            Assert.That(Casts(fighter with { Flees = true }), Is.True);
+            Assert.That(Casts(fighter with { Flees = true, HasEffect = true }), Is.False);
+            // A fighter on the group's healers and casters.
+            Assert.That(Casts(fighter with { IsKill = false, Pursuer = true }), Is.True);
+            // A free caster that only stands there is left alone; one in the middle of a cast loses it.
+            var caster = fighter with { IsKill = false, Archetype = PvpBuffArchetype.Caster, Interrupted = false };
+            Assert.That(Casts(caster), Is.False);
+            Assert.That(Casts(caster with { Casting = true }), Is.True);
+            // What "runs from it" is: its own kill target, moving, out of reach and not slowed.
+            Assert.That(PvpActionChoice.FleesFrom(true, true, true, 600, 250, false), Is.True);
+            Assert.That(PvpActionChoice.FleesFrom(false, true, true, 600, 250, false), Is.False, "a caster's root on the kill target would only be broken");
+            Assert.That(PvpActionChoice.FleesFrom(true, false, true, 600, 250, false), Is.False);
+            Assert.That(PvpActionChoice.FleesFrom(true, true, false, 600, 250, false), Is.False);
+            Assert.That(PvpActionChoice.FleesFrom(true, true, true, 200, 250, false), Is.False);
+            Assert.That(PvpActionChoice.FleesFrom(true, true, true, 600, 250, true), Is.False);
+        }
+
+        [Test]
+        public void AFightersInstantBlastIsForTwoAndNeverOnASleeper()
+        {
+            Assert.That(PvpActionChoice.InstantBlastNow(enemyPetsInIt: 2, awakeEnemiesInIt: 0, sleeperInIt: false), Is.True);
+            Assert.That(PvpActionChoice.InstantBlastNow(1, 1, false), Is.True);
+            Assert.That(PvpActionChoice.InstantBlastNow(0, 1, false), Is.False);
+            Assert.That(PvpActionChoice.InstantBlastNow(3, 2, sleeperInIt: true), Is.False);
+        }
+
+        [Test]
+        public void AFightersHasteIsForCombatOnly()
+        {
+            // fighter, target in reach, has it already, ready
+            Assert.That(PvpActionChoice.UsesHasteNow(true, true, false, true), Is.True);
+            Assert.That(PvpActionChoice.UsesHasteNow(true, false, false, true), Is.False, "not on the road, nor on the way in");
+            Assert.That(PvpActionChoice.UsesHasteNow(true, true, true, true), Is.False);
+            Assert.That(PvpActionChoice.UsesHasteNow(true, true, false, false), Is.False, "two minutes between two");
+            Assert.That(PvpActionChoice.UsesHasteNow(false, true, false, true), Is.False);
+        }
+
+        [Test]
+        public void AHealingFriarsStaffIsForPetsOnItsGroupAndCastersNearIt()
+        {
+            // The owner, 2026-12-04: "The healing friar could help with pet clearing, interrupt when kiting".
+            int reach = new PvpWeights().HealerStaffWorkReach;
+            int pet = PvpActionChoice.StaffWork(asleep: false, 300, reach, walkingPetOnItsGroup: true, casterOrHealer: false, casting: false);
+            int casting = PvpActionChoice.StaffWork(false, 300, reach, false, casterOrHealer: true, casting: true);
+            Assert.That(pet, Is.GreaterThan(casting));
+            Assert.That(casting, Is.GreaterThan(0));
+            // Not a caster that is not casting, not a fighter, not one that sleeps, and nothing more than a few steps away:
+            // with 600 units it walked to the enemy's turrets and casters, healed nothing in a fight and died three times in it.
+            Assert.That(PvpActionChoice.StaffWork(false, 300, reach, false, true, false), Is.EqualTo(0));
+            Assert.That(PvpActionChoice.StaffWork(false, 300, reach, false, false, false), Is.EqualTo(0));
+            Assert.That(PvpActionChoice.StaffWork(asleep: true, 300, reach, true, false, false), Is.EqualTo(0));
+            Assert.That(PvpActionChoice.StaffWork(false, reach + 1, reach, true, false, false), Is.EqualTo(0));
+            Assert.That(PvpActionChoice.StaffWork(false, 100, 0, true, false, false), Is.EqualTo(0));
+            Assert.That(reach, Is.LessThanOrEqualTo(400));
+        }
+
+        [Test]
+        public void TheAnimistCastsItsDrainItsRootAndItsWisp()
+        {
+            var weights = new PvpWeights();
+            Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Animist, weights),
+                Is.EquivalentTo(new[] { PvpActionKind.Damage, PvpActionKind.Root, PvpActionKind.Debuff }));
+            Assert.That(PvpActionChoice.ScoresOffense(eCharacterClass.Animist, weights), Is.True);
+        }
     }
 }

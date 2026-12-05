@@ -179,7 +179,8 @@ namespace DOL.GS
                     // of weights, pvp-weights.json (new) against pvp-weights-old.json; use Copies=2 with it.
                     // Vary=50: each team of each match draws its own weights, half of them moved one step
                     // down or up by Spread percent (40), and the recording keeps the draw.
-                    PvpGroupTemplate Group(string id) => PvpBuildCatalog.FindGroup(id) ?? throw new ArgumentException($"No group named '{id}'.");
+                    // (Or eight builds joined by '+': PvpBuildCatalog.AdHocGroup.)
+                    PvpGroupTemplate Group(string id) => PvpBuildCatalog.FindGroup(id) ?? PvpBuildCatalog.AdHocGroup(id) ?? throw new ArgumentException($"No group named '{id}'.");
                     List<(PvpGroupTemplate, PvpGroupTemplate)> pairs = (Arg("Pairs") ?? $"{Arg("A")}:{Arg("B")}")
                         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                         .Select(pair => pair.Split(':'))

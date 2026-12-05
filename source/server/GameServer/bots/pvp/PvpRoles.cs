@@ -28,6 +28,9 @@ namespace DOL.GS
         /// <summary>A controller or interrupter joins the kill when the called target is this low.</summary>
         public const int CriticalHealthPercent = 35;
 
+        /// <summary>A build's part: its class's, or the assist train for a healing class's fighting build (the staff Friar).</summary>
+        public static PvpRole Of(PvpBuild build) => build.Fights ? PvpRole.Assist : Of(build.Class);
+
         public static PvpRole Of(eCharacterClass characterClass) => characterClass switch
         {
             eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman or

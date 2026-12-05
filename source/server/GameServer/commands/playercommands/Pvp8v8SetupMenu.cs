@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using DOL.GS.PacketHandler;
 
@@ -8,8 +10,9 @@ namespace DOL.GS.Commands
     /// <param name="Real">A real fight (PvpRealmPoints): ranks as earned, realm points kept, no timer reset. Off: practice, as it was.</param>
     /// <param name="Group">How sharp the player's own group plays (PvpSkills); null: as it is set.</param>
     /// <param name="Others">How sharp the other groups play; null: as it is set.</param>
+    /// <param name="Slot">The place (1 to 7) of the player's own companions that is being changed, 0 when none (PvpCustomGroup).</param>
     public sealed record Pvp8v8Setup(eRealm Enemy, string Start, int Rank, bool BotDrives = false, string Own = null, bool Real = false,
-        PvpSkill? Group = null, PvpSkill? Others = null)
+        PvpSkill? Group = null, PvpSkill? Others = null, int Slot = 0)
     {
         public static readonly int[] Ranks = [1, 3, 5, 7, 10];
 
@@ -50,8 +53,30 @@ namespace DOL.GS.Commands
             }
         }
 
+        /// <summary>The window's part where the player picks its seven companions: a place, then a build for it.</summary>
+        private string CompanionPicker(Func<string, bool, string> pick, bool saved, IReadOnlyList<string> places, IReadOnlyList<string> builds, bool noHealer)
+        {
+            if (builds == null || places == null)
+                return string.Empty;
+            string text = "Your companions (click a place, then a build; Mine keeps them for /8v8 play, roam and the evening):\n" +
+                          string.Join("   ", places.Select((id, index) => pick($"#{index + 1} {id}", Slot == index + 1))) + "\n";
+            if (Slot > 0)
+                text += $"Place {Slot}:   {string.Join("   ", builds.Select(id => pick(id, places.Count >= Slot && places[Slot - 1] == id)))}\n";
+            if (noHealer)
+                text += "Nobody in your seven heals: a Cleric, Druid, Healer or Shaman would.\n";
+            if (saved)
+                text += $"{pick("Reset", false)}: go back to the realm's own group.\n";
+            return text + "\n";
+        }
+
         /// <param name="realRank">For the Real rules: the rank the character has earned in real fights and the one it stands at, when they differ.</param>
-        public string Text(eRealm own, string realRank = null)
+        /// <param name="custom">The seven builds the player picked for its companions; null when it has not.</param>
+        /// <param name="places">The seven shown in the picker: the picked ones, or the realm's main group's.</param>
+        /// <param name="lineupOnly">Only the group and the companions, for the evening (<c>/8v8 guild lineup</c>): nothing to start.</param>
+        /// <param name="builds">The builds the player's realm offers for a place.</param>
+        /// <param name="noHealer">The player's class and its seven heal nobody: said in the window.</param>
+        public string Text(eRealm own, string realRank = null, IReadOnlyList<string> custom = null, IReadOnlyList<string> builds = null, bool noHealer = false,
+            IReadOnlyList<string> places = null, bool lineupOnly = false)
         {
             string Pick(string word, bool chosen) => chosen ? $"<{word}>" : $"[{word}]";
             string realms = string.Join("   ", new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Where(realm => realm != own)
@@ -61,29 +86,47 @@ namespace DOL.GS.Commands
             PvpGroupTemplate main = PvpBuildCatalog.Groups.First(group => group.Realm == own);
             string groups = string.Concat(PvpBuildCatalog.Variants.Where(group => group.Realm == own).Prepend(main)
                 .Select(group => $"{Pick(group.Id, group.Id == (Own ?? main.Id))}: {string.Join(", ", group.BuildIds)}\n"));
-            string ownLine = PvpBuildCatalog.Variants.Any(group => group.Realm == own) ? $"Your group (your class takes its own place):\n{groups}\n" : string.Empty;
-            return "8v8: you and seven companions against a group of eight, in Emain Macha.\n\n" +
+            string mine = custom == null ? string.Empty : $"{Pick("Mine", PvpCustomGroup.IsCustom(Own))}: {string.Join(", ", custom)}\n";
+            // (The list of groups only when there is another to pick: a realm with one group, and no picks of its own, has no such line.)
+            bool another = lineupOnly || custom != null || PvpBuildCatalog.Variants.Any(group => group.Realm == own);
+            string ownLine = (another ? $"Your group (your class takes its own place):\n{groups}{mine}\n" : string.Empty) + CompanionPicker(Pick, custom != null, places ?? custom, builds, noHealer);
+            if (lineupOnly)
+                return "Your group for the evening. A click is kept at once; your evening takes it up when it next begins " +
+                       "(at login, or /8v8 stop and then /8v8 evening).\n\n" + ownLine + "What is in <> is chosen.";
+            // The window is one packet and the server discards one over 2048 bytes ("Oversized packet detected and discarded (code: 0xAF)
+            // (size: 2062)", 2026-12-02, after thane-axe made the Midgard list of builds longer). The explanations go first when it is too long.
+            string Window(bool help) =>
+                   "8v8: you and seven companions against a group of eight, in Emain Macha.\n\n" +
                    ownLine +
                    $"Enemy:   {realms}\n\n" +
                    $"Start:   {Pick("Lane", Start == "lane")}   {Pick("Basin", Start == "basin")}   {Pick("Roam", Start == "roam")}   {Pick("Thidranki", Start == "thid")}\n" +
                    $"On the road:   {Pick("Lead", !BotDrives)}   {Pick("Follow", BotDrives)}\n" +
+                   (!help ? string.Empty :
                    "Lead: your group follows you. Follow: your Bard, Skald or Minstrel drives and you stick to it.\n" +
                    "Lane: face to face, 6,000 units apart. Basin: opposite ends, out of sight; the enemy roams and you find it.\n" +
                    "Roam: six groups in Emain Macha, two of each realm, yours one of them, each from its realm's start; it goes on from " +
                    "fight to fight until /8v8 stop. Thidranki: the same in the battleground, where the three realms start round a middle and meet sooner. " +
-                   "Both always by the Real rules and with you leading: the enemy, the rules and the rank below are not asked.\n\n" +
+                   "Both always by the Real rules and with you leading: the enemy, the rules and the rank below are not asked.\n") + "\n" +
                    $"Rules:   {Pick("Practice", !Real)}   {Pick("Real", Real)}\n" +
+                   (!help ? string.Empty :
                    "Practice: everybody at the rank picked below, your timers reset, nothing earned. " +
-                   "Real: everybody at the rank it has earned, from rank 1, kills earn realm points that are kept (/8v8 ranks), no timer is reset.\n" +
+                   "Real: everybody at the rank it has earned, from rank 1, kills earn realm points that are kept (/8v8 ranks), no timer is reset.\n") +
                    (Real && realRank != null ? realRank + "\n" : string.Empty) + "\n" +
                    $"Realm rank of every bot (practice):   {string.Join("   ", Ranks.Select(rank => Pick("Rank" + rank, rank == Rank)))}\n\n" +
                    $"Your seven play:   {Pick("G-Casual", (Group ?? PvpSkills.Group) == PvpSkill.Casual)}   {Pick("G-Seasoned", (Group ?? PvpSkills.Group) == PvpSkill.Seasoned)}   {Pick("G-Sharp", (Group ?? PvpSkills.Group) == PvpSkill.Sharp)}\n" +
                    $"The others play:   {Pick("O-Casual", (Others ?? PvpSkills.Others) == PvpSkill.Casual)}   {Pick("O-Seasoned", (Others ?? PvpSkills.Others) == PvpSkill.Seasoned)}   {Pick("O-Sharp", (Others ?? PvpSkills.Others) == PvpSkill.Sharp)}\n" +
-                   "Casual: slow to answer, often looking elsewhere, takes lesser choices. Seasoned: the usual. Sharp: answers at once and takes its best choice every time.\n\n" +
+                   (!help ? string.Empty :
+                   "Casual: slow to answer, often looking elsewhere, takes lesser choices. Seasoned: the usual. Sharp: answers at once and takes its best choice every time.\n") + "\n" +
                    "What is in <> is chosen. Click another to change it, then:\n\n[Start]\n\n" +
+                   (!help ? string.Empty :
                    "Picking a rank above your own gives you that rank and its realm ability points (/train to spend them). " +
-                   "/8v8 ready makes your character level 50 with a build's spec and gear.";
+                   "/8v8 ready makes your character level 50 with a build's spec and gear.");
+            string full = Window(true);
+            return System.Text.Encoding.UTF8.GetByteCount(full) <= MaxWindowBytes ? full : Window(false);
         }
+
+        /// <summary>The most a window may hold: the packet's 2048 bytes less its header, with room to spare.</summary>
+        public const int MaxWindowBytes = 1900;
     }
 
     /// <summary>
@@ -99,13 +142,23 @@ namespace DOL.GS.Commands
 
         private readonly GamePlayer _owner;
         private Pvp8v8Setup _setup;
+        private string[] _custom;
         private ECSGameTimer _expirationTimer;
         private bool _closed;
+        private readonly bool _lineupOnly;
 
-        private Pvp8v8SetupMenu(GamePlayer owner)
+        private Pvp8v8SetupMenu(GamePlayer owner, bool lineupOnly)
         {
             _owner = owner;
+            _lineupOnly = lineupOnly;
             _setup = Pvp8v8Setup.DefaultFor(owner.Realm);
+            // (Its own seven, when it has picked them; chosen again when its last evening was played with them.)
+            _custom = PvpCustomGroup.SavedFor(owner);
+            string lineup = PvpPlayerSettings.Get(AppContext.BaseDirectory, owner.InternalID).Lineup;
+            if (_custom != null && PvpCustomGroup.IsCustom(lineup))
+                _setup = _setup with { Own = PvpCustomGroup.IdFor(owner) };
+            else if (lineupOnly && lineup != null && PvpBuildCatalog.FindGroup(lineup) is { } kept && kept.Realm == owner.Realm)
+                _setup = _setup with { Own = kept.Id };
             Name = "8v8 Setup";
             Realm = owner.Realm;
             Level = 1;
@@ -119,12 +172,13 @@ namespace DOL.GS.Commands
             CurrentRegionID = owner.CurrentRegionID;
         }
 
-        internal static bool Open(GamePlayer player)
+        /// <param name="lineupOnly">The window of <c>/8v8 guild lineup</c>: the player's group for its evening, kept at each click, with no Start.</param>
+        internal static bool Open(GamePlayer player, bool lineupOnly = false)
         {
             if (player?.CurrentRegion == null)
                 return false;
             player.TempProperties.GetProperty<Pvp8v8SetupMenu>(ActiveMenuProperty)?.Close();
-            var menu = new Pvp8v8SetupMenu(player);
+            var menu = new Pvp8v8SetupMenu(player, lineupOnly);
             if (!menu.AddToWorld())
                 return false;
             player.TempProperties.SetProperty(ActiveMenuProperty, menu);
@@ -142,17 +196,62 @@ namespace DOL.GS.Commands
             _owner.TargetObject = this;
             _owner.Out.SendChangeTarget(this);
             int earned = PvpRealmPoints.LevelFor(PvpPlayerReady.RealPointsOf(_owner));
+            IReadOnlyList<string> seven = _custom ?? PvpCustomGroup.Default(_owner);
+            bool Heals(string id) => PvpBuildCatalog.Find(id)?.Class is eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman;
+            bool noHealer = _custom != null && !_custom.Any(Heals) &&
+                            (eCharacterClass)_owner.CharacterClass.ID is not (eCharacterClass.Cleric or eCharacterClass.Druid or eCharacterClass.Healer or eCharacterClass.Shaman);
             _owner.Out.SendMessage(_setup.Text(_owner.Realm, earned == _owner.RealmLevel ? null
                     : $"Start puts your character at rank {PvpRealmPoints.RankName(earned)}, what it has earned in real fights (it stands at " +
-                      $"{PvpRealmPoints.RankName(_owner.RealmLevel)} now){(earned < _owner.RealmLevel ? ", and hands its realm abilities back to be bought again" : string.Empty)}."),
+                      $"{PvpRealmPoints.RankName(_owner.RealmLevel)} now){(earned < _owner.RealmLevel ? ", and hands its realm abilities back to be bought again" : string.Empty)}.",
+                    _custom, PvpPlayerReady.BuildsFor(_owner.Realm).Select(build => build.Id).ToList(), noHealer, _custom ?? PvpCustomGroup.Default(_owner), _lineupOnly),
                 eChatType.CT_Say, eChatLoc.CL_PopupWindow);
+        }
+
+        /// <summary>A click on one of the companion words: a place, a build for the place picked, Mine or Reset. False for any other word.</summary>
+        private bool PickCompanion(string word)
+        {
+            word = word.Trim();
+            string own = PvpCustomGroup.IdFor(_owner);
+            if (string.Equals(word, "mine", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_custom != null)
+                    _setup = _setup with { Own = own, Slot = 0 };
+                return true;
+            }
+            if (string.Equals(word, "reset", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_custom == null)
+                    return false;
+                PvpCustomGroup.Clear(_owner);
+                _custom = null;
+                _setup = _setup with { Own = null, Slot = 0 };
+                return true;
+            }
+            if (word.StartsWith('#'))
+            {
+                string number = word[1..].Split(' ')[0];
+                if (!int.TryParse(number, out int place) || place < 1 || place > PvpCustomGroup.Companions)
+                    return false;
+                _setup = _setup with { Slot = _setup.Slot == place ? 0 : place };
+                return true;
+            }
+            PvpBuild build = _setup.Slot > 0 ? PvpPlayerReady.Find(_owner.Realm, word) : null;
+            if (build == null || !string.Equals(build.Id, word, StringComparison.OrdinalIgnoreCase))
+                return false;
+            string[] seven = (_custom ?? PvpCustomGroup.Default(_owner)).ToArray();
+            seven[_setup.Slot - 1] = build.Id;
+            if (PvpCustomGroup.Save(_owner, seven) == null)
+                return false;
+            _custom = seven;
+            _setup = _setup with { Own = own, Slot = 0 };
+            return true;
         }
 
         public override bool WhisperReceive(GameLiving source, string text)
         {
             if (!ReferenceEquals(source, _owner) || string.IsNullOrWhiteSpace(text) || _closed)
                 return false;
-            if (text.Trim().ToLowerInvariant() == "start")
+            if (text.Trim().ToLowerInvariant() == "start" && !_lineupOnly)
             {
                 PvpGroupTemplate enemy = PvpBuildCatalog.Groups.First(group => group.Realm == _setup.Enemy);
                 Pvp8v8Setup setup = _setup;
@@ -172,7 +271,7 @@ namespace DOL.GS.Commands
                     void Said(string said) => owner.Out.SendMessage(said, eChatType.CT_System, eChatLoc.CL_SystemWindow);
                     try
                     {
-                        PvpRoam.StartFor(owner, Said, PvpBuildCatalog.FindGroup(setup.Own), setup.Start == "thid" ? PvpRoam.Thidranki : PvpRoam.Emain);
+                        PvpRoam.StartFor(owner, Said, PvpCustomGroup.Resolve(owner, setup.Own), setup.Start == "thid" ? PvpRoam.Thidranki : PvpRoam.Emain);
                     }
                     catch (System.Exception exception)
                     {
@@ -182,11 +281,23 @@ namespace DOL.GS.Commands
                 }
                 PvpScrim.TravelAndStartPlay(owner, enemy, (setup.Rank - 1) * 10, setup.Start,
                     said => owner.Out.SendMessage(said, eChatType.CT_System, eChatLoc.CL_SystemWindow), setup.BotDrives,
-                    PvpBuildCatalog.FindGroup(setup.Own), setup.Real);
+                    PvpCustomGroup.Resolve(owner, setup.Own), setup.Real);
                 return true;
             }
             int rankBefore = _setup.Rank;
-            _setup = _setup.After(text, _owner.Realm);
+            if (!PickCompanion(text) && (!_lineupOnly || PvpBuildCatalog.FindGroup(text.Trim()) != null))
+                _setup = _setup.After(text, _owner.Realm);
+            // (The evening's window keeps each click: the evening reads it when it begins.)
+            if (_lineupOnly)
+            {
+                string kept = _setup.Own;
+                PvpPlayerSettings.Set(AppContext.BaseDirectory, _owner.InternalID, setting => setting with { Lineup = kept });
+                // The owner, 2026-12-04, picked a Hibernian group while its evening ran and found the old one still out: the picks are kept,
+                // and the evening that is running has its group already.
+                if (PvpScrim.IsPlaying(_owner) || PvpRoam.Leads(_owner))
+                    _owner.Out.SendMessage("[8v8] Kept. Your evening is running with the group it began with: /8v8 stop, then /8v8 evening, " +
+                                           "starts it again with this one.", eChatType.CT_Important, eChatLoc.CL_SystemWindow);
+            }
             // A higher rank picked: the player has its points at once, to train before clicking Start.
             if (!_setup.Real && _setup.Rank != rankBefore && PvpPlayerReady.RaiseRealmRank(_owner, (_setup.Rank - 1) * 10) is { } raised)
                 _owner.Out.SendMessage(raised, eChatType.CT_Important, eChatLoc.CL_SystemWindow);

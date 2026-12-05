@@ -72,8 +72,19 @@ namespace DOL.GS
         public static bool CastsGroupBuff(double ownValue, string ownName, IEnumerable<(double Value, string Name)> others) =>
             !others.Any(other => other.Value > ownValue || other.Value == ownValue && string.CompareOrdinal(other.Name, ownName) < 0);
 
+        /// <summary>
+        /// Whether a bot's own buff on itself adds to the ones of its kind it has: only when every one of them is
+        /// weaker. (One as strong is its own, or as good.) The buffbot's armor buff of 55 kept the cloth classes
+        /// from their own of 250, and a group's haste would keep a Valewalker from its Kudzu (2026-12-04).
+        /// </summary>
+        public static bool OwnBuffAdds(double ownValue, IReadOnlyCollection<double> present) =>
+            present.Count == 0 || present.All(value => value < ownValue);
+
         public static IReadOnlyList<PvpBuffKind> NeedsOf(PvpBuffArchetype archetype) =>
             Needs[archetype].OrderBy(need => need.Priority).Select(need => need.Kind).ToList();
+
+        /// <summary>What a build is in its group: its class's part, or a fighter for a healing class's fighting build.</summary>
+        public static PvpBuffArchetype ArchetypeOf(PvpBuild build) => build.Fights ? PvpBuffArchetype.Melee : ArchetypeOf(build.Class);
 
         public static PvpBuffArchetype ArchetypeOf(eCharacterClass characterClass) => characterClass switch
         {

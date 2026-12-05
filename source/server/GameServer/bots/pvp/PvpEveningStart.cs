@@ -110,7 +110,7 @@ namespace DOL.GS
                 PvpPlayerSetting kept = PvpPlayerSettings.Get(AppContext.BaseDirectory, player.InternalID);
                 // Where the player stands when that is a frontier zone; else where its last evening began. The player is not moved.
                 PvpRoamMap zone = PvpRoam.FrontierUnder(player) ?? (kept.Zone == null ? null : PvpRoam.MapFor(kept.Zone));
-                PvpRoam.StartFor(player, Say, kept.Lineup == null ? null : PvpBuildCatalog.FindGroup(kept.Lineup), zone ?? PvpRoam.Emain,
+                PvpRoam.StartFor(player, Say, PvpCustomGroup.Resolve(player, kept.Lineup), zone ?? PvpRoam.Emain,
                     // (As many groups as the settings say: what was kept from the last evening was only ever that number,
                     // and held it fast when the setting was changed.)
                     Math.Clamp(real.EveningGroups, 1, PvpTeamPool.MostGroups), stay: true);

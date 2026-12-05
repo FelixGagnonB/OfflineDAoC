@@ -17,9 +17,20 @@ namespace DOL.GS
             _ => eCharacterClass.Unknown,
         };
 
-        public static PvpBuffArchetype ArchetypeOf(GameLiving living) => PvpBuffPlan.ArchetypeOf(ClassOf(living));
+        /// <summary>A bot's build, or the build a player was made ready as; null for a player that was not.</summary>
+        private static PvpBuild KnownBuildOf(GameLiving living) => living switch
+        {
+            GameBot { PvpBuild: { } build } => build,
+            GamePlayer player => PvpBuildCatalog.Find(player.TempProperties?.GetProperty<string>(PvpPlayerReady.BuildProperty)),
+            _ => null,
+        };
 
-        public static PvpRole RoleOf(GameLiving living) => PvpRoles.Of(ClassOf(living));
+        // By the build where there is one: a class can have a build that heals and one that fights (the Friar).
+        public static PvpBuffArchetype ArchetypeOf(GameLiving living) =>
+            KnownBuildOf(living) is { } build ? PvpBuffPlan.ArchetypeOf(build) : PvpBuffPlan.ArchetypeOf(ClassOf(living));
+
+        public static PvpRole RoleOf(GameLiving living) =>
+            KnownBuildOf(living) is { } build ? PvpRoles.Of(build) : PvpRoles.Of(ClassOf(living));
 
         public static bool IsFighter(GameLiving living) => ArchetypeOf(living) == PvpBuffArchetype.Melee;
 

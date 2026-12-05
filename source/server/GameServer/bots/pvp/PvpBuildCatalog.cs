@@ -68,6 +68,41 @@ namespace DOL.GS
             Melee("buffbot-cleric", eCharacterClass.Cleric, eSpecType.EnhanceCleric, eObjectType.CrushingWeapon, eObjectType.GenericItem, false,
                 L(Specs.Enhancement, 50), L(Specs.Rejuvenation, 20), L(Specs.Smite, 4)),
 
+            // The second specs, and the classes that had no build (2026-11-30, the owner: "2 8v8 spec per classes", the stealthers and
+            // archers aside), so the companions of /8v8 guild lineup can be any class. The assistant's picks from what each line gives
+            // at 1.65, and the owner's to correct. Each spends its class's points (the unit tests check). The classes that had no build
+            // before (Friar, Necromancer, Reaver, Thane, Animist, Valewalker) were each watched in bot fights and set right on 2026-12-04.
+            Melee("friar-rejuv", eCharacterClass.Friar, eSpecType.RejuvFriar, eObjectType.Staff, eObjectType.GenericItem, false,
+                L(Specs.Rejuvenation, 44), L(Specs.Staff, 40), L(Specs.Enhancement, 22), L(Specs.Parry, 17)),
+            // The staff Friar fights (the owner, 2026-12-04, kept this spec for its heal over time): as a healer it swung
+            // three to ten times a fight and did a tenth of an Armsman's damage.
+            new PvpBuild("friar-staff", eCharacterClass.Friar, eSpecType.StaffFriar, eObjectType.Staff, eObjectType.GenericItem, false,
+                L(Specs.Staff, 50), L(Specs.Enhancement, 30), L(Specs.Rejuvenation, 30)) { Fights = true },
+            Caster("necromancer-pain", eCharacterClass.Necromancer, eSpecType.PainworkingNecro,
+                L(Specs.Painworking, 42), L(Specs.Deathsight, 30), L(Specs.Death_Servant, 14)),
+            Caster("necromancer-sight", eCharacterClass.Necromancer, eSpecType.DeathsightNecro,
+                L(Specs.Deathsight, 40), L(Specs.Painworking, 30), L(Specs.Death_Servant, 18)),
+            Melee("reaver-flex", eCharacterClass.Reaver, eSpecType.OneHandAndShield, eObjectType.Flexible, eObjectType.GenericItem, false,
+                L(Specs.Flexible, 50), L(Specs.Soulrending, 40), L(Specs.Shields, 32), L(Specs.Parry, 26)),
+            Melee("reaver-soul", eCharacterClass.Reaver, eSpecType.OneHandAndShield, eObjectType.Flexible, eObjectType.GenericItem, false,
+                L(Specs.Soulrending, 50), L(Specs.Flexible, 44), L(Specs.Shields, 30), L(Specs.Parry, 18)),
+            Caster("sorcerer-body", eCharacterClass.Sorcerer, eSpecType.BodySorc,
+                L(Specs.Body_Magic, 44), L(Specs.Matter_Magic, 30), L(Specs.Mind_Magic, 4)),
+            Caster("theurgist-ice", eCharacterClass.Theurgist, eSpecType.IceTheur,
+                L(Specs.Cold_Magic, 44), L(Specs.Earth_Magic, 28), L(Specs.Wind_Magic, 12)),
+            Melee("paladin-2h", eCharacterClass.Paladin, eSpecType.TwoHandHybrid, eObjectType.SlashingWeapon, eObjectType.TwoHandedWeapon, true,
+                L(Specs.Chants, 40), L(Specs.Two_Handed, 50), L(Specs.Parry, 34), L(Specs.Shields, 23)),
+            Melee("armsman-slash", eCharacterClass.Armsman, eSpecType.OneHandAndShield, eObjectType.SlashingWeapon, eObjectType.GenericItem, false,
+                L(Specs.Slash, 50), L(Specs.Shields, 48), L(Specs.Parry, 32)),
+            Caster("cabalist-matter", eCharacterClass.Cabalist, eSpecType.MatterCab,
+                L(Specs.Matter_Magic, 45), L(Specs.Body_Magic, 28), L(Specs.Spirit_Magic, 8)),
+            Melee("mercenary-shield", eCharacterClass.Mercenary, eSpecType.OneHandAndShield, eObjectType.SlashingWeapon, eObjectType.GenericItem, false,
+                L(Specs.Slash, 50), L(Specs.Shields, 50), L(Specs.Parry, 28)),
+            Caster("wizard-ice", eCharacterClass.Wizard, eSpecType.IceWiz,
+                L(Specs.Cold_Magic, 47), L(Specs.Earth_Magic, 24), L(Specs.Fire_Magic, 10)),
+            Melee("minstrel-song", eCharacterClass.Minstrel, eSpecType.Instrument, eObjectType.ThrustWeapon, eObjectType.GenericItem, false,
+                L(Specs.Instruments, 50), L(Specs.Thrust, 40), L(Specs.Stealth, 15)),
+
             // ---- Midgard
             Melee("buffbot-shaman", eCharacterClass.Shaman, eSpecType.AugShaman, eObjectType.Hammer, eObjectType.GenericItem, false,
                 L(Specs.Augmentation, 48), L(Specs.Subterranean, 24), L(Specs.Mending, 6)),
@@ -100,6 +135,30 @@ namespace DOL.GS
             Caster("bonedancer-supp", eCharacterClass.Bonedancer, eSpecType.SuppBone,
                 L(Specs.Suppression, 47), L(Specs.Darkness, 26), L(Specs.BoneArmy, 5)),
 
+            Melee("shaman-mend", eCharacterClass.Shaman, eSpecType.MendShaman, eObjectType.Hammer, eObjectType.GenericItem, false,
+                L(Specs.Mending, 44), L(Specs.Augmentation, 28), L(Specs.Subterranean, 13)),
+            Melee("skald-axe", eCharacterClass.Skald, eSpecType.Mid, eObjectType.Axe, eObjectType.GenericItem, false,
+                L(Specs.Battlesongs, 44), L(Specs.Axe, 44), L(Specs.Parry, 21)),
+            Caster("runemaster-dark", eCharacterClass.Runemaster, eSpecType.DarkRune,
+                L(Specs.Darkness, 44), L(Specs.Runecarving, 30), L(Specs.Suppression, 7)),
+            Melee("savage-sword", eCharacterClass.Savage, eSpecType.OneHanded, eObjectType.Sword, eObjectType.GenericItem, false,
+                L(Specs.Sword, 50), L(Specs.Savagery, 40), L(Specs.Parry, 15)),
+            Melee("berserker-parry", eCharacterClass.Berserker, eSpecType.LeftAxe, eObjectType.Axe, eObjectType.Axe, false,
+                L(Specs.Axe, 50), L(Specs.Left_Axe, 38), L(Specs.Parry, 43)),
+            Melee("warrior-sword", eCharacterClass.Warrior, eSpecType.OneHandAndShield, eObjectType.Sword, eObjectType.GenericItem, false,
+                L(Specs.Sword, 50), L(Specs.Shields, 46), L(Specs.Parry, 34)),
+            Caster("spiritmaster-summ", eCharacterClass.Spiritmaster, eSpecType.SummSpirit,
+                L(Specs.Summoning, 44), L(Specs.Darkness, 30), L(Specs.Suppression, 8)),
+            Caster("bonedancer-army", eCharacterClass.Bonedancer, eSpecType.ArmyBone,
+                L(Specs.BoneArmy, 44), L(Specs.Darkness, 30), L(Specs.Suppression, 6)),
+            Melee("thane-storm", eCharacterClass.Thane, eSpecType.OneHandAndShield, eObjectType.Sword, eObjectType.GenericItem, false,
+                L(Specs.Stormcalling, 50), L(Specs.Sword, 36), L(Specs.Shields, 30), L(Specs.Parry, 32)),
+            Melee("thane-hammer", eCharacterClass.Thane, eSpecType.OneHandAndShield, eObjectType.Hammer, eObjectType.GenericItem, false,
+                L(Specs.Hammer, 50), L(Specs.Stormcalling, 40), L(Specs.Shields, 36), L(Specs.Parry, 20)),
+            // The owner's own Thane (2026-12-02): Stormcalling first, a deep shield, the axe line, a little parry.
+            Melee("thane-axe", eCharacterClass.Thane, eSpecType.OneHandAndShield, eObjectType.Axe, eObjectType.GenericItem, false,
+                L(Specs.Stormcalling, 50), L(Specs.Shields, 42), L(Specs.Axe, 39), L(Specs.Parry, 6)),
+
             // ---- Hibernia
             Melee("buffbot-druid", eCharacterClass.Druid, eSpecType.NurtureDruid, eObjectType.Blunt, eObjectType.GenericItem, false,
                 L(Specs.Nurture, 50), L(Specs.Regrowth, 20), L(Specs.Nature, 4)),
@@ -129,6 +188,30 @@ namespace DOL.GS
                 L(Specs.Valor, 50), L(Specs.Large_Weapons, 50), L(Specs.Parry, 28)),
             Caster("mentalist-light", eCharacterClass.Mentalist, eSpecType.LightMenta,
                 L(Specs.Light, 45), L(Specs.Mana, 29), L(Specs.Mentalism, 6)),
+            Melee("bard-battle", eCharacterClass.Bard, eSpecType.BattleBard, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Music, 48), L(Specs.Blades, 38), L(Specs.Nurture, 20)),
+            Melee("hero-blades", eCharacterClass.Hero, eSpecType.OneHandAndShield, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Blades, 50), L(Specs.Shields, 50), L(Specs.Parry, 28)),
+            Melee("blademaster-blunt", eCharacterClass.Blademaster, eSpecType.DualWield, eObjectType.Blunt, eObjectType.Blunt, false,
+                L(Specs.Celtic_Dual, 50), L(Specs.Blunt, 44), L(Specs.Parry, 36)),
+            Caster("eldritch-void", eCharacterClass.Eldritch, eSpecType.VoidEld,
+                L(Specs.Void, 46), L(Specs.Mana, 24), L(Specs.Light, 14)),
+            Caster("enchanter-mana", eCharacterClass.Enchanter, eSpecType.ManaEnchanter,
+                L(Specs.Mana, 45), L(Specs.Enchantments, 28), L(Specs.Light, 8)),
+            Melee("warden-battle", eCharacterClass.Warden, eSpecType.BattleWarden, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Blades, 50), L(Specs.Regrowth, 30), L(Specs.Nurture, 20), L(Specs.Parry, 18)),
+            Melee("champion-shield", eCharacterClass.Champion, eSpecType.OneHandAndShield, eObjectType.Blades, eObjectType.GenericItem, false,
+                L(Specs.Valor, 50), L(Specs.Blades, 44), L(Specs.Shields, 30), L(Specs.Parry, 20)),
+            Caster("mentalist-mind", eCharacterClass.Mentalist, eSpecType.MentaMenta,
+                L(Specs.Mentalism, 45), L(Specs.Mana, 28), L(Specs.Light, 8)),
+            Caster("animist-creeping", eCharacterClass.Animist, eSpecType.CreepingAnimist,
+                L(Specs.Creeping_Path, 44), L(Specs.Arboreal_Path, 30), L(Specs.Verdant_Path, 8)),
+            Caster("animist-verdant", eCharacterClass.Animist, eSpecType.VerdantAnimist,
+                L(Specs.Verdant_Path, 44), L(Specs.Arboreal_Path, 30), L(Specs.Creeping_Path, 7)),
+            Melee("valewalker-scythe", eCharacterClass.Valewalker, eSpecType.TwoHanded, eObjectType.Scythe, eObjectType.GenericItem, true,
+                L(Specs.Scythe, 50), L(Specs.Arboreal_Path, 38), L(Specs.Parry, 19)),
+            Melee("valewalker-path", eCharacterClass.Valewalker, eSpecType.TwoHanded, eObjectType.Scythe, eObjectType.GenericItem, true,
+                L(Specs.Arboreal_Path, 46), L(Specs.Scythe, 44), L(Specs.Parry, 12)),
         ];
 
         /// <summary>
@@ -203,11 +286,27 @@ namespace DOL.GS
         public static PvpGroupTemplate FindGroup(string id) =>
             Groups.Concat(Variants).FirstOrDefault(group => string.Equals(group.Id, id, StringComparison.OrdinalIgnoreCase));
 
+        /// <summary>
+        /// A group written as its eight builds joined by '+', all of one realm: for a scrim of bots asked for from
+        /// the control channel with a group the catalogue does not have (a Valewalker's, 2026-12-04). Null when it is not one.
+        /// </summary>
+        public static PvpGroupTemplate AdHocGroup(string written)
+        {
+            string[] ids = written?.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+            List<PvpBuild> builds = ids.Select(Find).ToList();
+            if (ids.Length != 8 || builds.Any(build => build == null))
+                return null;
+            eRealm realm = RealmOf(builds[0].Class);
+            return builds.All(build => RealmOf(build.Class) == realm)
+                ? new PvpGroupTemplate("test-" + (realm == eRealm.Albion ? "alb" : realm == eRealm.Midgard ? "mid" : "hib"), realm, builds.Select(build => build.Id).ToList())
+                : null;
+        }
+
         /// <summary>One race per class, so two bots of a build have the same base stats.</summary>
         public static eRace RaceOf(eCharacterClass characterClass) => characterClass switch
         {
-            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary => eRace.Highlander,
-            eCharacterClass.Cleric or eCharacterClass.Minstrel => eRace.Briton,
+            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary or eCharacterClass.Reaver => eRace.Highlander,
+            eCharacterClass.Cleric or eCharacterClass.Minstrel or eCharacterClass.Friar or eCharacterClass.Necromancer => eRace.Briton,
             // The owner, 2026-11-20: Sorcerer, Theurgist and Cabalist Saracen (dexterity 80 against 60). A
             // Theurgist cannot be one on this server (Avalonian, Briton or Half Ogre) and stays Avalonian.
             eCharacterClass.Sorcerer or eCharacterClass.Cabalist => eRace.Saracen,
@@ -218,14 +317,14 @@ namespace DOL.GS
             eCharacterClass.Runemaster => eRace.Kobold,
             // The Bonedancer: Kobold, Troll or Valkyn; the Kobold as for the Runemaster.
             eCharacterClass.Bonedancer => eRace.Kobold,
-            eCharacterClass.Spiritmaster => eRace.Norseman,
+            eCharacterClass.Spiritmaster or eCharacterClass.Thane => eRace.Norseman,
             eCharacterClass.Shaman => eRace.Kobold,
             eCharacterClass.Skald or eCharacterClass.Savage or eCharacterClass.Berserker or eCharacterClass.Warrior => eRace.Troll,
             // Hibernia, the owner, 2026-11-20: casters Lurikeen, the Hero Firbolg, the rest Celt.
             eCharacterClass.Hero => eRace.Firbolg,
             eCharacterClass.Druid or eCharacterClass.Bard or eCharacterClass.Blademaster or
-                eCharacterClass.Champion or eCharacterClass.Warden => eRace.Celt,
-            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist => eRace.Lurikeen,
+                eCharacterClass.Champion or eCharacterClass.Warden or eCharacterClass.Valewalker => eRace.Celt,
+            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist or eCharacterClass.Animist => eRace.Lurikeen,
             _ => eRace.Unknown,
         };
 

@@ -298,6 +298,9 @@ namespace DOL.GS.Commands
                     // "/8v8 guild lineup [name]": which eight the group is, from the next evening on.
                     if (args.Length > 2 && args[2].ToLowerInvariant() == "lineup")
                     {
+                        // Without a name: a window to click your group and your seven companions in (Mine, PvpCustomGroup).
+                        if (args.Length == 3 && Pvp8v8SetupMenu.Open(player, true))
+                            return;
                         System.Collections.Generic.List<PvpGroupTemplate> mine = PvpBuildCatalog.Groups.Concat(PvpBuildCatalog.Variants).Where(group => group.Realm == player.Realm).ToList();
                         PvpGroupTemplate lineup = args.Length > 3 ? mine.FirstOrDefault(group => group.Id.Equals(args[3], System.StringComparison.OrdinalIgnoreCase)) : null;
                         if (lineup != null)

@@ -60,7 +60,8 @@ namespace DOL.GS
         bool KillOutOfReach = false, // no kill target is called, or it is beyond this spell's range from where the caster stands
         bool Rooted = false,      // held by a root or slowed by a spell, which damage would break
         bool PetOnBackline = false, // the target is an enemy pet in melee on one of the group's healers or casters
-        bool Called = false);     // the player of the group has called for control on this enemy (/8v8 call control)
+        bool Called = false,      // the player of the group has called for control on this enemy (/8v8 call control)
+        bool Flees = false);      // the kill target of a fighter, moving and out of its reach: a snare lets the fighter catch it
 
     /// <summary>
     /// The numbers behind the choice. Every one is a weight added to an option's score, so none is
@@ -124,6 +125,21 @@ namespace DOL.GS
             ["Spiritmaster"] = new() { ["Damage"] = 60 },
             // The Bonedancer: its lifedrain that needs no cast, and its root of the base line on a fighter that follows.
             ["Bonedancer"] = new() { ["Damage"] = 60, ["Root"] = 30, ["Debuff"] = 45 },
+            // The Valewalker with a scythe (the owner, 2026-12-04): "it's a melee spec, it should prioritize melee but still have
+            // instant damage and root", and its instant haste in combat only. Until then it had no entry and the old brain cast its
+            // lifedrain (2.5 seconds) as a caster does: in the owner's fight of that day 21 begun and 15 swings in 190 seconds, its
+            // snare and its haste never. Here its instants are scored as the Skald's are: the damage over time on the kill target or
+            // on a free caster; the snare (Root) on a caster in the middle of a cast, on a fighter that is on the group's healers
+            // and on its own kill target when that one runs (RootOnFleeingKillTarget). A spell with a cast time only when it is
+            // held and nobody is in its reach (FighterCasts); the haste by BotBrain.TryPvpCombatHaste.
+            ["Valewalker"] = new() { ["Damage"] = 60, ["Root"] = 30 },
+            // The Animist (reviewed with the owner, 2026-12-04). Until then it had no entry, and the old brain picked at random
+            // between its lifedrain and its root bomber on the group's kill target: in three bot fights 39 of 51 roots that
+            // arrived met a root immunity, and no bomber that does damage was ever cast. Here it casts as the other casters
+            // do: its lifedrain on the kill target; its root (a bomber) on a fighter that is on the group's healers and
+            // casters; and its fire wisp, a bomber whose damage lowers the resistance that its turrets, its pet and the
+            // wisp itself strike (Debuff), on a kill target that does not have that yet.
+            ["Animist"] = new() { ["Damage"] = 55, ["Root"] = 30, ["Debuff"] = 45 },
         };
 
         /// <summary>
@@ -215,6 +231,16 @@ namespace DOL.GS
         /// </summary>
         public bool StaffThePetOnMe { get; set; } = true;
         /// <summary>
+        /// A healer that has trained its weapon (the healing Friar, 40 Staff) uses it with nobody to heal: on an enemy
+        /// pet that is on its group and on an enemy caster or healer, within this many units of where it stands; 0 =
+        /// it stands. The owner, 2026-12-04: "The healing friar could help with pet clearing, interrupt when kiting".
+        /// It does not walk to the group's kill target: as a healer that went to melee it swung three to ten times a
+        /// fight, and its own swings kept it from its heals. And no farther than a few steps: with 600 units, in three
+        /// bot fights of that day against two Animists, it walked to their turrets and casters, healed nothing in the
+        /// first fight and died three times in it.
+        /// </summary>
+        public int HealerStaffWorkReach { get; set; } = 350;
+        /// <summary>
         /// A caster drops the mez, stun or root it is casting when its target has meanwhile been
         /// put to sleep, stunned or rooted by somebody else, or has become immune, as a player
         /// who sees the immunity go up stops casting. In 24 matches at rank 5, of 78 mezzes begun
@@ -292,6 +318,13 @@ namespace DOL.GS
         /// 66% against 57%, wins 13 against 11, deaths 4.5 against 5.3. A lean, not a proof.
         /// </summary>
         public int RootOnPursuer { get; set; } = 60;
+
+        /// <summary>
+        /// A fighter's instant snare on its own kill target when that one is moving and out of its reach, and is
+        /// not slowed yet: the owner, 2026-12-04, of the Valewalker's snare, on an enemy that runs or kites. A
+        /// first guess, to be looked at in a fight.
+        /// </summary>
+        public int RootOnFleeingKillTarget { get; set; } = 40;
 
         /// <summary>
         /// "Control that one" (M9.3): a mez, stun, root or nearsight on the enemy the player has
@@ -516,6 +549,45 @@ namespace DOL.GS
                 ? Enum.GetValues<PvpActionKind>().Where(kind => kinds.ContainsKey(kind.ToString()))
                 : [];
 
+        /// <summary>
+        /// Whether a fighter begins a spell that has a cast time: only while it is held in place and no enemy is
+        /// in reach of its weapon. Otherwise the cast costs it a swing (the Valewalker's lifedrain, 2026-12-04).
+        /// Waking a groupmate is not meant: the Minstrel's cure mez has a cast time.
+        /// </summary>
+        public static bool FighterCasts(bool heldInPlace, bool enemyInReach) => heldInPlace && !enemyInReach;
+
+        /// <summary>
+        /// Whether a fighter uses its instant haste now (the Valewalker's Kudzu: thirty seconds, every two minutes): in
+        /// combat only, the owner, 2026-12-04; so with its target in reach of its weapon, and not while it has it.
+        /// </summary>
+        public static bool UsesHasteNow(bool fighter, bool targetInReach, bool hasItAlready, bool ready) =>
+            fighter && targetInReach && !hasItAlready && ready;
+
+        /// <summary>
+        /// Whether a fighter uses its instant area damage around itself now (the Thane's Thunder Roar: 114 damage within
+        /// 300, every twenty seconds). The owner, 2026-12-04: it "could help to kill theurgist pets"; in three bot fights
+        /// the Thanes never used it. It is worth its power once it strikes two (enemy pets, or enemies that are awake),
+        /// and never with a sleeping enemy in it, which it would wake.
+        /// </summary>
+        public static bool InstantBlastNow(int enemyPetsInIt, int awakeEnemiesInIt, bool sleeperInIt) =>
+            !sleeperInIt && enemyPetsInIt + awakeEnemiesInIt >= 2;
+
+        /// <summary>
+        /// How much an enemy near a healer with a trained weapon is work for that weapon, 0 for none: a pet that is
+        /// on its group first (one that walks: not a turret, which is where its owner put it, nor a bomber, which is
+        /// gone when it arrives), then a caster or healer in the middle of a cast, to interrupt it. Never one that
+        /// sleeps (the blow would wake it), a fighter, or anything farther than <paramref name="reach"/>.
+        /// </summary>
+        public static int StaffWork(bool asleep, int distance, int reach, bool walkingPetOnItsGroup, bool casterOrHealer, bool casting) =>
+            asleep || reach <= 0 || distance > reach ? 0 : walkingPetOnItsGroup ? 2 : casterOrHealer && casting ? 1 : 0;
+
+        /// <summary>
+        /// Whether a fighter's kill target is running from it, for its snare: the target is moving, out of the
+        /// fighter's reach and not slowed yet.
+        /// </summary>
+        public static bool FleesFrom(bool fighter, bool isItsKillTarget, bool targetMoving, int distance, int reach, bool slowed) =>
+            fighter && isItsKillTarget && targetMoving && distance > reach && !slowed;
+
         /// <summary>True for a class that mezzes for its group: one with an area mez among its leanings.</summary>
         public static bool IsController(eCharacterClass characterClass, PvpWeights weights) =>
             weights.ClassBase.TryGetValue(characterClass.ToString(), out Dictionary<string, int> kinds) && kinds.ContainsKey(nameof(PvpActionKind.MezArea));
@@ -585,6 +657,8 @@ namespace DOL.GS
                     score += option.Interrupted && !option.Pursuer ? weights.RootTargetAlreadyInterrupted : 0;
                     if (option.Pursuer && !option.HasEffect)
                         score += weights.RootOnPursuer + (option.Extending ? weights.RootOnPursuerWhileExtending : 0);
+                    if (option.Flees && !option.HasEffect)
+                        score += weights.RootOnFleeingKillTarget;
                     break;
                 case PvpActionKind.Mez:
                 case PvpActionKind.MezArea:

@@ -169,5 +169,15 @@ namespace DOL.UnitTests
             Assert.That(PvpBuffPlan.NeverCast(eSpellType.DamageAdd), Is.False);
             Assert.That(PvpBuffPlan.NeverCast(eSpellType.Bladeturn), Is.False);
         }
+
+        [Test]
+        public void ABotsOwnBuffGoesOverAWeakerOneItWasGiven()
+        {
+            // 2026-12-04: with the buffbot's armor buff (55) on it, a Valewalker never cast its own (250).
+            Assert.That(PvpBuffPlan.OwnBuffAdds(250, [55]), Is.True);
+            Assert.That(PvpBuffPlan.OwnBuffAdds(250, []), Is.True);
+            Assert.That(PvpBuffPlan.OwnBuffAdds(250, [55, 250]), Is.False, "its own is on, over the weaker one");
+            Assert.That(PvpBuffPlan.OwnBuffAdds(34, [39]), Is.False, "a stronger haste is on it");
+        }
     }
 }

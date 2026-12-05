@@ -2512,7 +2512,7 @@ namespace DOL.AI.Brain
 
             // (At an 8v8 group's rest a timer that is half run is taken as missing: PvpTimerRunsLow.)
             if (spell.Target == eSpellTarget.SELF)
-                return LivingHasEffect(Body, spell) && !PvpTimerRunsLow(Body, spell) ? null : Body;
+                return LivingHasEffect(Body, spell) && !PvpTimerRunsLow(Body, spell) && !PvpOwnArmorBuffAdds(spell) ? null : Body;
 
             if (spell.Target == eSpellTarget.GROUP)
             {
@@ -3177,6 +3177,9 @@ namespace DOL.AI.Brain
             // away from the fight their pet had already started.
             // An 8v8 group with a squad brain attacks its kill target and nothing else.
             GameLiving killTarget = PvpAssignedTarget is { IsAlive: true, ObjectState: GameObject.eObjectState.Active } assigned ? assigned : null;
+            // (A healing Friar with nobody to heal is at an enemy pet or caster near it, not at the kill target: TryPvpStaffWork.)
+            if (PvpStaffWorkTarget is { IsAlive: true, ObjectState: GameObject.eObjectState.Active } work)
+                killTarget = work;
             Body.TargetObject = killTarget ?? protectionTarget ?? directAttacker ?? activePetTarget ?? CalculateNextAttackTarget();
             // A tethered boss outside its tether is immune: stop hitting it and lead it home (AutonomousTetherReset).
             if (Body.TargetObject is GameNPC tetheredBoss && AutonomousTetherReset.TryHandle(BotBody, tetheredBoss))
@@ -4232,6 +4235,19 @@ namespace DOL.AI.Brain
                 : BotBody.IsEndgameCompanion
                     ? TemporaryCompanionBalance.HighestSpell(best)
                     : best[Random.Shared.Next(best.Length)];
+            if (BotBody.IsPvpBot)
+            {
+                // An 8v8 Necromancer: what its servant can cast now, and Facilitate Painworking for when it cannot (PvpServant).
+                Spell facilitate = Body.Spells.FirstOrDefault(spell => spell is { SpellType: eSpellType.PetSpell, SubSpellID: > 0 } &&
+                    spell.Level <= Body.Level && SkillBase.GetSpellByID(spell.SubSpellID)?.SpellType == eSpellType.FacilitatePainworking);
+                int choice = PvpServant.Choose(best.Select(DescribeServantCommand).ToList(), servant.IsBeingInterrupted,
+                    servant.effectListComponent.ContainsEffectForEffectType(eEffect.FacilitatePainworking),
+                    facilitate != null && Body.GetSkillDisabledDuration(facilitate) <= 0 && Body.Mana >= BotBody.PowerCost(facilitate),
+                    Body.ManaPercent, target.HealthPercent);
+                if (choice == PvpServant.Nothing)
+                    return false;
+                command = choice == PvpServant.Facilitate ? facilitate : best[choice];
+            }
             GameObject oldTarget = Body.TargetObject;
             Body.TargetObject = target;
             bool cast = Body.CastSpell(command, ResolveKnownSpellLine(command), false);
@@ -4272,6 +4288,16 @@ namespace DOL.AI.Brain
                 return $"wrapper:{wrapper.ID}";
             string shape = payload.Radius <= 0 ? "single" : payload.Range <= 0 ? "pbaoe" : "area";
             return $"{payload.SpellType}/{payload.DamageType}/{shape}";
+        }
+
+        private static PvpServantCommand DescribeServantCommand(Spell wrapper)
+        {
+            Spell payload = SkillBase.GetSpellByID(wrapper.SubSpellID);
+            PvpServantCommandKind kind = payload == null ? PvpServantCommandKind.Other
+                : payload.SpellType == eSpellType.Lifedrain ? PvpServantCommandKind.Lifedrain
+                : payload.SpellType == eSpellType.PowerDrainPet ? PvpServantCommandKind.PowerDrain
+                : IsServantDebuff(payload) ? PvpServantCommandKind.Debuff : PvpServantCommandKind.Other;
+            return new PvpServantCommand(kind, payload is { CastTime: <= 0 });
         }
 
         /// <summary>Stat, resist, armor and speed debuffs (Shroud of Affliction, Vortex of Anguish and the like).</summary>
@@ -4625,7 +4651,9 @@ namespace DOL.AI.Brain
                         break;
                     }
 
-                    if (!LivingHasEffect(Body, spell))
+                    // An 8v8 bot's own armor buff on itself goes over a weaker one it was given (PvpOwnBuffAdds): with the
+                    // buffbot's 55 on it, a cloth class never cast its own 250.
+                    if (!LivingHasEffect(Body, spell) || PvpOwnArmorBuffAdds(spell))
                     {
                         Body.TargetObject = Body;
                         break;
@@ -4928,8 +4956,10 @@ namespace DOL.AI.Brain
 
         bool CheckHealSpell(Spell spell)
         {
+            // (An 8v8 bot's own swing keeps it from casting too: a Friar that had just swung began its heal
+            // again every half second and the game refused it, 32 of 84 heals in three fights on 2026-12-04.)
             return spell != null
-                && (!BotBody.IsBeingInterruptedByOther || spell.IsInstantCast)
+                && (!BotBody.IsBeingInterruptedByOther && !(BotBody.IsPvpBot && BotBody.IsBeingSelfInterrupted) || spell.IsInstantCast)
                 && (!spell.HasRecastDelay || BotBody.GetSkillDisabledDuration(spell) <= 0)
                 && BotBody.Mana >= BotBody.PowerCost(spell);
         }
@@ -4980,6 +5010,10 @@ namespace DOL.AI.Brain
                 return false;
 
             AlreadyCheckedHeals = true;
+
+            // A fighter of a healing class swings; in a fight it heals only while it is held out of everyone's reach.
+            if (PvpFighterHoldsItsHeals())
+                return false;
 
             if (TryResurrectGroupMember())
                 return true;
@@ -5255,7 +5289,7 @@ namespace DOL.AI.Brain
                     {
                         GameLiving blind = Body.Group.GetMembersInTheGroup()
                             .Where(member => member.IsAlive && InSupportReach(member) && member is GameBot { PvpBuild: { } build } &&
-                                             PvpBuffPlan.ArchetypeOf(build.Class) != PvpBuffArchetype.Melee &&
+                                             PvpBuffPlan.ArchetypeOf(build) != PvpBuffArchetype.Melee &&
                                              member.effectListComponent.ContainsEffectForEffectType(eEffect.Nearsight))
                             .OrderByDescending(PvpCureMezPriority).FirstOrDefault();
                         if (blind != null)

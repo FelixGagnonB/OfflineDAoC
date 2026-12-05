@@ -22,6 +22,11 @@ namespace DOL.GS
         public eObjectType WeaponTwo { get; }
         public bool TwoHanded { get; }
         public IReadOnlyList<PvpSpecLine> Lines { get; }
+        /// <summary>
+        /// True for a build of a healing class that is played as a fighter (the Friar with 50 Staff): the 8v8 brain
+        /// reads it as a fighter of the assist train, not as its class's healer (PvpMember.ArchetypeOf, RoleOf).
+        /// </summary>
+        public bool Fights { get; init; }
 
         public PvpBuild(string id, eCharacterClass characterClass, eSpecType specType, eObjectType weaponOne,
             eObjectType weaponTwo, bool twoHanded, params PvpSpecLine[] lines)

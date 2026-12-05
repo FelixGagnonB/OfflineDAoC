@@ -570,11 +570,18 @@ namespace DOL.AI.Brain
         /// </summary>
         private Spell PvpAreaHeal()
         {
-            if (BotBody?.IsPvpBot != true || BotBody.PvpAreaHeals is not { Count: > 0 } heals || Body.Group == null)
+            if (BotBody?.IsPvpBot != true || Body.Group == null || BotBody.PvpAreaHeals is not { } heals ||
+                heals.Count == 0 && BotBody.PvpGroupHealOverTime == null)
                 return null;
             List<GameLiving> members = Body.Group.GetMembersInTheGroup().Where(member => member.IsAlive && InSupportReach(member)).ToList();
             // (The owner's rule: four or more damaged, or the one in need is out of sight. PvpHealWeights.SpreadHealMinHurt.)
             PvpWeights its = PvpWeights.Of(BotBody);
+            // The group's heal over time first, while the group does not have it: it runs beside the heals that follow.
+            if (BotBody.PvpGroupHealOverTime is { } overTime && CheckHealSpell(overTime) &&
+                PvpHealPlan.GroupHealOverTimeNow(members.Select(member => (int)member.HealthPercent), LivingHasEffect(Body, overTime), its.Heal))
+                return overTime;
+            if (heals.Count == 0)
+                return null;
             var nav = PathfindingProvider.Instance;
             var here = new Vector3(Body.X, Body.Y, Body.Z);
             bool hidden = its.Heal.AreaHealWhenOutOfSight && members.Any(member => member != Body && member.HealthPercent < its.Heal.HealBelowPercent &&
@@ -599,8 +606,11 @@ namespace DOL.AI.Brain
                 return false;
             PvpWeights weights = PvpWeights.Of(BotBody);
             var characterClass = (eCharacterClass)BotBody.CharacterClass.ID;
-            return weights.Position.CastersStandWithNothingToCast && PvpBuffPlan.ArchetypeOf(characterClass) != PvpBuffArchetype.Melee &&
-                PvpActionChoice.ScoresOffense(characterClass, weights);
+            // (A healer too, whether its class has a scored offense or not: the healing Friar walked to the group's kill
+            // target with nobody to heal, and its own swings then kept it from casting its heals. It has its staff's
+            // work near where it stands instead, and that is its turn: TryPvpStaffWork.)
+            return weights.Position.CastersStandWithNothingToCast && PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee &&
+                (PvpActionChoice.ScoresOffense(characterClass, weights) || PvpMember.RoleOf(BotBody) == PvpRole.Heal) && !TryPvpStaffWork();
         }
 
         /// <summary>True while this bot's group holds: it stands and casts what reaches (bots/pvp/PvpReading.cs).</summary>
@@ -612,9 +622,39 @@ namespace DOL.AI.Brain
         private GameLiving _pvpLastCastTarget;
         private long _pvpLastCastTick;
 
+        // The last bomber sent, its target, and until when it is taken to be on its way (350 units a second over up to 1,500).
+        private const int PvpBomberWalkMilliseconds = 5_000;
+        private int _pvpBomberSpellId;
+        private GameLiving _pvpBomberTarget;
+        private long _pvpBomberUntil;
+
         private static readonly eSpellType[] PvpDamageTypes = [eSpellType.DirectDamage, eSpellType.Lifedrain, eSpellType.DirectDamageWithDebuff];
 
-        private static bool IsPvpSpellOfKind(Spell spell, PvpActionKind kind) => kind switch
+        /// <summary>
+        /// What an Animist's bomber carries to its target (a root, a nuke, a nuke that lowers a resistance); any other
+        /// spell is itself. The bomber is the spell that is cast, with its cast time, range and cost; what it does on
+        /// arrival is the carried spell's.
+        /// </summary>
+        private static Spell PvpCarried(Spell spell) =>
+            spell is { SpellType: eSpellType.Bomber, SubSpellID: > 0, Target: eSpellTarget.ENEMY } &&
+            SkillBase.GetSpellByID(spell.SubSpellID) is { } carried ? carried : spell;
+
+        private static bool IsPvpSpellOfKind(Spell spell, PvpActionKind kind)
+        {
+            Spell carried = PvpCarried(spell);
+            if (carried == spell)
+                return IsPvpPlainSpellOfKind(spell, kind);
+            // On one enemy only: a bomber that bursts around its target would wake whoever sleeps beside it.
+            return carried.Radius == 0 && (kind switch
+            {
+                PvpActionKind.Damage => PvpDamageTypes.Contains(carried.SpellType),
+                PvpActionKind.Root => carried.SpellType is eSpellType.SpeedDecrease or eSpellType.DamageSpeedDecrease,
+                PvpActionKind.Debuff => carried.SpellType == eSpellType.DirectDamageWithDebuff,
+                _ => false,
+            });
+        }
+
+        private static bool IsPvpPlainSpellOfKind(Spell spell, PvpActionKind kind) => kind switch
         {
             PvpActionKind.Nearsight => spell.SpellType == eSpellType.Nearsight,
             PvpActionKind.Disease => spell.SpellType == eSpellType.Disease,
@@ -633,6 +673,83 @@ namespace DOL.AI.Brain
             PvpActionKind.AreaDamage => spell.SpellType == eSpellType.DirectDamage && spell.Radius > 0 && spell.Range > 0 && spell.Target == eSpellTarget.ENEMY,
             _ => false,
         };
+
+        /// <summary>A damage over time on one enemy that needs no cast: a fighter's instant damage (the Valewalker's).</summary>
+        private static bool IsPvpInstantDamageOverTime(Spell spell) =>
+            spell is { SpellType: eSpellType.DamageOverTime, CastTime: 0, Radius: 0, Target: eSpellTarget.ENEMY };
+
+        /// <summary>
+        /// Whether a buff of this bot's own on itself would add to what it has: it has none of
+        /// the kind, or only weaker ones. The buffbot's armor buff (55) kept a Valewalker from
+        /// its own (250), and its haste would keep it from the Kudzu (2026-12-04).
+        /// </summary>
+        private bool PvpOwnBuffAdds(Spell spell)
+        {
+            if (!LivingHasEffect(Body, spell))
+                return true;
+            if (Body.castingComponent?.SpellHandler?.Spell?.ID == spell.ID || Body.castingComponent?.QueuedSpellHandler?.Spell?.ID == spell.ID)
+                return false;
+            return PvpBuffPlan.OwnBuffAdds(spell.Value,
+                Body.effectListComponent.GetSpellEffects(EffectHelper.GetEffectFromSpell(spell)).Select(effect => effect.SpellHandler.Spell.Value).ToList());
+        }
+
+        /// <summary>An 8v8 bot's own armor buff on itself, where the one it was given is weaker (<see cref="PvpOwnBuffAdds"/>).</summary>
+        private bool PvpOwnArmorBuffAdds(Spell spell) => BotBody?.IsPvpBot == true &&
+            spell is { SpellType: eSpellType.BaseArmorFactorBuff, Target: eSpellTarget.SELF } && PvpOwnBuffAdds(spell);
+
+        /// <summary>
+        /// A fighter's instant haste on itself, in combat only (the owner, 2026-12-04, of the
+        /// Valewalker's Kudzu: thirty seconds, every two minutes): the strongest it has, once its
+        /// target is in reach of its weapon. The old brain never came to it.
+        /// </summary>
+        /// <summary>
+        /// True while an 8v8 fighter of a healing class (the staff Friar) keeps to its weapon: its group is in a
+        /// fight and it is not held in place out of everyone's reach (PvpActionChoice.FighterCasts). Between
+        /// fights it heals and raises as its class does.
+        /// </summary>
+        private bool PvpFighterHoldsItsHeals() => BotBody is { IsPvpBot: true, PvpBuild.Fights: true } && PvpEnemies != null &&
+            PvpGroupIsFighting() && !PvpActionChoice.FighterCasts(Body.MaxSpeed < 50,
+                PvpEnemies.Any(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, Body.MeleeAttackRange + 50)));
+
+        private bool TryPvpCombatHaste(eCharacterClass characterClass)
+        {
+            if (PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee || BotBody.InstantMiscSpells == null)
+                return false;
+            Spell haste = BotBody.InstantMiscSpells
+                .Where(spell => spell is { SpellType: eSpellType.CombatSpeedBuff, CastTime: 0, Target: eSpellTarget.SELF, Concentration: 0 } && spell.Level <= Body.Level)
+                .OrderByDescending(spell => spell.Level).FirstOrDefault();
+            if (haste == null)
+                return false;
+            bool inReach = Body.TargetObject is GameLiving { IsAlive: true } target && PvpEnemies.Any(enemy => enemy == target) &&
+                           Body.IsWithinRadius(target, Body.MeleeAttackRange + 50);
+            bool ready = Body.GetSkillDisabledDuration(haste) == 0 && Body.Mana >= BotBody.PowerCost(haste);
+            if (!PvpActionChoice.UsesHasteNow(true, inReach, !PvpOwnBuffAdds(haste), ready) || !Body.CastSpell(haste, m_mobSpellLine))
+                return false;
+            PvpRecorder.Decision(BotBody, new { kind = "Haste", spell = haste.Name, score = 0 }, [], null);
+            return true;
+        }
+
+        private bool TryPvpInstantBlast()
+        {
+            if (PvpEnemies == null || PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee || Body.Spells == null)
+                return false;
+            Spell blast = Body.Spells
+                .Where(spell => spell is { SpellType: eSpellType.DirectDamage, CastTime: 0, Target: eSpellTarget.ENEMY, IsPulsing: false } &&
+                                spell.Range <= 0 && spell.Radius > 0 && spell.Level <= Body.Level)
+                .OrderByDescending(spell => spell.Level).FirstOrDefault();
+            if (blast == null || Body.GetSkillDisabledDuration(blast) != 0 || Body.Mana < BotBody.PowerCost(blast))
+                return false;
+            var radius = (ushort)blast.Radius;
+            List<GameNPC> pets = Body.GetNPCsInRadius(radius)
+                .Where(npc => npc.IsAlive && npc.Brain is IControlledBrain owned && owned.GetLivingOwner() is { } owner && PvpEnemies.Contains(owner)).ToList();
+            List<GameLiving> inside = PvpEnemies.Where(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, radius)).ToList();
+            if (!PvpActionChoice.InstantBlastNow(pets.Count(pet => !pet.IsMezzed), inside.Count(enemy => !enemy.IsMezzed),
+                    inside.Any(enemy => enemy.IsMezzed) || pets.Any(pet => pet.IsMezzed)) ||
+                !Body.CastSpell(blast, m_mobSpellLine))
+                return false;
+            PvpRecorder.Decision(BotBody, new { kind = "InstantBlast", spell = blast.Name, score = 0, caught = pets.Count + inside.Count }, [], null);
+            return true;
+        }
 
         private static bool IsPvpResistDebuff(Spell spell) => spell.SpellType is eSpellType.BodyResistDebuff or eSpellType.SpiritResistDebuff or
             eSpellType.EnergyResistDebuff or eSpellType.HeatResistDebuff or eSpellType.ColdResistDebuff or eSpellType.MatterResistDebuff;
@@ -664,7 +781,7 @@ namespace DOL.AI.Brain
             if (BotBody?.IsPvpBot != true || own == eCharacterClass.Unknown)
                 return 0;
             PvpWeights weights = PvpWeights.Of(BotBody);
-            return PvpBuffPlan.ArchetypeOf(own) switch
+            return PvpMember.ArchetypeOf(member) switch
             {
                 PvpBuffArchetype.Healer => weights.CureMezOnHealer,
                 PvpBuffArchetype.Caster => weights.CureMezOnCaster,
@@ -693,7 +810,7 @@ namespace DOL.AI.Brain
             }
             List<Vector2> mates = Body.Group?.GetMembersInTheGroup()
                 .Where(member => member != Body && member.IsAlive && member is GameBot { PvpBuild: { } build } &&
-                                 PvpBuffPlan.ArchetypeOf(build.Class) != PvpBuffArchetype.Melee)
+                                 PvpBuffPlan.ArchetypeOf(build) != PvpBuffArchetype.Melee)
                 .Select(member => new Vector2(member.X, member.Y)).ToList() ?? [];
             Vector2 point = PvpSpacing.ApproachPoint(new Vector2(Body.X, Body.Y), new Vector2(aim.X, aim.Y), range, mates, spread.MinSpacing);
             var nav = PathfindingProvider.Instance;
@@ -782,6 +899,12 @@ namespace DOL.AI.Brain
             }
             var characterClass = (eCharacterClass)BotBody.CharacterClass.ID;
             PvpWeights weights = PvpWeights.Of(BotBody);
+            // A fighter with an instant haste of its own uses it once its target is in reach (the Valewalker's Kudzu).
+            if (TryPvpCombatHaste(characterClass))
+                return true;
+            // A fighter's instant area damage around itself, on enemy pets and on whoever stands with them (the Thane's).
+            if (TryPvpInstantBlast())
+                return true;
             // The target of the mez, stun or root it is casting has been dealt with or is immune now: stop, and choose again.
             if (midCast && weights.DropsAWastedControlCast && _pvpLastCast is { Radius: 0, CastTime: > 0 } running &&
                 _pvpLastCastTarget is { } aimedAt && Body.castingComponent?.SpellHandler?.Spell?.ID == running.ID &&
@@ -834,19 +957,27 @@ namespace DOL.AI.Brain
                 .Concat(Body.Spells?.Where(spell => spell != null && IsPvpSpellOfKind(spell, PvpActionKind.AreaDamage)) ?? [])
                 .Where(spell => spell != null).DistinctBy(spell => spell.ID).ToList();
             // A resistance debuff is of use only against the kind of damage this caster's own spells do.
-            HashSet<eDamageType> ownDamage = known.Where(spell => IsPvpSpellOfKind(spell, PvpActionKind.Damage)).Select(spell => spell.DamageType).ToHashSet();
+            HashSet<eDamageType> ownDamage = known.Where(spell => IsPvpSpellOfKind(spell, PvpActionKind.Damage)).Select(spell => PvpCarried(spell).DamageType).ToHashSet();
             var spells = new Dictionary<PvpActionKind, Spell>();
             var instants = new Dictionary<PvpActionKind, Spell>();
+            // A fighter's turn is its swing: a spell with a cast time only while it is held in place with nobody in reach of its
+            // weapon (PvpActionChoice.FighterCasts), and its instant damage over time is its damage (the Valewalker, 2026-12-04).
+            bool fighter = PvpMember.ArchetypeOf(BotBody) == PvpBuffArchetype.Melee;
+            int weaponReach = Body.MeleeAttackRange + 50;
+            bool fighterCasts = !fighter || PvpActionChoice.FighterCasts(Body.MaxSpeed < 50,
+                PvpEnemies.Any(enemy => enemy.IsAlive && Body.IsWithinRadius(enemy, weaponReach)));
             foreach (PvpActionKind kind in PvpActionChoice.KindsFor(characterClass, weights))
             {
                 // The fight is won: nobody puts the last of them to sleep (PvpPositionWeights.MopsUp).
                 if (PvpSquad?.MopsUp == true && PvpPositionWeights.NotInAMopUp(kind))
                     continue;
-                List<Spell> ofKind = known.Where(spell => IsPvpSpellOfKind(spell, kind) && spell.Level <= Body.Level &&
-                        (kind != PvpActionKind.Debuff || ownDamage.Contains(spell.DamageType)))
+                List<Spell> ofKind = known.Where(spell => (IsPvpSpellOfKind(spell, kind) ||
+                                                           fighter && kind == PvpActionKind.Damage && IsPvpInstantDamageOverTime(spell)) &&
+                        spell.Level <= Body.Level &&
+                        (kind != PvpActionKind.Debuff || ownDamage.Contains(PvpCarried(spell).DamageType)))
                     .OrderByDescending(spell => spell.Level).ToList();
                 bool Ready(Spell spell) => Body.GetSkillDisabledDuration(spell) == 0 && Body.Mana >= BotBody.PowerCost(spell);
-                Spell cast = midCast ? null : ofKind.FirstOrDefault(spell => spell.CastTime > 0 && Ready(spell) &&
+                Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind.FirstOrDefault(spell => spell.CastTime > 0 && Ready(spell) &&
                     (spell.Uninterruptible || !Body.IsBeingInterrupted));
                 Spell instant = ofKind.FirstOrDefault(spell => spell.CastTime == 0 && Ready(spell));
                 if (cast != null)
@@ -897,7 +1028,7 @@ namespace DOL.AI.Brain
                             IGamePlayer { CharacterClass: { } botClass } => botClass.ID,
                             _ => 0,
                         };
-                        options.Add(new PvpOption(kind, enemies.Count + friend, PvpBuffPlan.ArchetypeOf((eCharacterClass)classId), false, false,
+                        options.Add(new PvpOption(kind, enemies.Count + friend, classId == 0 ? PvpBuffPlan.ArchetypeOf((eCharacterClass)classId) : PvpMember.ArchetypeOf(member), false, false,
                             member.HealthPercent, false, false, false, true, Body.ManaPercent, cost,
                             Math.Max(away > range ? away - range + 50 : 0, visible ? 0 : 300))
                         {
@@ -963,8 +1094,17 @@ namespace DOL.AI.Brain
                         PvpActionKind.MezArea => false,
                         PvpActionKind.Stun => PvpStunnedOrImmune(enemy),
                         PvpActionKind.Pet => false,
+                        // A bomber: what it carries, or one of the same kind that is still on its way to this enemy. Its
+                        // root arrives seconds after the cast, so one that would meet an immunity is not sent to interrupt.
+                        _ when PvpCarried(spell) is { } carried && carried != spell =>
+                            LivingHasEffect(enemy, carried) ||
+                            _pvpBomberSpellId == spell.ID && _pvpBomberTarget == enemy && GameLoop.GameLoopTime < _pvpBomberUntil ||
+                            kind == PvpActionKind.Root && enemy.effectListComponent.ContainsEffectForEffectType(eEffect.SnareImmunity),
                         _ => LivingHasEffect(enemy, spell),
                     };
+                    // A damage over time that is on it already does nothing more.
+                    if (hasEffect && kind == PvpActionKind.Damage && IsPvpInstantDamageOverTime(spell))
+                        continue;
                     int caught = 1;
                     bool catchesKill = false;
                     if (kind == PvpActionKind.MezArea)
@@ -994,7 +1134,9 @@ namespace DOL.AI.Brain
                         PvpSquad?.IsPursuer(enemy) == true, PvpSquad?.Order == PvpOrder.Extend, walkDanger,
                         PvpSquad?.IsOnTrained(enemy) == true, walkInsideEdge, killOutOfReach,
                         enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff),
-                        Called: PvpSquad?.IsCalledControl(enemy) == true));
+                        Called: PvpSquad?.IsCalledControl(enemy) == true,
+                        Flees: kind == PvpActionKind.Root && PvpActionChoice.FleesFrom(fighter, enemy == kill, enemy.IsMoving, distance, weaponReach,
+                            enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff))));
                 }
             }
             // Enemy pets in melee on this group's healers and casters, after the enemies and the friends: a target for
@@ -1081,13 +1223,13 @@ namespace DOL.AI.Brain
                 // No walking in the middle of a cast: it would end the cast. And none while the group holds.
                 // A fighter does not walk for a shout either: it goes where its melee target is.
                 // (It still walks to wake a groupmate.)
-                bool fighterShout = PvpBuffPlan.ArchetypeOf(characterClass) == PvpBuffArchetype.Melee && scored.Option.Kind != PvpActionKind.CureMez;
+                bool fighterShout = PvpMember.ArchetypeOf(BotBody) == PvpBuffArchetype.Melee && scored.Option.Kind != PvpActionKind.CureMez;
                 if ((midCast || PvpHolding() || fighterShout) && scored.Option.Short > 0)
                     continue;
                 // Before the first blow a healer or caster does not walk in to cast: it stands at range and
                 // the enemy comes to it (PvpPositionWeights.BackRowStopsAt). It still walks to wake a groupmate.
                 if (scored.Option.Short > 0 && scored.Option.Kind != PvpActionKind.CureMez && PvpSquad is { FightStarted: false } &&
-                    weights.Position.BackRowStopsAt > 0 && PvpBuffPlan.ArchetypeOf(characterClass) != PvpBuffArchetype.Melee)
+                    weights.Position.BackRowStopsAt > 0 && PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee)
                     continue;
                 if (enemies.Contains(aim))
                     (PvpWorkTarget, PvpWorkRange, PvpWorkTick) = (aim,
@@ -1134,6 +1276,8 @@ namespace DOL.AI.Brain
                     else
                     {
                         (_pvpLastCast, _pvpLastCastTarget, _pvpLastCastTick) = (spell, aim, GameLoop.GameLoopTime);
+                        if (spell.SpellType == eSpellType.Bomber)
+                            (_pvpBomberSpellId, _pvpBomberTarget, _pvpBomberUntil) = (spell.ID, aim, GameLoop.GameLoopTime + spell.CastTime + PvpBomberWalkMilliseconds);
                         // A healer's attack spell is otherwise stopped by its support routine.
                         _pvpControlSpellId = spell.ID;
                         _pvpControlCastUntil = GameLoop.GameLoopTime + spell.CastTime + 2_000;
@@ -1192,6 +1336,57 @@ namespace DOL.AI.Brain
             .ToList();
 
         private GameNPC _pvpStaffedPet;
+
+        /// <summary>The enemy a healing Friar is at with its staff (<see cref="TryPvpStaffWork"/>); AttackMostWanted goes to it before the group's kill target.</summary>
+        public GameLiving PvpStaffWorkTarget { get; private set; }
+
+        /// <summary>
+        /// A healer that has trained its weapon, with nobody to heal and nothing to cast, goes at the nearest work for
+        /// it (<see cref="PvpActionChoice.StaffWork"/>). True when it has one: the turn is its attack.
+        /// </summary>
+        private bool TryPvpStaffWork()
+        {
+            GameLiving before = PvpStaffWorkTarget;
+            PvpStaffWorkTarget = null;
+            if (BotBody is { IsPvpBot: true, PvpBuild: { Fights: false } } && PvpEnemies != null && Body.Group != null && !Body.IsIncapacitated &&
+                PvpMember.ClassOf(BotBody) == eCharacterClass.Friar && PvpWeights.Of(BotBody).HealerStaffWorkReach is > 0 and var reach)
+            {
+                var candidates = new List<(GameLiving Enemy, int Rank, int Distance)>();
+                foreach (GameNPC npc in Body.GetNPCsInRadius((ushort)reach))
+                {
+                    if (npc.IsAlive && npc is not TurretPet && npc.Brain is IControlledBrain and not BomberBrain &&
+                        ((IControlledBrain)npc.Brain).GetLivingOwner() is { } owner && PvpEnemies.Contains(owner))
+                    {
+                        int distance = (int)Body.GetDistanceTo(npc);
+                        bool onGroup = npc.TargetObject is GameLiving aim && (aim == Body || Body.Group.IsInTheGroup(aim));
+                        candidates.Add((npc, PvpActionChoice.StaffWork(npc.IsMezzed, distance, reach, onGroup, false, false), distance));
+                    }
+                }
+                foreach (GameLiving enemy in PvpEnemies)
+                {
+                    if (!enemy.IsAlive)
+                        continue;
+                    int distance = (int)Body.GetDistanceTo(enemy);
+                    candidates.Add((enemy, PvpActionChoice.StaffWork(enemy.IsMezzed, distance, reach, false,
+                        PvpMember.ArchetypeOf(enemy) != PvpBuffArchetype.Melee, enemy.IsCasting), distance));
+                }
+                PvpStaffWorkTarget = candidates.Where(candidate => candidate.Rank > 0)
+                    .OrderByDescending(candidate => candidate.Rank).ThenBy(candidate => candidate.Distance)
+                    .Select(candidate => candidate.Enemy).FirstOrDefault();
+            }
+            if (PvpStaffWorkTarget == null)
+            {
+                if (before != null && Body.TargetObject == before && Body.attackComponent.AttackState)
+                    Body.StopAttack();
+                return false;
+            }
+            // The squad leaves it at its work, as it leaves a healer at a grey pet (PvpSquad).
+            PvpStaffsUntil = GameLoop.GameLoopTime + 2_500;
+            if (PvpStaffWorkTarget != before)
+                PvpRecorder.Decision(BotBody, new { kind = "StaffWork", d = PvpStaffWorkTarget.Name, score = 0, pet = !PvpEnemies.Contains(PvpStaffWorkTarget) }, [], null);
+            AttackMostWanted();
+            return true;
+        }
 
         /// <summary>Until when this bot is at an enemy pet with its staff: its group's positioning leaves it where it is (PvpSquad.StandOff).</summary>
         public long PvpStaffsUntil { get; private set; }

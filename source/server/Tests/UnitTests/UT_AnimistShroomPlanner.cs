@@ -89,6 +89,51 @@ namespace DOL.UnitTests
             Assert.That(PrefersTauntMain(taunt, damage, burst), Is.EqualTo(expected));
 
         [Test]
+        public void AgainstPlayersTheMainTurretDoesDamage()
+        {
+            // A taunt does nothing to a player: the Verdant build's War Crier cast it 293 times in three fights (2026-12-04).
+            Assert.That(PrefersTauntMain(37, 24, true, againstPlayers: true), Is.False);
+            Assert.That(PrefersTauntMain(37, 24, true), Is.True);
+            // With no damage turret learned the taunting one still serves its burst.
+            Assert.That(PrefersTauntMain(37, null, true, againstPlayers: true), Is.True);
+        }
+
+        [Test]
+        public void AgainstPlayersOnlyATurretOfATrainedLineIsPlanted()
+        {
+            // The Verdant build's level 24 damage turret: 15 calls of five seconds for 450 damage in three fights (2026-12-04).
+            Assert.That(WorthPlanting(24, againstPlayers: true), Is.False);
+            Assert.That(WorthPlanting(36, againstPlayers: true), Is.True);
+            Assert.That(WorthPlanting(24, againstPlayers: false), Is.True);
+            Assert.That(WorthPlanting(null, againstPlayers: false), Is.False);
+            // More damage turrets than in a camp of monsters, where the cap is there so as not to wake the camp.
+            Assert.That(DamageShroomsAgainstPlayers, Is.GreaterThan(CrowdedCampDamageCap));
+        }
+
+        [Test]
+        public void AgainstPlayersTheMainTurretStaysWhereItWasPlanted()
+        {
+            // Monsters: moved whenever its target is out of its reach.
+            Assert.That(MovesMain(againstPlayers: false, targetInItsReach: false, 500), Is.True);
+            Assert.That(MovesMain(false, true, 5000), Is.False);
+            // Players: 18 calls in three fights did 2,396 damage for a third of the Animist's power (2026-12-04).
+            Assert.That(MovesMain(againstPlayers: true, targetInItsReach: false, 1500), Is.False);
+            Assert.That(MovesMain(true, false, MainLeftBehindAgainstPlayers + 1), Is.True);
+        }
+
+        [Test]
+        public void AgainstPlayersATurretIsPlantedTowardTheFight()
+        {
+            // 1,500 from the target with a reach of 1,000: 900 toward it, where the target is 600 away.
+            Assert.That(PlantTowardPlayers(1500, 1000, 900), Is.EqualTo(900));
+            // No farther than the summon can be cast.
+            Assert.That(PlantTowardPlayers(2500, 1000, 900), Is.EqualTo(900));
+            Assert.That(PlantTowardPlayers(1000, 1000, 900), Is.EqualTo(400));
+            // The target is near enough already: at the Animist's feet.
+            Assert.That(PlantTowardPlayers(500, 1000, 900), Is.EqualTo(0));
+        }
+
+        [Test]
         public void PayloadsClassifyEveryShroomFamily()
         {
             Assert.That(ClassifyPayload(MakeSpell("DirectDamage", damage: 179)), Is.EqualTo(AnimistShroomKind.Damage));

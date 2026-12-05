@@ -3924,6 +3924,41 @@ kept; a way for a dead player to tell the group "just die".
   at 55 in the middle (237 on the build before, in the owner's evening), with 5 to 10% at 89 (244), with 10 to 20% at 126
   (243), with 20 to 33% at 171 (205), and unchanged above (5, 10, 60 and 48 seconds of bots in those four bands);
   installed. Not played by the owner; what it does to who wins is not measured.*
+- [x] **M13.75** (M) The player's own seven companions, a second spec for every class, and the six classes that had no
+  build (2026-12-04; branch `custom-companions`). The owner, 2026-11-30: "2 8v8 spec per classes".
+  - **Companions.** The `/8v8 setup` window (and `/8v8 guild lineup`) has a picker: a place, then a build for it; `Mine`
+    keeps the seven for `/8v8 play`, roam and the evening, `Reset` goes back to the realm's group (`PvpCustomGroup`,
+    kept in the player's settings). It says so when nobody among the seven heals. A pick made while the evening runs is
+    kept for the next one, and the window says that.
+  - **Builds.** 37 more in `PvpBuildCatalog` (14 Albion, 11 Midgard, 12 Hibernia), the Friar, Necromancer, Reaver, Thane,
+    Animist and Valewalker among them. A scrim of bots can be asked for with a group written as eight builds joined by
+    `+` (`PvpBuildCatalog.AdHocGroup`).
+  - **Styles.** A weapon line's stun style is swung for its damage on a target it cannot stun; a shield's Slam is not
+    (the owner: "I would be expecting Valewalker to use its best style, regardless if the target is already stunned or
+    not"). Scythe, Hand to Hand, Flexible and Staff swing their taunt when no opening is there
+    (`PvpStylePolicy.TauntIsItsAnytime`). A style's own damage effect counts toward its worth
+    (`PvpStylePolicy.Worth`): the Reaver from behind swings Leviathan (23 swings in three bot fights, about 240 a landed
+    swing with its effect) where it swung Asp (176).
+  - **Valewalker.** Its instant haste in combat only (the owner).
+  - **Friar.** The staff build fights. The healing build uses its staff on enemy pets that are on its group and on a
+    caster that is casting, both within 350; the first version (600) walked it out of its group and it died three times.
+  - **Necromancer.** The servant is given Facilitate Painworking when it is being hit (27 times in three bot fights, 0
+    before), so its lifedrains finish (34, 7 before; 8,013 damage, 1,929 before; its swings did 8,399, 13,723 before).
+    The power drain is its attack under 40% power. It calls its servant again when it dies (the owner), waiting only
+    while it is being hit itself: 4 of 9 came back.
+  - **Animist.** Its bombers are in the scored choice (root, the wisp's body debuff once on the kill target), the
+    lifedrain is its main attack; against players three damage turrets planted toward the fight, a main turret that
+    stays where it was planted, no taunt turret and none of a line it has hardly trained. Damage over three bot fights:
+    Creeping 11,006 to 30,767, Verdant 5,465 to 30,001.
+  - **Reaver.** With a Paladin in its group it has endurance for a style on every swing (62% in the middle; about 10%
+    without one). Its three pulsing auras are not used: a resisted pulse wakes a sleeper. Open.
+  - **Thane.** Its instant area damage (Thunder Roar) once it strikes two enemies or pets and no sleeper (the owner: it
+    "could help to kill theurgist pets"): 40 casts in three bot fights, 79 hits (19 on pets), 3,054 damage, nobody woken.
+    A hit does about half of what its instant Ram does, for the same power; the Thanes' damage a fight did not change.
+
+  *Built; unit-tested (3,937); bot matches on the scrim copy, three a class, counted in the recordings. Not installed in
+  the play install and not played by the owner. Not done: realm ability orders of the six new classes, the Animist's root
+  turret and its resistance vents, a Necromancer comparison against an opponent that did not change.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
