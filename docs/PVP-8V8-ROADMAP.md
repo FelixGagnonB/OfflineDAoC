@@ -4277,6 +4277,23 @@ kept; a way for a dead player to tell the group "just die".
   which clicks were made, and whether `Bring them in` was tried in an evening, was not said. Installed in the play
   install on 2026-12-05 (`v0.1.19`; server and client closed, the six server files backed up) and not yet played
   there.*
+- [x] **M13.78** (S) Put in order for the owner to carry on alone (2026-12-06; branch `docs-start-here`; no code
+  changed, nothing built or installed: the owner was playing). The owner: "Could you make sure to update all the
+  documentation? Make we could have a doc-start-here with a list of all the documentation file and a 1 liner that
+  summarize the info in each file".
+  - **Documentation.** `docs/START-HERE.md` lists every documentation file with one line on each. The handover
+    page was brought to `v0.1.19`: the installed versions and the backup that puts each back as a table, the
+    settings as built today, the `/8v8 lineup` window, the recordings and the Herald, what had not been seen in a
+    client that morning. The quickstart and the guide have the lineup window, `/8v8 guild join`, the guilds'
+    benches and cores, the 8v8 zone as it is, and what the bots do since `v0.1.17`. `AGENTS.md` has the owner's
+    working rules for 8v8, which until now were only in the assistant's own notes.
+  - **The Herald** on GitHub (M13.65).
+  - **Cleaned.** Eight merged branches. On the scrim copy, 326 of its 331 build backups and the bot-only
+    recordings from before 2026-12-04 (126 evenings, 3,134 matches): 53 GB. Every recording the owner played in
+    was kept, and nothing on the play install was touched.
+  - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
+    recording only once, to make its slim copy; the handover page says when one can go.
+  - **Races**: looked at, nothing changed; see the open question at the end of this file.
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
@@ -4295,7 +4312,11 @@ kept; a way for a dead player to tell the group "just die".
   with (the script's docstring promises it); decide what, if anything, to change in the tiers from it.
 - [ ] **M13.65** (S) The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
   `C:\Workspace\daoc-herald` (not in this repository); run locally on the 30 recordings of the play install, its
-  tests pass (6); the Docker image has not been built or run (the owner was playing).* The owner: a webapp, maybe
+  tests pass (6); the Docker image has not been built or run (the owner was playing). Since 2026-12-06 it is on
+  GitHub, private, `FelixGagnonB/offlinedaoc-herald`, release `v0.1.0`: one commit of the folder as it stood, its
+  tests pass (12), and the Docker image is still not built or run (the owner was playing again). Its `state/`
+  folder (the index and a slim copy of each recording) is not in Git; that day it held a slim copy of each of
+  the 58 finished recordings of the play install.* The owner: a webapp, maybe
   outside this repo, in Docker Desktop, reading all the recordings: top guilds by realm points, realm points
   per guild per evening, guild rosters, guild against guild with the opponent's profile (bad, casual...).
   Standard library only; it indexes `logs/roams/*.jsonl` into SQLite (new or grown files only; the index can be
@@ -4304,7 +4325,7 @@ kept; a way for a dead player to tell the group "just die".
   through it), and Stats (records, rivalries, results by profile and by build, leaderboards). Kills, realm
   points, fights and wipes equal a recording's own `end` summary for all 36 teams of one session. It never
   writes to the install; `docker-compose.yml` mounts the recordings and `pvp-rosters.json` read-only.
-  `source/tools/pvp_herald.py` (one static page) is superseded by it and can go.
+  `source/tools/pvp_herald.py` (one static page) was superseded by it and is gone.
 - [x] **M13.64** (S) One guild for all of a player's characters. *Built 2026-11-29; unit tests pass (8 of the
   roster and command tests, the full set 3,593); the owner tried the guild part in a game on 2026-11-30 and it worked.* The owner: "If I create a druid,
   I will have to create a new guild and there will be 7 new companion bots. It would be great if instead, it
@@ -5244,10 +5265,12 @@ kept; a way for a dead player to tell the group "just die".
   same calculation as for a player, and every ability to press has a rule and lands; one fault found and mended:
   Perfect Recovery cast by a bot on a dead player went through the client's line-of-sight reply, which lost the
   ability it was cast from, so its thirty minutes never began (`NpcCastingComponent`).
-- [ ] **M13.6** (S) The fixes of M12.9 to M12.12 and M13.1 on the scrim server, an evening of
+- [x] **M13.6** (S) The fixes of M12.9 to M12.12 and M13.1 on the scrim server, an evening of
   bots, an evening of the owner's. *On the scrim server since the owner logged off on
   2026-11-24 (M13.2 to M13.5 an hour later, started and not run); one evening of bots; the
-  owner's evening is to come.* The evening of bots (36 teams, 13 minutes, the build of M12.9
+  owner's evening is to come.* *Closed 2026-12-06: overtaken. These fixes went to the play
+  install with `v0.1` the next day and the owner has played evenings on them since; no evening
+  was played on the scrim server for this step.* The evening of bots (36 teams, 13 minutes, the build of M12.9
   to M13.1 and M13.5):
   - Packs: four of two groups and four of three at the start. Three or four groups of a
     bad group's realm were still in 18 of its 22 fights: packs meet their realm-mates.
@@ -5347,10 +5370,19 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   on enemy pets while they hit it. Bots have none: it is switched off for every kind of bot
   (`GameBot`, "Quickcast is explicitly disabled for all bot kinds"), and the ability's handler
   takes a player. To be built for 8v8 bots only.
-- **Races (owner, 2026-11-18, "for later"):** the race of each class needs reworking. Today every
-  class has one fixed race (`PvpBuildCatalog.RaceOf`): Hibernia's casters are Elves and Albion's
-  are Avalonians. The owner: a Hibernian caster should be a Lurikeen, and an Albion caster a
-  Saracen, not an Avalonian. To check against the server's own table of which race may be which
-  class before changing anything: from the assistant's memory of 1.65, unverified, a Saracen can
-  be a Sorcerer or Cabalist but not a Theurgist or Wizard. The rest of the table is to be gone
-  through with the owner class by class; nothing is changed yet.
+- **Races (owner, 2026-11-18, "for later"):** the race of each class needs reworking. Every class
+  has one fixed race (`PvpBuildCatalog.RaceOf`), "so two bots of a build have the same base
+  stats". The owner: a Hibernian caster should be a Lurikeen, and an Albion caster a Saracen, not
+  an Avalonian.
+  *Done on 2026-11-20 (in the code, with tests; this entry was not brought up to date then):*
+  Eldritch, Enchanter and Mentalist are Lurikeens, the Hero a Firbolg, the other Hibernians
+  Celts; Sorcerer and Cabalist are Saracens; Theurgist and Wizard stayed Avalonians, which is
+  all but Briton that this server lets them be; the Healer a Dwarf, the Runemaster a Kobold.
+  *Read on 2026-12-06, against what each class may be on this server (`EligibleRaces` of each
+  class), with the owner's "Let's review races for each classes":* 31 classes have a build. 29
+  have a race a player of the class can be. Two do not, both added on 2026-12-04: the **Reaver**
+  is a Highlander (it may be a Briton, Saracen or Inconnu) and the **Animist** a Lurikeen (it
+  may be a Celt, Firbolg or Sylvan). Nothing in the game refuses it for a bot; it has the base
+  stats and the looks of a race the class does not have. The table of all 31, with the races
+  each may be and their base stats, was given to the owner that day to go through class by
+  class; nothing is changed until the owner has.

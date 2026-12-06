@@ -1,8 +1,9 @@
 # 8v8 v0.1: commands and how-to
 
-For the game you play (`D:\OfflineDAoC`). The long version of everything here is in
-[PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are in
-[PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md).
+For the game you play (`D:\OfflineDAoC`), as of `v0.1.19` (2026-12-05). The long version of
+everything here is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are
+in [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md); every other page is listed in
+[START-HERE.md](START-HERE.md).
 
 ## The first time
 
@@ -11,6 +12,7 @@ For the game you play (`D:\OfflineDAoC`). The long version of everything here is
 2. Make a character of the realm you want. Its class does not matter: the next step sets it.
 3. Type `/8v8 ready`. It lists your realm's builds (for Hibernia: `druid-regrowth`,
    `druid-nurture`, `bard`, `hero`, `blademaster`, `eldritch-light`, `enchanter-light`, ...).
+   Every class of the three realms but the stealthers and archers has one, most have two.
 4. Type `/8v8 ready <build> confirm`, for example `/8v8 ready hero confirm`. Your character
    becomes level 50 with that build's class, spec and gear. This is for good.
 5. Your evening begins by itself, in the frontier: guilds of all three realms come out over the
@@ -18,7 +20,10 @@ For the game you play (`D:\OfflineDAoC`). The long version of everything here is
    Macha, and your seven companions join you there.
 6. Once, when you like: `/8v8 guild <name>` gives your group a guild (your companions wear its
    name; a new character is in its realm's starter guild, so `/gc quit` first), and
-   `/8v8 guild emblem` picks its emblem. `/8v8 guild lineup hib-2bard` picks the two-Bard group from your next evening on.
+   `/8v8 guild emblem` picks its emblem. `/8v8 lineup` opens the window of your seven companions
+   (see *Your seven companions* below).
+7. A second character of yours: `/8v8 guild join <name>` puts it in the guild your first one
+   formed, and it plays with the same companions.
 
 ## Every evening after that
 
@@ -38,7 +43,8 @@ Everybody started at realm rank 1 level 1. Ranks only move while you are in the 
 | `/8v8 ready` | Lists your realm's builds. `/8v8 ready <build> confirm` makes this character level 50 with that build. |
 | `/8v8 guild` | Says what guild you have. `/8v8 guild <name>` forms one, free, wherever you stand (letters and spaces, 30 at most). |
 | `/8v8 guild emblem` | Opens the game's emblem window, wherever you stand and at no cost: your guild's emblem goes on your cloak and shields and on your companions'. Pick again whenever you like. |
-| `/8v8 guild lineup` | Says your line-up and lists your realm's. `/8v8 guild lineup <name>` sets it from your next evening on. |
+| `/8v8 guild join <name>` | This character joins the guild another of your characters formed, and plays with its companions. |
+| `/8v8 lineup` | Opens the window of your seven companions and the bench: change a place, take a ready-made group, or bring the new group in. `/8v8 guild lineup` opens it too; `/8v8 guild lineup <name>` still sets a ready-made group by its name. |
 | `/8v8 evening` | Begins your evening when none is running. It begins by itself when you log in and runs until you log out, so you seldom need this. |
 | `/8v8 who` | Each zone of the evening: how many groups every realm has in it, and of what kinds. |
 | `/8v8 go <zone>` | You and your group port to your realm's start in a zone of the evening, from anywhere (the capital too). Not in a fight. |
@@ -48,6 +54,7 @@ Everybody started at realm rank 1 level 1. Ranks only move while you are in the 
 | `/8v8 calls on` / `off` | Your companions' calls in group chat. |
 | `/8v8 corpse player`, `body`, `fall`, `ghost` or `off` | How a dead bot is shown. |
 | `/8v8 call <word>` | Your call to the group (below). |
+| `/assist <name>` | The game's own command: it also finds a companion of your group by name, and takes its target. |
 
 Zones for `/8v8 go`: `emain`, `odin`, `hadrian`, `breifine`, `cruachan`, `collory`, `pennine`,
 `sauvage`, `snowdonia`, `jamtland`, `uppland`, `yggdra`. Only the zones of tonight's evening
@@ -119,10 +126,39 @@ Repeating a call only renews it. A retreat is ended by any other call.
   Midgard's Bonedancer. Its commander holds servants of 75 levels together, and only the one of
   Summon Bone Master has three places: two Bonehealers, of 31 each, leave room for no third;
   a Bonehealer and two Bonefixers, or a Bonehealer, a Bonefixer and a Bonejinxer, make 75.)
-- **Change your group.** `/8v8 guild lineup <name>`, from the next evening. Your own class
-  takes its place in the line-up.
+- **Change your group.** `/8v8 lineup`: see *Your seven companions* below. Your own class
+  takes its place in the group.
 - **Look at a fight afterwards.** Double-click `source\tools\review_my_fights.cmd`: see
   *Reviewing your fights* below.
+
+## Your seven companions
+
+`/8v8 lineup` opens one window with two parts (since `v0.1.19`).
+
+- **The group**, at the top: your seven, one a line, each with its place, its build under a
+  name you can read (`Cleric Enhancement`, `Bard Music Nurture`), its own name and its realm
+  rank, or `new` for one that has not played yet. Under them, what the eight are (healers,
+  fighters, casters, who has the speed song) and what they lack ("nobody heals", "nobody has the
+  speed song").
+- **The bench**, under it: every build of your realm in four rows (healers, speed, fighters,
+  casters). After a build, in parentheses, the companion your roster keeps who would come for
+  it, by name and rank. A companion keeps its name and what it has earned while it sits out.
+- **To change a place:** click a companion and click a build, in either order. What you picked
+  first is shown in `<>` and the window says what it waits for; a click on it again lets it go.
+- **A whole group in one click:** `Main`, your realm's other ready-made groups, and `My own`
+  once you have changed a place. Changing a place in a ready-made group starts your own from it.
+- **In a running evening** the window says whether the group shown is the one that is out.
+  `Bring them in` changes it there and then, out of a fight; otherwise it is your group from
+  the next evening.
+
+The ready-made groups you can take: each realm's main one (`alb-main`, `mid-main`, `hib-main`),
+Midgard's Bonedancer group (`mid-bd`) and Hibernia's two-Bard group (`hib-2bard`). Any other
+group is your own, made place by place. The guilds of bots also draw from twelve more line-ups
+(`alb-wiz`, `alb-merc`, `alb-reaver`, `alb-friar`, `alb-necro`, `mid-sm`, `mid-thane`,
+`mid-thane2`, `hib-champ`, `hib-warden`, `hib-animist`, `hib-vale`).
+
+A group has one Warden and one Friar at the most. The Warden has one build, a healer
+(`warden-regrowth`), and the Enchanter one, Light.
 
 ## Reviewing your fights
 
@@ -247,7 +283,7 @@ or more comes out again: the evening lasts as long as you play. `/8v8 who` lists
 | Emain Macha (the crowd) | The packs of bad groups, the groups that add, the hunters. Rarely one against one. |
 | Odin's Gate, Hadrian's Wall (mixed) | Some of everything. |
 | The nine behind them (clean, nobody adds) | Decent, strong and elite groups, each alone. Nobody joins a fight that is on. |
-| Thidranki (8v8 only) | Guilds of every kind, each alone, and nobody adds. Small: a fight is never far. |
+| The 8v8 zone (tonight's, one of a pool; see below) | Guilds of every kind, each alone, and nobody adds. |
 
 Of ten groups about two are bad, two casual, and six of the kinds that fight one group against
 one (decent, strong, elite, hunters).
@@ -258,7 +294,8 @@ One zone of every evening is for one group against one: **Agramon** in the game 
 (Thidranki where no other is set). `/8v8 go agramon` takes you and your group to your realm's
 start there; `/8v8 who` lists it as "8v8 only".
 
-- Two guilds of each realm are in it, of every kind, each by itself: no packs.
+- A third of each realm's guilds are in it, six at the most, of every kind, each by itself: no
+  packs. With twelve groups a realm that is four, yours among them when you are there.
 - Nobody joins a fight that is on. A group that comes on one waits, or walks round it.
 - A group picks one enemy group, and that one is then nobody else's: two do not start on one.
 - After a fight, the decent, strong and elite groups leave the winner alone until it is whole
@@ -269,8 +306,7 @@ start there; `/8v8 who` lists it as "8v8 only".
   turns and goes for that group, whether your companions have seen it or not (since `v0.1.14`).
 - An enemy is shown by its realm rank's title ("Skiltvakten"), not by its name, with its guild
   under it; your own realm keeps its names (since `v0.1.16`).
-- A third of your realm's groups are in the 8v8 zone, four at the most (two before `v0.1.14`):
-  with twelve groups a realm that is four, yours among them.
+- When a guild logs off there, the realm that is behind gets a stronger one in its place.
 
 Which zone it is, how many guilds are in it and how long a group is left to rest are settings
 (`EightZone`, `EightZoneGroups`, `EightZoneRestSeconds`; see the handover page). Thidranki has
@@ -296,10 +332,30 @@ keeps and monsters, and Thidranki has three points and a keep in its middle.
 |---|---|
 | Bad | In a pack of two or three groups; mixed line-ups; adds on everything; slow hands; few have Purge. |
 | Casual | Walks near another group of its realm, or alone and adds; a little slow. |
-| Decent | The realm's main group, alone; does not add. |
+| Decent | Its realm's core and a group built around it, alone; does not add. |
 | Strong | The same, sharper; regroups sooner. |
 | Elite | Alone on quiet ground; leaves a fight a second group comes into. |
 | Zerg hunters | Elite; goes where the packs are. |
+
+**A guild is more than eight** (since `v0.1.18`). Each guild has ten to twelve members and picks
+its eight every evening, so the same guild comes with different line-ups; whoever sits out earns
+nothing that evening.
+
+- The decent, strong and elite guilds and the hunters keep their realm's **core**: Albion the
+  Enhancement Cleric, a second healer (Rejuvenation Cleric or healing Friar), the Mind Sorcerer,
+  the Minstrel and the Paladin; Midgard both Healers, the Shaman and the Skald; Hibernia the
+  Nurture Druid, a second healer (Regrowth Druid or Warden) and the Bard.
+- The other seats make the group one of three things: a **train** (two fighters or more, one
+  caster at the most; the Necromancer is only here), a **mixed** group (two fighters and two
+  casters or more), or **casters** behind one shield fighter (the Animist is only here). A group
+  of casters falls back sooner, once two enemy fighters are on its back line.
+- An elite guild fields the eight of its making two evenings in three; the others change more.
+- Casual and bad guilds have a bench of anybody and no core.
+
+**Good to know about the bots:** a bot under a third of its health slows down as your own
+character does, to a fifth of its speed with none left (since `v0.1.17`). Casters use the
+debuff for their own kind of damage on the kill target, and instant debuffs on your fighters
+(strength, attack speed) and on your healers and casters (dexterity).
 
 ## Your macros on another character
 

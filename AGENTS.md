@@ -1,7 +1,8 @@
 # Offline DAoC — instructions for AI assistants and developers
 
 Read this first, then [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). This file is also loaded by
-Claude Code as `CLAUDE.md`.
+Claude Code as `CLAUDE.md`. Every documentation file is listed, with one line on each, in
+[docs/START-HERE.md](docs/START-HERE.md).
 
 ## What this is
 
@@ -27,6 +28,32 @@ enemy group of eight) and does no PvE. [docs/PVP-8V8-ROADMAP.md](docs/PVP-8V8-RO
 plan and the progress tracker: read it before bot work, and tick its steps as they are finished.
 The 8v8 code lives in `source/server/GameServer/bots/pvp`. For that work the gameplay rules below
 (earned armor, economy, selling) do not apply; the data, deployment and honesty rules do.
+
+The 8v8 work is released as source-only tags `v0.1.x` (the newest is `v0.1.19`, 2026-12-05) and
+installed on the owner's game in `D:\OfflineDAoC`; `D:\OfflineDAoC-scrim` is the copy for trying
+builds. [docs/PVP-8V8-HANDOVER.md](docs/PVP-8V8-HANDOVER.md) has the commands for all of it.
+
+How the owner wants 8v8 work done (said between 2026-11-16 and 2026-12-05; the roadmap has the
+words and the dates):
+
+- **The order of a fix:** switch to `main`, pull, new branch, build and unit-test, try it on the
+  scrim copy (`source/tools/scrim_test.py`), read the recording, install on the play install
+  (server and client closed, with a backup), then pull request, merge, tag and GitHub release.
+  The play install and the release each need the owner's word for that fix.
+- **Not while the owner plays.** No build, no unit tests and no scrim start while the owner's game
+  client is connected: it froze their fights twice. Batches of bot fights stay short, because the
+  owner drops in to play unannounced. The scrim server holds about 5 GB of memory.
+- **Stay true to the game.** Game mechanics stay as DAoC has them; only the bots' choices are
+  shaped. Read the handler and count in a recording before building a rule on a mechanic.
+- **Soft rules, no radar.** The playbook is leanings, not hard rules. The player's group knows of
+  enemies only by sight, realm chat and death lines.
+- **Judge by effects.** Count hits, casts and positions in recordings, not decision records or
+  win rates; in a recording a spell that "missed" includes arrivals on an immune target.
+- **The bar** is no plainly dumb play and no death within seconds of contact; deaths and wipes
+  are expected. Weight tuning, levels and realm balance are parked (2026-11-22): the bots are
+  strong enough and should feel human, not exact.
+- **The owner's own experience** is as a healer (Druid, Cleric, Healer). Their healing guidance is
+  first-hand; treat the rest as from memory, and show a fix before running batches on it.
 
 ## Layout
 

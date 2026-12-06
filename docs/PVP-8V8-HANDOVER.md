@@ -1,23 +1,68 @@
 # 8v8: running it yourself
 
-Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant. The commands and a
-how-to for playing are in [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is
-a command to type or a file to look at; the why of each thing is in
-[PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md)
-(what was built, when and from which of your remarks).
+Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
+on 2026-12-06 for `v0.1.19`. The commands and a how-to for playing are in
+[PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
+look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
+[PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
+Every other page is listed in [START-HERE.md](START-HERE.md).
 
 ## What is where
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork; `main` is what is released: tag `v0.1.17` is what the game you play runs) |
-| The game you play | `D:\OfflineDAoC` (release 0.37b with the 8v8 build installed over it on 2026-11-25: `v0.1`, then the fix of M13.9 an hour later, which is tag `v0.1.1`, then the work of the rest of that day, which is tag `v0.1.2`, that of its afternoon, tag `v0.1.3`, what the first session with it found, tag `v0.1.4`, what an evening behind the driver on Agramon found, tag `v0.1.5`, Midgard's endurance buff from its own Shaman, tag `v0.1.6`, what a quarter of an hour on that found, tag `v0.1.7`, and what the sessions of 2026-11-26 on Agramon found (the server no longer stops when a group comes out or in a fight, a Druid's pet, the driver's pace), tag `v0.1.8`, and what its sessions of that afternoon found (a group no longer stands at the end of its road, the player's group goes only for what it sees, who killed whom in the system window, the game's clock keeps up with the wall's so that a bot is nearly as fast as a player, timers are cast again at a rest), tag `v0.1.9`, and what its evening found (your seven see 4,000 units, not 5,500; fighters of a group under its own Extend keep to their back line; a group rests or stops so that no timer runs out in a fight; it does not go back to one of the last three points it was at; it walks to its resting place as one; Agramon's far north-west point is out of the lake), tag `v0.1.10`, and what the night after found (no way along a fight that is not the group's, no going round the middle of two fights, a healer or caster hits a grey pet that is on it, the owner's group of casters plays from its back line, a Bonedancer for Midgard in a second group `mid-bd` and `/8v8 ready bd`), tag `v0.1.11`; `deployment-backups\scrim-20261126-170117` puts `v0.1.8` back, `scrim-20261126-184402` puts `v0.1.9` back, `scrim-20261127-005114` puts `v0.1.10` back; and what the owner's session of the morning after asked for (the group of casters' back line taken out again, an alchemist with potions for power and endurance beside the player's buffbot, the Bonedancer bot on the build of its catalog), tag `v0.1.12`; `scrim-20261127-071145` puts `v0.1.11` back; and a pool of zones for the 8v8 zone, one drawn for each evening, tag `v0.1.13`; `scrim-20261127-083845` puts `v0.1.12` back (and then `pvp-weights.json` must name one zone again, `{"Real": {"EightZone": "agramon"}}`: an older build reads a list as no 8v8 zone); and more points and legs in the nine frontier zones, four groups a realm in the 8v8 zone, a group that goes for what its player targets, tag `v0.1.14`; `scrim-20261127-123513` puts `v0.1.13` back; and the blow of a healer or caster at a pet that is on it, tag `v0.1.15`; `scrim-20261127-153435` puts `v0.1.14` back; and a Sorcerer that charms a pet (`"SorcererCharms": true` in its `pvp-weights.json`), large shields that look small, pieces of `/8v8 ready` its class can put on again, enemies shown by their realm rank, tag `v0.1.16`; `scrim-20261129-053051` puts `v0.1.15` back (its `pvp-weights.json.before` is the settings file of that day); and the work of 2026-11-30 (`main` as it was that day, not tagged) with a hurt 8v8 bot that limps as your own character does, tag `v0.1.17`; `scrim-20261203-213646` puts the build of 2026-11-30 back. Since `v0.1.7` its 8v8 zone is Agramon, not Thidranki: `runtime\server\navmesh\zone163.nav` (built for it, 34 MB, not in Git) and `runtime\server\pvp-weights.json`; since `v0.1.13` that file is `{"Real": {"EightZone": "agramon, breifine, cruachan, collory, jamtland, uppland, yggdra, pennine, sauvage, snowdonia"}}`, the pool of which each evening has one; delete that settings file and Thidranki is the 8v8 zone again. The backups are in `D:\OfflineDAoC\deployment-backups`: `scrim-20261125-082823` puts the 0.37b server back, `scrim-20261125-085442` puts `v0.1` as tagged back, `scrim-20261125-101034` puts `v0.1.1` back, `scrim-20261125-121142` puts back the build between the two tags (the evening as your session, emblems; not the 8v8 zone, not the twelve groups), `scrim-20261125-181254` puts `v0.1.2` back, `scrim-20261125-193110` puts `v0.1.3` back (do not: it breaks a bot it frees from a patch), `scrim-20261125-214552` puts `v0.1.4` back, `scrim-20261125-221243` puts `v0.1.5` back, `scrim-20261125-231045` puts `v0.1.6` back, `scrim-20261126-061919` puts `v0.1.7` back; `scrim-20261126-071501` and `scrim-20261126-143501` put back two builds between `v0.1.7` and `v0.1.8`, the second without the driver's pace and with a server that stops for a moment every five seconds in a fight) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.19` is what the game you play runs) |
+| The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
 | The tools | `source\tools\pvp_*.py`, `source\tools\scrim_test.py`, `source\tools\scrim_server.py`, `source\server\tools\deploy_scrim.ps1` |
+| The Herald (web report over your recordings) | `C:\Workspace\daoc-herald` (GitHub: `FelixGagnonB/offlinedaoc-herald`, private). See *The recordings and the Herald* below. |
 
-Only one server can run at a time (port 10300): close the scrim server before starting the game
-you play, and the other way round.
+Only one server can run at a time on the game's port (10300): close the scrim server before
+starting the game you play, and the other way round. (`scrim_test.py` uses other ports and can
+run beside the game: see below.)
+
+## The versions on the game you play, and how to go back
+
+Each install kept a backup of the six files it replaced, in `D:\OfflineDAoC\deployment-backups`.
+A backup folder puts back **the build that was there before that install**:
+
+    .\tools\deploy_scrim.ps1 -Runtime "D:\OfflineDAoC\runtime" -Rollback "D:\OfflineDAoC\deployment-backups\<folder>"
+
+| Tag | What it brought | The folder that puts this version back |
+|---|---|---|
+| (0.37b) | The game before any 8v8 build. | `scrim-20261125-082823` |
+| `v0.1` | The first 8v8 build, 2026-11-25. | `scrim-20261125-085442` |
+| `v0.1.1` | The fix of M13.9, an hour later. | `scrim-20261125-101034` |
+| (between) | The evening as your session, emblems; not the 8v8 zone, not the twelve groups. | `scrim-20261125-121142` |
+| `v0.1.2` | The work of the rest of that day. | `scrim-20261125-181254` |
+| `v0.1.3` | That of its afternoon. **Do not go back to it:** it breaks a bot it frees from a patch. | `scrim-20261125-193110` |
+| `v0.1.4` | What the first session with it found. | `scrim-20261125-214552` |
+| `v0.1.5` | What an evening behind the driver on Agramon found. | `scrim-20261125-221243` |
+| `v0.1.6` | Midgard's endurance buff from its own Shaman. | `scrim-20261125-231045` |
+| `v0.1.7` | What a quarter of an hour on that found. The 8v8 zone is Agramon from here on. | `scrim-20261126-061919` |
+| (between) | Two builds between `v0.1.7` and `v0.1.8`; the second without the driver's pace and with a server that stops for a moment every five seconds in a fight. | `scrim-20261126-071501`, `scrim-20261126-143501` |
+| `v0.1.8` | The server no longer stops when a group comes out or in a fight, a Druid's pet, the driver's pace. | `scrim-20261126-170117` |
+| `v0.1.9` | A group no longer stands at the end of its road, your group goes only for what it sees, who killed whom in the system window, the game's clock keeps up with the wall's, timers are cast again at a rest. | `scrim-20261126-184402` |
+| `v0.1.10` | Your seven see 4,000 units, not 5,500; fighters under the group's own Extend keep to their back line; a group rests so that no timer runs out in a fight; it does not go back to one of its last three points; it walks to its resting place as one. | `scrim-20261127-005114` |
+| `v0.1.11` | No way along a fight that is not the group's, a healer or caster hits a grey pet that is on it, a Bonedancer for Midgard (`mid-bd`, `/8v8 ready bd`). | `scrim-20261127-071145` |
+| `v0.1.12` | An alchemist with potions beside your buffbot, the Bonedancer bot on its catalog build. | `scrim-20261127-083845` (then `pvp-weights.json` must name one zone again, `{"Real": {"EightZone": "agramon"}}`: an older build reads a list as no 8v8 zone) |
+| `v0.1.13` | A pool of zones for the 8v8 zone, one drawn each evening. | `scrim-20261127-123513` |
+| `v0.1.14` | More points and legs in the nine frontier zones, four groups a realm in the 8v8 zone, a group that goes for what you target. | `scrim-20261127-153435` |
+| `v0.1.15` | The blow of a healer or caster at a pet that is on it. | `scrim-20261129-053051` (its `pvp-weights.json.before` is the settings file of that day) |
+| `v0.1.16` | A Sorcerer that charms a pet, large shields that look small, the pieces of `/8v8 ready`, enemies shown by their realm rank. | one of the six folders from `scrim-20261129-054051` to `scrim-20261130-125323`: they hold `v0.1.16` and the untagged builds of 2026-11-29 and 30, each the build before its own install. Which one is exactly the tag was not written down. |
+| (2026-11-30) | `main` as it was that day, not tagged: `/assist <name>`, dry roads, variety in the decent and strong teams, six groups a realm in the 8v8 zone. | `scrim-20261203-213646` |
+| `v0.1.17` | A hurt 8v8 bot limps, as your own character does. | `scrim-20261205-145442` (it also holds `opendaoc.sqlite3.db.before-v0.1.18`, the game's database of that moment) |
+| `v0.1.18` | Your own seven, a second spec for the classes, six more classes, guilds with a bench, debuffs. | `scrim-20261205-212146` |
+| `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. **Installed now.** | (made by the next install) |
+
+Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
+server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
+seven). Copy those two and `pvp-rosters.json` somewhere first.
+
+Files that are not in Git and that the game you play needs: `runtime\server\navmesh\zone163.nav`
+(Agramon's, built for it, 34 MB; roadmap M13.27) and `runtime\server\pvp-weights.json` (below).
+Delete that settings file and Thidranki is the 8v8 zone again.
 
 ## Build, test, install
 
@@ -26,19 +71,21 @@ In PowerShell, from `C:\Workspace\OfflineDAoC\source\server`:
     dotnet build "Dawn of Light.sln" -c Release --nologo -v q
     dotnet test Tests/Tests.csproj -c Release --no-build --nologo
 
-Try a build before it goes to the game you play, in one go, also while you are playing:
+Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests, installs the build on the copy for trying things (with a
-backup), starts that copy's server on its own ports (10310 and 10410, which no game client
-uses, so the game you play is not in its way nor it in the game's), runs an evening of bots
-for eight minutes, reads the server's log and the recording, stops everything again and says
-PASSED or FAILED; the same is kept in `D:\OfflineDAoC-scrim\runtime\logs\scrim-test-last.txt`.
-`--minutes 15` is a longer evening, `--groups 8` a smaller one, `--skip-build` tries what is
-built. It does not start while you are on the copy yourself. Two servers at once take the
-memory and the processor of two (some 4 GB each); if the game you play stutters, try the build
-when you are not playing.
+It builds, runs the unit tests (3,963 at `v0.1.19`), installs the build on the copy for trying
+things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
+game client uses), runs an evening of bots for eight minutes, reads the server's log and the
+recording, stops everything again and says PASSED or FAILED; the same is kept in
+`D:\OfflineDAoC-scrim\runtime\logs\scrim-test-last.txt`. `--minutes 15` is a longer evening,
+`--groups 8` a smaller one, `--skip-build` tries what is built. It does not start while you are
+on the copy yourself.
+
+**Do it when you are not playing.** It was meant to run beside the game, but a build, the unit
+tests or a second server froze your fights twice in late November, and two servers take the memory
+of two (some 4 to 5 GB each).
 
 Install the build by hand (the server and the game client of that folder must be closed; the
 launcher may stay open, and so may the other game). The script runs the tests again, keeps a
@@ -57,6 +104,11 @@ Without `-Apply` it only says what would change. `-AllowPlayed` is needed once t
 `.pdb` are replaced (in `server`, `server\lib` and `server\win-x64`): your characters, the world
 and the files below are not touched.
 
+**A change from start to release**, in the order you gave on 2026-12-03: switch to `main` and
+pull; make a new branch; build and unit-test; `scrim_test.py`; read the recording to see that the
+change does what it should; install on the game you play; then a pull request, merge, a tag
+`v0.1.x` and a GitHub release (`gh release create v0.1.20 --title "..." --notes "..."`).
+
 ## An evening on the game you play
 
 1. Start the game with its launcher as always. Leave the gamebot population at 0.
@@ -65,15 +117,19 @@ and the files below are not touched.
    time you come in: guilds of every kind in tonight's zones, everybody from realm rank 1
    level 1. You are not moved: `/8v8 go emain` takes you to the frontier, where your seven join
    you; out of the frontier they wait off the field and the evening goes on.
-3. Once: `/8v8 guild <name>` (your seven wear it), `/8v8 guild lineup hib-2bard` if you want the
-   two Bards (from the next evening).
-4. In the evening: `/8v8 call ...` (push, regroup, hold, engage, extend, assist, control,
-   retreat, rest, die), `/8v8 who`, `/8v8 go <zone>`, `/8v8 rivals`, `/8v8 ranks`,
-   `/8v8 lead off|on`, `/8v8 calls off|on`.
-5. It ends when you leave the game. Everything earned is kept.
+3. Once: `/8v8 guild <name>` (your seven wear it). A second character joins it with
+   `/8v8 guild join <name>` and plays with the same companions.
+4. Your seven: `/8v8 lineup` opens the window of your group and the bench. Click a companion and
+   a build (either first) to change a place; `Main` and the other ready-made groups take a whole
+   group in one click; `Bring them in` changes the group there and then, out of a fight.
+5. In the evening: `/8v8 call ...` (push, regroup, hold, engage, extend, assist, control,
+   retreat, rest, die, abilities), `/8v8 who`, `/8v8 go <zone>`, `/8v8 rivals`, `/8v8 ranks`,
+   `/8v8 drive off|on`, `/8v8 lead off|on`, `/8v8 calls off|on`.
+6. It ends when you leave the game. Everything earned is kept.
 
-To have every `/8v8` command on the game you play too (`prime`, `stop`, `status`, a trial at
-rank 8 and so on), put an empty file `pvp-test-commands.txt` in `D:\OfflineDAoC\runtime\server`.
+To have every `/8v8` command on the game you play too (`prime`, `stop`, `status`, `setup`, a
+trial at rank 8 and so on), put an empty file `pvp-test-commands.txt` in
+`D:\OfflineDAoC\runtime\server`.
 
 ## The files beside the server
 
@@ -81,12 +137,12 @@ In `runtime\server` of each install. They are your game: none of them belongs in
 
 | File | What it holds |
 |---|---|
-| `pvp-rosters.json` | Your seven companions: names, what they have earned |
-| `pvp-teams.json` | The guilds: kind, line-up, rank they began at, their record against you (the pool `world` is the one your evenings use) |
-| `pvp-players.json` | What you chose: lead on or off, line-up, zone, number of groups |
+| `pvp-rosters.json` | Your companions, by guild: names, what they have earned |
+| `pvp-teams.json` | The guilds: kind, their members (the eight of their making, then a bench), the rank they began at, their record against you (the pool `world` is the one your evenings use) |
+| `pvp-players.json` | What you chose: lead and drive on or off, your group or your own seven, zone, number of groups |
 | `pvp-test-commands.txt` | Its presence opens the test commands to a player |
 | `pvp-weights.json` | Optional. Any number of the game's weights, to change one without a build (below) |
-| `logs\roams\*.jsonl` | A recording of each evening |
+| `logs\roams\*.jsonl` | A recording of each evening (below) |
 
 Deleting `pvp-teams.json` gives a fresh world of guilds at rank 1 level 1 on the next evening
 (and forgets your rivals). Deleting `pvp-rosters.json` gives seven new companions at rank 1.
@@ -104,7 +160,7 @@ built. The ones you are most likely to want, with what is built in:
         "RealmPointRate": 5,
         "EnemyKeepsUp": true,
         "EightZone": "thid",
-        "EightZoneGroups": 4,
+        "EightZoneGroups": 6,
         "SorcererCharms": false,
         "EnemyNamesHidden": true,
         "EightZoneRestSeconds": 120,
@@ -117,17 +173,33 @@ built. The ones you are most likely to want, with what is built in:
       }
     }
 
-`EveningGroups`: groups of each realm (20 at most: with 24 the server stalled for seconds at a
-time in a test; eight was the number until 2026-11-25).
-`CleanZonesHaveNoAdds`: the nine clean frontier zones are played as the 8v8 zone is. `RealmPointRate`: how many times the game's
-realm points a kill is worth. `EnemyKeepsUp`: no enemy fights below your group's average rank.
-`EightZone`: the zone where nobody adds, by the word `/8v8 go` takes (`""`: none; `"agramon"` needs
-`zone163.nav` in `runtime\server\navmesh`, which the game does not ship: see the roadmap, M13.27; since `v0.1.13` several words with commas between, `"agramon, collory"`, make a pool of
-which each evening has one, not the one of the evening before: M13.56); `EightZoneGroups`:
-guilds of each realm in it at the most (a third of the realm's; 4 since `v0.1.14`, 2 before); `EightZoneRestSeconds`: how long a group that has just
-fought is left alone there; `SorcererCharms`: on, an 8v8 Sorcerer makes itself a monster of level 48 and charms it before it sets off (off as built, on in the game you play since `v0.1.16`; roadmap M13.60); `EnemyNamesHidden`: an 8v8 bot of another realm is shown by its realm rank's title, its guild under it (M13.63). Restart the server after a change. Not in that file (they are in the code): the size of a pack
+The game you play has this one today (2026-12-06):
+
+    {"Real": {"EightZone": "agramon, breifine, cruachan, collory, jamtland, uppland, yggdra, pennine, sauvage, snowdonia", "SorcererCharms": true}}
+
+- `EveningGroups`: groups of each realm (20 at most: with 24 the server stalled for seconds at a
+  time in a test; eight was the number until 2026-11-25).
+- `CleanZonesHaveNoAdds`: the nine clean frontier zones are played as the 8v8 zone is.
+- `RealmPointRate`: how many times the game's realm points a kill is worth.
+- `EnemyKeepsUp`: no enemy fights below your group's average rank.
+- `EightZone`: the zone where nobody adds, by the word `/8v8 go` takes (`""`: none; `"agramon"`
+  needs `zone163.nav` in `runtime\server\navmesh`, which the game does not ship: roadmap M13.27).
+  Several words with commas between make a pool of which each evening has one, not the one of
+  the evening before (M13.56).
+- `EightZoneGroups`: guilds of each realm in the 8v8 zone at the most, and never more than a
+  third of the realm's (6 since 2026-11-30, 4 since `v0.1.14`, 2 before). With twelve groups a
+  realm that is four.
+- `EightZoneRestSeconds`: how long a group that has just fought is left alone there.
+- `SorcererCharms`: on, an 8v8 Sorcerer or Mentalist makes itself a monster of level 48 and
+  charms it before it sets off (off as built, on in the game you play since `v0.1.16`; M13.60).
+- `EnemyNamesHidden`: an 8v8 bot of another realm is shown by its realm rank's title, its guild
+  under it (M13.63).
+
+Restart the server after a change. Not in that file (they are in the code): the size of a pack
 (`PvpTeamPool.PackMost`, 3), what each kind is like (`PvpPrimeTime.cs`, `PvpStyles.cs`), the five
-levels of play (`PvpNotice.cs`).
+levels of play (`PvpNotice.cs`), the builds and ready-made groups (`PvpBuildCatalog.cs`), each
+realm's core and the benches (`PvpGuildBench.cs`), the race of each class
+(`PvpBuildCatalog.RaceOf`).
 
 ## Changing the realm ability orders
 
@@ -139,7 +211,9 @@ Edit a list there, then from `source\tools`:
 
 then build, test and install. What a class may train at all is in
 [PVP-8V8-REALM-ABILITY-MENU.md](PVP-8V8-REALM-ABILITY-MENU.md). A bot only presses the abilities
-it has a rule for; the check says so if a list has another.
+it has a rule for; the check says so if a list has another. The lists of the Friar,
+Necromancer, Reaver, Thane, Animist, Valewalker, Bonedancer and the healing Warden are the
+assistant's, from what each may train here: yours to correct.
 
 ## Looking at a fight afterwards
 
@@ -154,13 +228,58 @@ From `source\tools`, with a recording of the install you played on:
 
 The newest file in `logs\roams` is the evening you just played.
 
+## The recordings and the Herald
+
+Every evening writes one file to `D:\OfflineDAoC\runtime\server\logs\roams`, 100 to 370 MB for
+a long evening. On 2026-12-06 there were 59 of them, 12 GB.
+
+**Who reads them:**
+
+- The fight pages (`review_my_fights.cmd`) and the text tools above read the full recording.
+  A page that is written stays as a file in `D:\OfflineDAoC\runtime\logs\fights`, but the list
+  is made from the recordings that are still there.
+- The Herald reads each recording once and keeps a slim copy of it (about 0.4% of its size) in
+  `C:\Workspace\daoc-herald\state\events`. All of its pages are rebuilt from those slim copies.
+  On 2026-12-06 every finished recording had one.
+
+So a full recording can be deleted once the Herald has its slim copy and you no longer want to
+replay that evening or have it analysed second by second. Nothing deletes them for you. A
+sensible habit: keep the last two or three weeks, delete older ones by hand with the server
+closed, and keep a copy of `C:\Workspace\daoc-herald\state\events` (40 MB) somewhere safe, since
+it is then the only history of those evenings. That folder is not in Git.
+
+**Running the Herald:** in `C:\Workspace\daoc-herald`, `docker compose up -d --build`, then
+`http://localhost:8080`; or without Docker, in PowerShell:
+
+    $env:DAOC_ROAMS="D:\OfflineDAoC\runtime\server\logs\roams"; $env:DAOC_ROSTERS="D:\OfflineDAoC\runtime\server\pvp-rosters.json"; $env:DAOC_STATE="C:\Workspace\daoc-herald\state"; python -m herald
+
+It never writes to the game. The Docker image had not been built or run as of 2026-12-06; the
+plain Python way is the one that was used.
+
+**The copy for trying things** was cleaned on 2026-12-06: its 326 oldest build backups and its
+bot-only recordings from before 2026-12-04 were deleted (53 GB). Every recording you played in
+there was kept. Its backups and bot recordings can be deleted again whenever you like; they
+are only test output.
+
 ## What nobody has seen in a client yet
 
-Built and tested by the automated tests, and where it could be by evenings of bots, but not yet
-looked at by you (2026-11-25): the evening beginning at login; `/8v8 guild` and
-`/8v8 guild lineup`; `/8v8 call die`; a click in a fight no longer bringing a group that stands
-by; your companions sprinting on a called retreat; cures at rest; the two Bards sharing speed and
-endurance; the new `/8v8 who`; the test commands kept from a player; your realm ability orders.
+As of the morning of 2026-12-06, before your session of that day. Built and tested by the
+automated tests and by fights and evenings of bots on the copy for trying things:
+
+- **`v0.1.18`, not yet played on the game you play:** the Friar, Necromancer, Reaver, Thane,
+  Animist and Valewalker and the second specs; the healing Warden; guilds picking eight from a
+  bench (your 108 guilds get their benches the first time an evening begins on this build); a
+  group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
+  the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
+  Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.19`:** you tried the `/8v8 lineup` window on the copy for trying things ("Ok it seems
+  to work"); whether `Bring them in` was tried in a running evening was not said.
+- **`v0.1.17`:** the limp of a hurt bot was installed before your evenings of 2026-12-04;
+  nothing was written down about how it looked.
+- **Of the list of 2026-11-25:** the evening at login, `/8v8 guild` and `/8v8 who` have been
+  played since. Nothing was written down about `/8v8 call die`, a click in a fight no longer
+  bringing a group that stands by, your companions sprinting on a called retreat, cures at rest,
+  the two Bards sharing speed and endurance, or the test commands kept from a player.
 
 ## Known and left as they are
 
@@ -173,3 +292,11 @@ endurance; the new `/8v8 who`; the test commands kept from a player; your realm 
 - The kinds' habits, the levels of play and the slow hands of a bad group are first guesses.
 - Thirteen of your realm ability lists cost more than the cap gives (their last steps are never
   bought) and eight end short of it; the page of the orders says which.
+- The Sorcerer is under 15% of its power for half of a fight and more.
+- A group of casters that falls back leaves the Animist's turrets behind, as in the game.
+- A group that never left its start was seen once (2026-11-26, an Eldritch that stood for nine
+  minutes); the cause is not known (roadmap M13.44).
+- The number of groups out in an evening stays what it was: a population that rises and thins
+  is not built (M11.4).
+- The Reaver bot is a Highlander and the Animist bot a Lurikeen, which a player of those classes
+  cannot be on this server (found 2026-12-06; see the roadmap's open questions).
