@@ -388,6 +388,40 @@ namespace DOL.GS
             _ => eRace.Unknown,
         };
 
+        /// <summary>The attribute points a player has to spend when the character is made.</summary>
+        public const int CreationPointBudget = 30;
+
+        /// <summary>What it costs to raise one attribute by so many points at creation: the first 10 cost 1 each, the next 5 cost 2 each.</summary>
+        public static int CreationPointCost(int raise) => Math.Min(raise, 10) + 2 * Math.Max(0, raise - 10);
+
+        /// <summary>
+        /// True for the classes that spend their creation points as a fighter. The owner's three kinds (2026-12-06)
+        /// were casters, "Healers and Support" and "Melee"; the Minstrel, the Skald and the Valewalker were in
+        /// neither list given to the owner and are counted here by what they do in a fight, which is hit.
+        /// </summary>
+        public static bool SpendsCreationPointsAsAFighter(eCharacterClass characterClass) => characterClass is
+            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary or eCharacterClass.Reaver or
+            eCharacterClass.Minstrel or
+            eCharacterClass.Warrior or eCharacterClass.Savage or eCharacterClass.Berserker or eCharacterClass.Thane or
+            eCharacterClass.Skald or
+            eCharacterClass.Hero or eCharacterClass.Champion or eCharacterClass.Blademaster or eCharacterClass.Valewalker;
+
+        /// <summary>
+        /// The points an 8v8 bot of the class put into one attribute when it was made, as a player does (until
+        /// 2026-12-06 a bot spent none of the 30). The owner, 2026-12-06: "Casters: +15dex +10 intel", "Healers
+        /// and Support: +15dex +10 stats that increase mana pool", "Melee: +15str +10 con". For a caster whose
+        /// power does not come from intelligence (Midgard's, from piety) the 10 go where its power comes from.
+        /// Nothing for a class without a build.
+        /// </summary>
+        public static int CreationPoints(eCharacterClass characterClass, eStat manaStat, eStat stat)
+        {
+            if (RaceOf(characterClass) == eRace.Unknown)
+                return 0;
+            if (SpendsCreationPointsAsAFighter(characterClass))
+                return stat == eStat.STR ? 15 : stat == eStat.CON ? 10 : 0;
+            return stat == eStat.DEX ? 15 : stat == manaStat ? 10 : 0;
+        }
+
         public static eRealm RealmOf(eCharacterClass characterClass) => characterClass switch
         {
             eCharacterClass.Armsman or eCharacterClass.Cabalist or eCharacterClass.Cleric or eCharacterClass.Friar or
