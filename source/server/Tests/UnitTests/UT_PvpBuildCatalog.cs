@@ -161,9 +161,11 @@ namespace DOL.UnitTests
         [TestCase(eCharacterClass.Theurgist, eRace.Avalonian, Description = "asked for as a Saracen, which a Theurgist cannot be here")]
         [TestCase(eCharacterClass.Healer, eRace.Dwarf)]
         [TestCase(eCharacterClass.Runemaster, eRace.Kobold)]
+        [TestCase(eCharacterClass.Spiritmaster, eRace.Kobold, Description = "2026-12-06: it was a Norseman")]
+        [TestCase(eCharacterClass.Necromancer, eRace.Saracen, Description = "2026-12-06: it was a Briton")]
         public void TheCastersAndHealersTheOwnerMoved(eCharacterClass characterClass, eRace race)
         {
-            // Owner, 2026-11-20: casters Lurikeen, the Hero Firbolg, the rest Celt.
+            // Owner, 2026-11-20 and 2026-12-06: the casters are of their realm's dexterity race where the class may be one.
             Assert.That(PvpBuildCatalog.RaceOf(characterClass), Is.EqualTo(race));
         }
         [Test]
@@ -187,14 +189,36 @@ namespace DOL.UnitTests
         }
 
         [TestCase(eCharacterClass.Friar, eRace.Briton)]
-        [TestCase(eCharacterClass.Necromancer, eRace.Briton)]
-        [TestCase(eCharacterClass.Reaver, eRace.Highlander)]
+        [TestCase(eCharacterClass.Reaver, eRace.Saracen, Description = "2026-12-06: it was a Highlander, which a Reaver cannot be")]
         [TestCase(eCharacterClass.Thane, eRace.Norseman)]
-        [TestCase(eCharacterClass.Animist, eRace.Lurikeen)]
+        [TestCase(eCharacterClass.Animist, eRace.Sylvan, Description = "2026-12-06: it was a Lurikeen, which an Animist cannot be")]
         [TestCase(eCharacterClass.Valewalker, eRace.Celt)]
         public void TheClassesThatHadNoBuildHaveARace(eCharacterClass characterClass, eRace race)
         {
             Assert.That(PvpBuildCatalog.RaceOf(characterClass), Is.EqualTo(race));
+        }
+
+        [Test]
+        public void EveryBuildsRaceIsOneItsClassMayBe()
+        {
+            // A bot asked for with a race its class cannot be is given one of the class's races at random
+            // (GameBot.SetRaceAndRealm), so two bots of a build would not have the same base stats. The Reaver
+            // and the Animist were like that from 2026-12-04 to 2026-12-06.
+            Dictionary<int, Type> classTypes = typeof(GameBot).Assembly.GetTypes()
+                .Where(type => type.IsClass && !type.IsAbstract && typeof(ICharacterClass).IsAssignableFrom(type))
+                .SelectMany(type => type.GetCustomAttributes<CharacterClassAttribute>(false).Select(attribute => (Type: type, Attribute: attribute)))
+                .GroupBy(found => found.Attribute.ID)
+                .ToDictionary(group => group.Key, group => group.First().Type);
+
+            eCharacterClass[] classes = AllBuilds.Select(build => build.Class).Distinct().ToArray();
+            Assert.That(classes, Is.Not.Empty);
+            foreach (eCharacterClass characterClass in classes)
+            {
+                Assert.That(classTypes.ContainsKey((int)characterClass), Is.True, characterClass.ToString());
+                var playerClass = (ICharacterClass)Activator.CreateInstance(classTypes[(int)characterClass]);
+                Assert.That(playerClass.EligibleRaces.Select(race => race.ID), Does.Contain(PvpBuildCatalog.RaceOf(characterClass)),
+                    characterClass.ToString());
+            }
         }
 
         [Test]

@@ -298,5 +298,8 @@ automated tests and by fights and evenings of bots on the copy for trying things
   minutes); the cause is not known (roadmap M13.44).
 - The number of groups out in an evening stays what it was: a population that rises and thins
   is not built (M11.4).
-- The Reaver bot is a Highlander and the Animist bot a Lurikeen, which a player of those classes
-  cannot be on this server (found 2026-12-06; see the roadmap's open questions).
+- Up to `v0.1.19` the Reaver bot is asked for as a Highlander and the Animist bot as a Lurikeen,
+  which those classes cannot be on this server, so each such bot gets one of its class's races at
+  random. The fix (Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the
+  owner, 2026-12-06) is on the branch `bot-races-valid` and is **not built, tested or installed
+  yet** (see the roadmap's open questions).

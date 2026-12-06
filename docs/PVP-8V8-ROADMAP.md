@@ -5382,7 +5382,14 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   class), with the owner's "Let's review races for each classes":* 33 classes have a build. 31
   have a race a player of the class can be. Two do not, both added on 2026-12-04: the **Reaver**
   is a Highlander (it may be a Briton, Saracen or Inconnu) and the **Animist** a Lurikeen (it
-  may be a Celt, Firbolg or Sylvan). Nothing in the game refuses it for a bot; it has the base
-  stats and the looks of a race the class does not have. The table of all 33, with the races
-  each may be and their base stats, was given to the owner that day to go through class by
-  class; nothing is changed until the owner has.
+  may be a Celt, Firbolg or Sylvan). A bot asked for with a race its class cannot be is given one
+  of the class's races at random (`GameBot.SetRaceAndRealm`), so two Reavers or two Animists did
+  not have the same base stats. (This entry first said such a bot keeps the wrong race's stats
+  and looks; that was not read in the code and was wrong.) The table of all 33, with the races
+  each may be and their base stats, was given to the owner that day.
+  *The owner's answers, 2026-12-06:* "Raver: Saracen", "Animist: Sylvan", and to "the
+  Spiritmaster is still a Norseman (dexterity 50; a Kobold has 70) and the Necromancer a Briton
+  (60; a Saracen has 80). Change them too?": "Yes, change them"; "They all look ok otherwise".
+  Whether the Necromancer's own dexterity counts for its servant's casts was not checked.
+  *In the code on the branch `bot-races-valid`, with a new test that every build's race is one
+  its class may be. Not built, not tested and not installed yet: the owner was playing.*

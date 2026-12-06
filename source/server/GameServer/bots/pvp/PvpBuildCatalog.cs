@@ -352,11 +352,17 @@ namespace DOL.GS
                 : null;
         }
 
-        /// <summary>One race per class, so two bots of a build have the same base stats.</summary>
+        /// <summary>
+        /// One race per class, so two bots of a build have the same base stats. It has to be a race the class may
+        /// be on this server: a bot asked for with any other is given one of the class's races at random.
+        /// </summary>
         public static eRace RaceOf(eCharacterClass characterClass) => characterClass switch
         {
-            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary or eCharacterClass.Reaver => eRace.Highlander,
-            eCharacterClass.Cleric or eCharacterClass.Minstrel or eCharacterClass.Friar or eCharacterClass.Necromancer => eRace.Briton,
+            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary => eRace.Highlander,
+            eCharacterClass.Cleric or eCharacterClass.Minstrel or eCharacterClass.Friar => eRace.Briton,
+            // The owner, 2026-12-06: the Reaver a Saracen (it was a Highlander, which a Reaver cannot be), and the
+            // Necromancer one too, as the other casters have their dexterity race (80 against the Briton's 60).
+            eCharacterClass.Reaver or eCharacterClass.Necromancer => eRace.Saracen,
             // The owner, 2026-11-20: Sorcerer, Theurgist and Cabalist Saracen (dexterity 80 against 60). A
             // Theurgist cannot be one on this server (Avalonian, Briton or Half Ogre) and stays Avalonian.
             eCharacterClass.Sorcerer or eCharacterClass.Cabalist => eRace.Saracen,
@@ -367,14 +373,18 @@ namespace DOL.GS
             eCharacterClass.Runemaster => eRace.Kobold,
             // The Bonedancer: Kobold, Troll or Valkyn; the Kobold as for the Runemaster.
             eCharacterClass.Bonedancer => eRace.Kobold,
-            eCharacterClass.Spiritmaster or eCharacterClass.Thane => eRace.Norseman,
+            // The owner, 2026-12-06: the Spiritmaster a Kobold too (dexterity 70 against the Norseman's 50).
+            eCharacterClass.Spiritmaster => eRace.Kobold,
+            eCharacterClass.Thane => eRace.Norseman,
             eCharacterClass.Shaman => eRace.Kobold,
             eCharacterClass.Skald or eCharacterClass.Savage or eCharacterClass.Berserker or eCharacterClass.Warrior => eRace.Troll,
             // Hibernia, the owner, 2026-11-20: casters Lurikeen, the Hero Firbolg, the rest Celt.
             eCharacterClass.Hero => eRace.Firbolg,
             eCharacterClass.Druid or eCharacterClass.Bard or eCharacterClass.Blademaster or
                 eCharacterClass.Champion or eCharacterClass.Warden or eCharacterClass.Valewalker => eRace.Celt,
-            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist or eCharacterClass.Animist => eRace.Lurikeen,
+            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist => eRace.Lurikeen,
+            // The owner, 2026-12-06: the Animist a Sylvan (it was a Lurikeen, which an Animist cannot be).
+            eCharacterClass.Animist => eRace.Sylvan,
             _ => eRace.Unknown,
         };
 
