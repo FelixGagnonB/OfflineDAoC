@@ -149,8 +149,10 @@ previous patch's file fingerprints accepted too.
 
 The current work of this fork: one player with seven companion bots against groups of eight.
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) is the plan and the progress tracker,
-[PVP-8V8-PLAYBOOK.md](PVP-8V8-PLAYBOOK.md) what a group should do and why, and
-[PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) the player's guide.
+[PVP-8V8-PLAYBOOK.md](PVP-8V8-PLAYBOOK.md) what a group should do and why,
+[PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) the player's guide, and
+[PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) the commands to build, install and undo it and the
+versions installed on the owner's game. [START-HERE.md](START-HERE.md) lists every page.
 
 **Where the code is.** `source/server/GameServer/bots/pvp`, the `/8v8` command and its setup
 window in `GameServer/commands/playercommands/Pvp8v8*.cs`, tests in

@@ -122,6 +122,8 @@ example `release/v0.36` and `v0.36b`), so older code is always there to compare.
 
 - **Where to start:** [AGENTS.md](AGENTS.md) (also read by Claude as [CLAUDE.md](CLAUDE.md)) has
   the project rules.
+- **All the documentation:** [docs/START-HERE.md](docs/START-HERE.md) lists every documentation
+  file with one line on what is in it.
 - **Guides:** [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers building and testing, and
   [docs/LLM-QUICKSTART.md](docs/LLM-QUICKSTART.md) covers customizing with your own AI.
 - **Where the code is:**

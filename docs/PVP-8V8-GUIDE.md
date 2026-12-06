@@ -1,19 +1,28 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in the window that `/8v8 setup` opens. This is the player's guide; the plan and what is still
-unfinished are in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md).
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19`; the short
+one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
+in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
+[START-HERE.md](START-HERE.md).
 
 ## In short
 
-1. `/8v8 ready` once: your character becomes level 50 with a build's spec and gear
-   (`/8v8 ready` alone lists the builds for your class).
-2. `/8v8 setup`: pick, then click **Start**.
-3. `/8v8 stop` ends whatever is running and removes every 8v8 bot.
+On the game you play:
+
+1. `/8v8 ready <build> confirm` once: your character becomes level 50 with that build's class,
+   spec and gear (`/8v8 ready` alone lists your realm's builds).
+2. The evening begins by itself, then and at every login. `/8v8 go <zone>` takes you to a fight.
+3. `/8v8 lineup` opens the window of your seven companions.
+
+On a server with the test commands (the copy for trying things), also:
+
+1. `/8v8 setup`: pick a single fight or a roam, then click **Start**.
+2. `/8v8 stop` ends whatever is running and removes every 8v8 bot.
 
 ## Playing an evening (the play install, from v0.1)
 
-Built 2026-11-24 and not yet tried in a client.
+Built 2026-11-24. It is how the owner has played since 2026-11-25.
 
 - **You come in and the evening begins.** With an 8v8 character (level 50, made with
   `/8v8 ready <build> confirm`, typed once) it begins a few seconds after you enter the game:
@@ -27,8 +36,9 @@ Built 2026-11-24 and not yet tried in a client.
   when you leave the game. Out of the frontier (the capital, a trainer) it goes on: your seven
   wait off the field, where nobody can attack them, and are beside you again when you are back in
   a frontier zone, on foot or with `/8v8 go <zone>`.
-- **What you type:** `/8v8 evening`, `/8v8 call ...`, `/8v8 calls`, `/8v8 lead`, `/8v8 guild <name>`,
-  `/8v8 guild lineup <name>`, `/8v8 who`, `/8v8 go <zone>`, `/8v8 rivals`, `/8v8 ranks`,
+- **What you type:** `/8v8 evening`, `/8v8 call ...`, `/8v8 calls`, `/8v8 lead`, `/8v8 drive`,
+  `/8v8 guild <name>`, `/8v8 guild join <name>`, `/8v8 guild emblem`, `/8v8 lineup`, `/8v8 who`,
+  `/8v8 go <zone>`, `/8v8 rivals`, `/8v8 ranks`,
   `/8v8 corpse`, `/8v8 ready`. Everything else in this guide (`prime`, `roam`, `play`,
   `setup`, `status`, `stop` and the rest) is for trying things: it answers on a server that
   has the file `pvp-test-commands.txt` beside it (the scrim server has), or for a game
@@ -98,8 +108,9 @@ starts of the setup window.
 
 ### Prime time
 
-`/8v8 prime` starts an evening in the old frontiers. **It has only been run with bots: no player
-has played it yet.**
+`/8v8 prime` starts an evening in the old frontiers by hand. The evening that begins at your
+login on the game you play is the same thing, with twelve groups a realm and an 8v8 zone, and it
+is what the owner plays; the command is for trying things.
 
 - `/8v8 prime [zone] [number] [one|all]`. *zone* is where you begin: `emain` if you give none;
   `thid` is Thidranki alone. *number* is the groups of each realm: 8 if you give none, 16 at
@@ -139,6 +150,26 @@ has played it yet.**
   | Strong 8v8 | 15% | alone | never | the main group | 6 to 8 | the clean zones first, then the mixed |
   | Elite 8v8 | 5% | alone, leaning to the quiet ground | never | the main group | 8 to 10 | the clean zones; never the crowd |
   | Elite, hunts the zerg | 5% | alone, toward the nearest enemy groups that walk together and that nobody is fighting yet | never: a pack somebody is on already is theirs | the main group | 8 to 10 | the crowd; sometimes a mixed zone; never a clean one |
+
+  **A guild is more than eight** (since `v0.1.18`, 2026-12-05; run with bots only before the
+  owner's session of 2026-12-06). The table's "its eight" is the eight a guild was made with.
+  Each guild now keeps ten to twelve members, those eight first and then a bench, and picks
+  eight every evening and each time it logs in again; a member keeps its name and realm points
+  while it sits out and earns nothing that evening.
+  - *The core.* Decent, strong and elite guilds and the hunters always field their realm's core.
+    Albion: the Enhancement Cleric, the Mind Sorcerer, the Minstrel and the Paladin, with a
+    second healer that is the Rejuvenation Cleric or the healing Friar. Midgard: both Healers,
+    the Shaman and the Skald. Hibernia: the Nurture Druid and the Bard, with a second healer that
+    is the Regrowth Druid or the Warden.
+  - *Built around something.* The other seats make the group a **train** (two fighters or more,
+    one caster at the most; the Necromancer only here), a **mixed** group (two fighters and two
+    casters or more, as the main groups are), or **casters** behind one shield fighter (the
+    Animist only here). A group of casters falls back sooner: once two free enemy fighters are
+    within 700 units of its healers and casters, whatever the numbers.
+  - *By kind.* Elite guilds and hunters have a bench of two and field the eight of their making
+    two evenings in three. Strong and decent guilds have a bench of three from classes they did
+    not have. Casual and bad guilds have a bench of three of anybody and no core.
+  - *Never* two Wardens or two Friars in a group.
 
   A guild's rank does not follow yours: an elite team outranks a new character by a lot. Rank
   here is realm rank: a bad group's members begin between rank 1 and rank 3, an elite team's
@@ -240,8 +271,18 @@ has played it yet.**
 
 ## Your group
 
-- The setup window's **Your group** line picks another line-up of your realm where there is one
-  (Hibernia: `hib-main`, or `hib-2bard` with two Bards). Your own class takes its place in it.
+- **`/8v8 lineup`** opens the window of your seven companions (since `v0.1.19`): the group at
+  the top, one companion a line with its build, name and rank, and under it the bench, every
+  build of your realm. Click a companion and a build, in either order, to change a place;
+  `Main`, your realm's other ready-made groups (Hibernia: `hib-2bard` with two Bards; Midgard:
+  `mid-bd` with the Bonedancer) and `My own` take a whole group in one click; in a running
+  evening `Bring them in` changes the group there and then, out of a fight. The window says when
+  nobody heals or nobody has the speed song. Your own class takes its place in the group. The
+  setup window has one line for the seven and `Change group`, which opens the same window.
+  [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), *Your seven companions*, has it step by step.
+- **The builds.** Every class of the three realms but the stealthers and archers has a build,
+  most have two (68 in all, the three buffbots among them). The Warden has one, a healer that
+  swings only at a pet that is on its group; the Enchanter has one, Light.
   On a prime-time evening the line-up's name goes in the command, anywhere after `prime`:
   `/8v8 prime emain 8 rank 8 hib-2bard` (two Druids, two Bards, Hero, two Blademasters,
   Eldritch). The evening then says "Your group is the line-up hib-2bard."; a word the command
@@ -265,7 +306,9 @@ has played it yet.**
   your group goes by it in `/8v8 who`, `/8v8 status` and the recording. `/8v8 guild` alone
   says what guild you have. It is an ordinary guild: `/gc quit` leaves it, and the game's own
   `/gc form` at a guild registrar (one gold piece) does the same with your companions in the
-  group. **Built 2026-11-24, automated tests only.**
+  group. Built 2026-11-24; the owner tried it in a game on 2026-11-30 and it worked. A second
+  character of yours joins the same guild with `/8v8 guild join <name>` and plays with the same
+  companions.
 - **Emblems.** `/8v8 guild emblem` opens the game's emblem window wherever you stand, at no
   cost, as often as you like (the game's own way is the emblem keeper in the capital: a second
   emblem is 200 gold there, and 5 gold for each cloak or shield). What you pick goes on your
@@ -301,7 +344,7 @@ When a bot presses what it has bought (all of it only in a fight; the numbers ar
 | Ability | When |
 |---|---|
 | Purge, Group Purge | A mez or stun worth it (a healer or a mezzer first; two or more members for the group one). |
-| Speed of Sound | On your `/8v8 call retreat` with the enemy near; with two members rooted or snared; on a push while the group's fighters are still more than 1,200 units from any enemy; when the group falls back (extend, regroup) with two of its healers and casters under an enemy fighter. |
+| Speed of Sound | On your `/8v8 call retreat` when it is worth it (four or more of the group alive and an enemy within 1,500); with two members rooted or snared; on a push while the group's fighters are still more than 1,200 units from any enemy; when the group falls back (extend, regroup) with two of its healers and casters under an enemy fighter. |
 | Mastery of Concentration | A healer that is interrupted while a member is below half; a caster interrupted by a fighter on it. |
 | Battery of Life | Two members hurt and 1,000 hit points missing. |
 | Bunker of Faith, Soldier's Barricade | Two members with a fighter on them and two hurt. |
@@ -404,12 +447,37 @@ Every fight and every roam is recorded beside the server (`runtime/server/logs/s
   `--cut` writes each fight of exactly two groups as a match.
 - `python source/tools/pvp_replay.py`, `pvp_referee.py` and `pvp_analyze.py` read a match.
 
+## What the bots do since `v0.1.17`
+
+Short, and from fights of bots counted in their recordings; the roadmap (M13.74 to M13.76) has
+the numbers.
+
+- **A hurt bot limps.** Under a third of its health a bot slows down as your own character does,
+  to a fifth of its speed with none left; sprint and songs come on top.
+- **Debuffs.** A caster puts the resistance debuff for its own kind of damage on the kill target
+  (or when two others of its group nuke with it). Instant strength, attack speed and melee
+  damage debuffs go on enemy fighters, instant dexterity debuffs on enemy healers and casters;
+  one of a sort on an enemy at a time, fewer as the caster's power runs low. They stop no cast.
+- **The Light casters** (Mentalist, Enchanter, Eldritch) cast their own line's nuke, and the
+  Light stun on the kill target before it. The Mentalist heals as a backup, cures mez, casts its
+  damage over time and charms a pet where the Sorcerer does. The Light Eldritch casts its area
+  mez when no mezzer of its group is able to.
+- **Pets.** The Animist's damage turrets shoot whoever is in their reach, asleep or not, as in
+  the game; its main turret goes for the kill target. The Necromancer's servant is given
+  Facilitate Painworking when it is hit, casts the stronger of its two armor debuffs and is
+  called again when it dies.
+- **Fighters.** A weapon line's stun style is swung for its damage on a target it cannot stun.
+  The Reaver uses its absorption aura, the Thane its Thunder Roar on two enemies or pets, and a
+  Paladin's or Warden's chant stays on when they are struck.
+
 ## What has and has not been tried in a client
 
-Played by the owner: Practice and Real fights in the lane and the basin, and the roam in Emain
-Macha. Built and run with bots only, not yet seen with a player: the dead lying down and clickable, the
-roam in Thidranki, standing
-up after a wipe and `/release` in a roam, the Roam starts of the setup window, `/8v8 call control`,
-the calls for a landed mez and a used Purge, and a group of bots waiting out a fight or raising
-its dead before it walks on. The realm abilities of 2026-11-22 (the orders, the new active ones,
-your group abilities on your companions) have passed their automated tests and nothing else.
+Played by the owner: Practice and Real fights in the lane and the basin, the roam in Emain
+Macha, and since 2026-11-25 the evening that begins at login, on most days. What of the newest
+versions had not been seen in a client on 2026-12-06 is listed in
+[PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md), *What nobody has seen in a client yet*.
+
+The notes "automated tests only" and "run with bots only" further up in this guide were written
+when each thing was built, most of them on 2026-11-24 and 25. The owner has played many evenings
+since, but which of those things were looked at was not written down each time, so the notes
+were left as they are.
