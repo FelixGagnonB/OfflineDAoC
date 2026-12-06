@@ -410,7 +410,7 @@ namespace DOL.GS
         /// The points an 8v8 bot of the class put into one attribute when it was made, as a player does (until
         /// 2026-12-06 a bot spent none of the 30). The owner, 2026-12-06: "Casters: +15dex +10 intel", "Healers
         /// and Support: +15dex +10 stats that increase mana pool", "Melee: +15str +10 con". For a caster whose
-        /// power does not come from intelligence (Midgard's, from piety) the 10 go where its power comes from.
+        /// power does not come from intelligence the 10 go where its power comes from ("Midgard's goes +15dex +10 piety").
         /// Nothing for a class without a build.
         /// </summary>
         public static int CreationPoints(eCharacterClass characterClass, eStat manaStat, eStat stat)

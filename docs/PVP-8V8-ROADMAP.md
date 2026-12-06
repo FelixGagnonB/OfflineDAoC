@@ -4306,9 +4306,12 @@ kept; a way for a dead player to tell the group "just die".
     +10 con". Each is exactly 30 points (the first 10 in an attribute cost 1 each, the next 5 cost 2 each).
     `PvpBuildCatalog.CreationPoints`, added in `GameBot.RebuildPlayerBaseStats` for bots made from a catalogue
     build only; companion bots and gamebots are as they were.
-    - *The assistant's reading, not the owner's words:* Midgard's casters have their power from piety and put the
-      10 there, not in intelligence. The Minstrel, the Skald and the Valewalker were in neither list put to the
-      owner and spend as melee; the Friar, in the healers' list, spends as a healer whichever build it has.
+    - Midgard's casters (Runemaster, Spiritmaster, Bonedancer) have piety for their first attribute and for
+      their power on this server, as in the game, and put the 10 there. The owner first asked for intelligence
+      on them too, was shown the class files, and then: "ah you are right. Midgard's goes +15dex +10 piety".
+    - *The assistant's reading, not the owner's words:* the Minstrel, the Skald and the Valewalker were in
+      neither list put to the owner and spend as melee; the Friar, in the healers' list, spends as a healer
+      whichever build it has.
     - The character the owner plays is not touched: `/8v8 ready` gives it gear, spec and abilities, not attributes.
     - Build without errors; 3,987 unit tests pass (22 new cases: the owner's three sentences by class, every class
       with a build spends exactly 30, the cost of the eleventh point).
