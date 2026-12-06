@@ -4294,6 +4294,35 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.79** (S) Races the classes can be, and the 30 creation points (2026-12-06; branch `bot-races-valid`,
+  PR #33; `v0.1.20`). *Automated only; nobody has looked at these bots in a client.* On the play install since
+  2026-12-06 07:08 (backup `scrim-20261206-070827`, which puts `v0.1.19` back) and released, on the owner's "Sure,
+  you can depoy and merge" to "install this on your game ... and release it as `v0.1.20`?".
+  - **Races.** Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the owner's words, the reason
+    and the numbers are in the Races open question at the end of this file.
+  - **Creation points.** An 8v8 bot was its race's base attributes plus the gains of its levels: it spent none of
+    the 30 points a player has when the character is made. It came up when the owner read the race numbers:
+    "Animist needs +15dex/+10 whatever mana is for hibernia (charisma?)". Asked for each kind of class, the owner:
+    "Casters: +15dex +10 intel", "Healers and Support: +15dex +10 stats that increase mana pool", "Melee: +15str
+    +10 con". Each is exactly 30 points (the first 10 in an attribute cost 1 each, the next 5 cost 2 each).
+    `PvpBuildCatalog.CreationPoints`, added in `GameBot.RebuildPlayerBaseStats` for bots made from a catalogue
+    build only; companion bots and gamebots are as they were.
+    - Midgard's casters (Runemaster, Spiritmaster, Bonedancer) have piety for their first attribute and for
+      their power on this server, as in the game, and put the 10 there. The owner first asked for intelligence
+      on them too, was shown the class files, and then: "ah you are right. Midgard's goes +15dex +10 piety".
+    - *The assistant's reading, not the owner's words:* the Minstrel, the Skald and the Valewalker were in
+      neither list put to the owner and spend as melee; the Friar, in the healers' list, spends as a healer
+      whichever build it has.
+    - The character the owner plays is not touched: `/8v8 ready` gives it gear, spec and abilities, not attributes.
+    - Build without errors; 3,987 unit tests pass (22 new cases: the owner's three sentences by class, every class
+      with a build spends exactly 30, the cost of the eleventh point).
+    - `scrim_test.py` passed (36 teams, 13 fights, 4 wipes, no faults in the log). Read from the spawn lines
+      against the run of the same morning before the change: each of the 14 melee classes starts with more hit
+      points (Armsman 1,663 to 1,707, Berserker 1,628 to 1,672) and none of the other 19 does; each of those 19
+      starts with more power (4 to 22 points at the lowest of its bots, which are not of the same realm rank in
+      the two runs) and no melee class does. Dexterity is not in the recording; the same spells are begun with a
+      cast time about 4% shorter (Patch of Ivy 1,683 to 1,620 ms, Plague Spores 1,984 to 1,910, Obsidian Strike
+      1,577 to 1,512). Strength is not in the recording and was not read from hits: it rests on the unit tests.
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
@@ -5382,7 +5411,24 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   class), with the owner's "Let's review races for each classes":* 33 classes have a build. 31
   have a race a player of the class can be. Two do not, both added on 2026-12-04: the **Reaver**
   is a Highlander (it may be a Briton, Saracen or Inconnu) and the **Animist** a Lurikeen (it
-  may be a Celt, Firbolg or Sylvan). Nothing in the game refuses it for a bot; it has the base
-  stats and the looks of a race the class does not have. The table of all 33, with the races
-  each may be and their base stats, was given to the owner that day to go through class by
-  class; nothing is changed until the owner has.
+  may be a Celt, Firbolg or Sylvan). A bot asked for with a race its class cannot be is given one
+  of the class's races at random (`GameBot.SetRaceAndRealm`), so two Reavers or two Animists did
+  not have the same base stats. (This entry first said such a bot keeps the wrong race's stats
+  and looks; that was not read in the code and was wrong.) The table of all 33, with the races
+  each may be and their base stats, was given to the owner that day.
+  *The owner's answers, 2026-12-06:* "Raver: Saracen", "Animist: Sylvan", and to "the
+  Spiritmaster is still a Norseman (dexterity 50; a Kobold has 70) and the Necromancer a Briton
+  (60; a Saracen has 80). Change them too?": "Yes, change them"; "They all look ok otherwise".
+  Whether the Necromancer's own dexterity counts for its servant's casts was not checked.
+  *In the code on the branch `bot-races-valid`, with a new test that every build's race is one
+  its class may be.* Automated, 2026-12-06 after the owner had left the game: the build has no
+  errors, 3,965 unit tests pass, and `scrim_test.py` passed (36 teams, 21 fights, 4 wipes, no
+  faults in the log). The recording has no race in it, so the races were read from the spawn
+  lines' quickness and hit points, against the evening of 2026-12-05:
+  - Reaver: quickness 96 on all 7 (the evening before: 86 on 2 of 10 and 96 on 8, the random race).
+  - Animist: 45 on both (the evening before: 40 on 3 of 5 and 45 on 2). Two bots is a small count.
+  - Spiritmaster: 95 on all 5, the Kobold Runemaster's number (it was 75).
+  - Necromancer: 990 hit points on the one of low realm level, the Saracen Sorcerer's number (it was 1,018). Two bots.
+
+  Nobody has looked at these bots in a client. Installed on the play install and released as
+  `v0.1.20` the same day (M13.79).

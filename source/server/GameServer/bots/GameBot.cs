@@ -3269,6 +3269,10 @@ namespace DOL.GS
                 {
                     int racialBase = racialStats != null && racialStats.TryGetValue(stat, out int value) ? value : 60;
                     int target = BotAttributeProgression.Calculate(racialBase, Level, stat, primary, secondary, tertiary, advanced);
+                    // An 8v8 bot has spent the 30 points of character creation, as a player has (PvpBuildCatalog.CreationPoints).
+                    // Companion bots and gamebots are left as they were.
+                    if (PvpBuild != null && characterClass != null)
+                        target += PvpBuildCatalog.CreationPoints((eCharacterClass)characterClass.ID, characterClass.ManaStat, stat);
                     int delta = target - GetBaseStat(stat);
                     if (delta != 0) ChangeBaseStat(stat, (short)delta);
                 }

@@ -1,6 +1,6 @@
 # 8v8 v0.1: commands and how-to
 
-For the game you play (`D:\OfflineDAoC`), as of `v0.1.19` (2026-12-05). The long version of
+For the game you play (`D:\OfflineDAoC`), as of `v0.1.20` (2026-12-06). The long version of
 everything here is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are
 in [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md); every other page is listed in
 [START-HERE.md](START-HERE.md).

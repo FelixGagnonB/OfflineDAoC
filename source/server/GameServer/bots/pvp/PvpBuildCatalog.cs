@@ -352,11 +352,17 @@ namespace DOL.GS
                 : null;
         }
 
-        /// <summary>One race per class, so two bots of a build have the same base stats.</summary>
+        /// <summary>
+        /// One race per class, so two bots of a build have the same base stats. It has to be a race the class may
+        /// be on this server: a bot asked for with any other is given one of the class's races at random.
+        /// </summary>
         public static eRace RaceOf(eCharacterClass characterClass) => characterClass switch
         {
-            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary or eCharacterClass.Reaver => eRace.Highlander,
-            eCharacterClass.Cleric or eCharacterClass.Minstrel or eCharacterClass.Friar or eCharacterClass.Necromancer => eRace.Briton,
+            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary => eRace.Highlander,
+            eCharacterClass.Cleric or eCharacterClass.Minstrel or eCharacterClass.Friar => eRace.Briton,
+            // The owner, 2026-12-06: the Reaver a Saracen (it was a Highlander, which a Reaver cannot be), and the
+            // Necromancer one too, as the other casters have their dexterity race (80 against the Briton's 60).
+            eCharacterClass.Reaver or eCharacterClass.Necromancer => eRace.Saracen,
             // The owner, 2026-11-20: Sorcerer, Theurgist and Cabalist Saracen (dexterity 80 against 60). A
             // Theurgist cannot be one on this server (Avalonian, Briton or Half Ogre) and stays Avalonian.
             eCharacterClass.Sorcerer or eCharacterClass.Cabalist => eRace.Saracen,
@@ -367,16 +373,54 @@ namespace DOL.GS
             eCharacterClass.Runemaster => eRace.Kobold,
             // The Bonedancer: Kobold, Troll or Valkyn; the Kobold as for the Runemaster.
             eCharacterClass.Bonedancer => eRace.Kobold,
-            eCharacterClass.Spiritmaster or eCharacterClass.Thane => eRace.Norseman,
+            // The owner, 2026-12-06: the Spiritmaster a Kobold too (dexterity 70 against the Norseman's 50).
+            eCharacterClass.Spiritmaster => eRace.Kobold,
+            eCharacterClass.Thane => eRace.Norseman,
             eCharacterClass.Shaman => eRace.Kobold,
             eCharacterClass.Skald or eCharacterClass.Savage or eCharacterClass.Berserker or eCharacterClass.Warrior => eRace.Troll,
             // Hibernia, the owner, 2026-11-20: casters Lurikeen, the Hero Firbolg, the rest Celt.
             eCharacterClass.Hero => eRace.Firbolg,
             eCharacterClass.Druid or eCharacterClass.Bard or eCharacterClass.Blademaster or
                 eCharacterClass.Champion or eCharacterClass.Warden or eCharacterClass.Valewalker => eRace.Celt,
-            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist or eCharacterClass.Animist => eRace.Lurikeen,
+            eCharacterClass.Eldritch or eCharacterClass.Enchanter or eCharacterClass.Mentalist => eRace.Lurikeen,
+            // The owner, 2026-12-06: the Animist a Sylvan (it was a Lurikeen, which an Animist cannot be).
+            eCharacterClass.Animist => eRace.Sylvan,
             _ => eRace.Unknown,
         };
+
+        /// <summary>The attribute points a player has to spend when the character is made.</summary>
+        public const int CreationPointBudget = 30;
+
+        /// <summary>What it costs to raise one attribute by so many points at creation: the first 10 cost 1 each, the next 5 cost 2 each.</summary>
+        public static int CreationPointCost(int raise) => Math.Min(raise, 10) + 2 * Math.Max(0, raise - 10);
+
+        /// <summary>
+        /// True for the classes that spend their creation points as a fighter. The owner's three kinds (2026-12-06)
+        /// were casters, "Healers and Support" and "Melee"; the Minstrel, the Skald and the Valewalker were in
+        /// neither list given to the owner and are counted here by what they do in a fight, which is hit.
+        /// </summary>
+        public static bool SpendsCreationPointsAsAFighter(eCharacterClass characterClass) => characterClass is
+            eCharacterClass.Armsman or eCharacterClass.Paladin or eCharacterClass.Mercenary or eCharacterClass.Reaver or
+            eCharacterClass.Minstrel or
+            eCharacterClass.Warrior or eCharacterClass.Savage or eCharacterClass.Berserker or eCharacterClass.Thane or
+            eCharacterClass.Skald or
+            eCharacterClass.Hero or eCharacterClass.Champion or eCharacterClass.Blademaster or eCharacterClass.Valewalker;
+
+        /// <summary>
+        /// The points an 8v8 bot of the class put into one attribute when it was made, as a player does (until
+        /// 2026-12-06 a bot spent none of the 30). The owner, 2026-12-06: "Casters: +15dex +10 intel", "Healers
+        /// and Support: +15dex +10 stats that increase mana pool", "Melee: +15str +10 con". For a caster whose
+        /// power does not come from intelligence the 10 go where its power comes from ("Midgard's goes +15dex +10 piety").
+        /// Nothing for a class without a build.
+        /// </summary>
+        public static int CreationPoints(eCharacterClass characterClass, eStat manaStat, eStat stat)
+        {
+            if (RaceOf(characterClass) == eRace.Unknown)
+                return 0;
+            if (SpendsCreationPointsAsAFighter(characterClass))
+                return stat == eStat.STR ? 15 : stat == eStat.CON ? 10 : 0;
+            return stat == eStat.DEX ? 15 : stat == manaStat ? 10 : 0;
+        }
 
         public static eRealm RealmOf(eCharacterClass characterClass) => characterClass switch
         {
