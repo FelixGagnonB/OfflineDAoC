@@ -1,6 +1,6 @@
 # 8v8 v0.1: commands and how-to
 
-For the game you play (`D:\OfflineDAoC`), as of `v0.1.20` (2026-12-06). The long version of
+For the game you play (`D:\OfflineDAoC`), as of `v0.1.21` (2026-12-06). The long version of
 everything here is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are
 in [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md); every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -239,7 +239,7 @@ fight, 45 seconds in.
 | `KITE BACK! 12 ON OUR 8! KITE BACK!` | With lead on: the group falls back as one, 1,800 units. |
 | `BACK AGAIN! KEEP MOVING!` | A further leg of the same. |
 | `PUSH! PUSH! ALL ON THEM!`, `EXTEND! FALL BACK AND KITE!`, `REGROUP! BACK TO THE HEALERS!` | The group's order changed. |
-| `THIS ONE IS LOST! 3 OF US LEFT, 14 OF THEM! RETREAT?` | Half the group or both healers are dead and you are outnumbered. |
+| `THIS ONE IS LOST! 3 OF US LEFT, 14 OF THEM! RETREAT?` | The enemy that is left outweighs what is left of your side two to one, a healer counting double (the guide, "When a fight is lost"). |
 
 Every guild of bots wears an emblem of its own on its cloaks and shields, made from its name and
 the same every evening, so a group can be told from afar by its colours.

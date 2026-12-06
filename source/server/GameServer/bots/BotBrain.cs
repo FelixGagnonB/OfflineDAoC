@@ -1241,6 +1241,8 @@ namespace DOL.AI.Brain
                 return;
 
             AutonomousBotRealmAbilities.UseActives(BotBody);
+            // An 8v8 healer or caster that a blow keeps from casting presses Quickcast (bots/pvp/PvpQuickCast.cs).
+            PvpQuickCast.TryPress(BotBody);
 
             // Once a stable ticket has boarded, its waypoint chain exclusively
             // owns movement until the final point. No ordinary bot subsystem is
@@ -4169,7 +4171,7 @@ namespace DOL.AI.Brain
                         ? TemporaryCompanionBalance.HighestSpell(spellsToCast)
                         : spellsToCast[Util.Random(spellsToCast.Count - 1)];
 
-                    if (spellToCast.Uninterruptible || !Body.IsBeingInterrupted)
+                    if (spellToCast.Uninterruptible || !PvpKeptFromCasting)
                         casted = CheckOffensiveSpells(spellToCast);
                     else if (shamanHybrid && ShamanBotCombatPolicy.HoldMeleeForCast(true,
                                  Body.IsBeingInterruptedByOther, Body.IsBeingSelfInterrupted))
@@ -4180,8 +4182,8 @@ namespace DOL.AI.Brain
                         Body.StopAttack();
                         return true;
                     }
-                    // Bots never use Quickcast. Instants remain available above;
-                    // an interrupted ordinary cast waits for its legal window.
+                    // Only an 8v8 bot uses Quickcast (bots/pvp/PvpQuickCast.cs). Instants remain available
+                    // above; an interrupted ordinary cast waits for its legal window.
                 }
             }
 
@@ -4972,7 +4974,9 @@ namespace DOL.AI.Brain
             // (An 8v8 bot's own swing keeps it from casting too: a Friar that had just swung began its heal
             // again every half second and the game refused it, 32 of 84 heals in three fights on 2026-12-04.)
             return spell != null
-                && (!BotBody.IsBeingInterruptedByOther && !(BotBody.IsPvpBot && BotBody.IsBeingSelfInterrupted) || spell.IsInstantCast)
+                && (!BotBody.IsBeingInterruptedByOther && !(BotBody.IsPvpBot && BotBody.IsBeingSelfInterrupted) || spell.IsInstantCast || PvpQuickCastUp)
+                // (In a fight its group has lost an 8v8 healer keeps its instant heals: GameBot.PvpKeepsInstant.)
+                && !BotBody.PvpKeepsInstant(spell)
                 && (!spell.HasRecastDelay || BotBody.GetSkillDisabledDuration(spell) <= 0)
                 && BotBody.Mana >= BotBody.PowerCost(spell);
         }
@@ -5042,7 +5046,7 @@ namespace DOL.AI.Brain
             bool canCastInstantHeal = CheckHealSpell(BotBody.HealInstant);
             bool canCastInstantGroupHeal = CheckHealSpell(BotBody.HealInstantGroup);
 
-            if (BotBody.IsBeingInterruptedByOther && !canCastInstantHeal && !canCastInstantGroupHeal)
+            if (BotBody.IsBeingInterruptedByOther && !canCastInstantHeal && !canCastInstantGroupHeal && !PvpQuickCastUp)
                 return false;
 
             bool isCastingHeal = BotBody.IsCasting && BotBody.castingComponent.SpellHandler.Spell.IsHealing &&

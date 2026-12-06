@@ -1,7 +1,7 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only); the short
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities); the short
 one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
 in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -223,8 +223,9 @@ is what the owner plays; the command is for trying things.
   not do it at all. Run with bots only; it carries a group thousands of units and has not yet
   made eight beat sixteen. With too many on it a guild raises nobody. Your own group still moves
   back only on your call, unless you turn `/8v8 lead on` (see "Talking to your group").
-- **A guild that has lost breaks off.** With half of its eight dead, or both its healers, and the
-  enemy half again as many as its side, the ones left stop fighting and run: away from the enemy,
+- **A guild that has lost breaks off.** When the enemy that is left outweighs what is left of it
+  two to one ("When a fight is lost", under Realm abilities), the ones left stop fighting and run,
+  in about one such fight in three: away from the enemy,
   or toward their start when the enemy is all round them. A team of bots follows them 3,000
   units and no farther; you may follow as far as you like. Once no enemy team has been near them
   for a few seconds they are gone, and the guild stands up whole at its start half a minute
@@ -357,6 +358,53 @@ When a bot presses what it has bought (all of it only in a fight; the numbers ar
 | The Empty Mind | Below 60% with no fighter on it. |
 | Mystic Crystal Lore, Raging Power, Second Wind, First Aid | Out of power; out of endurance; hurt after the fight. |
 
+**When a fight is lost** (since 2026-12-06). It used to be a count: half the group or fewer alive, or none of
+its healers, against half again its number. Now each side is weighed by who is left on it: a Cleric, Druid or
+Healer counts for two, a Shaman, Friar, Warden or Bard for one and a half, anybody else for one. A group that
+has somebody dead has lost when the enemy weighs twice its side (its realm fighting beside it counts on its
+side), or when only healers are left of it against more enemies than that. Against a whole eight with two
+healers (10):
+
+| Left of the group | Weighs | |
+|---|---|---|
+| Four, both healers among them | 6 | fights on |
+| Four, one healer | 5 | lost |
+| Five, no healer | 5 | lost |
+| Five, one healer | 6 | fights on |
+| Six, no healer | 6 | fights on |
+| Three, whoever they are | 5 at most | lost |
+
+And four with one healer against five enemies that have no healer left (5 against 5) fight on. Three things
+follow from the one measure: a guild of bots may break off, your companions say "THIS ONE IS LOST!", and a bot
+keeps its timers (below). The numbers are under `Lost` in `pvp-weights.json`: `MainHealerWeighs` (200),
+`SecondHealerWeighs` (150), `AgainstPercent` (200), `WithNobodyLeftToKill`. They come from the owner's words
+and from what twelve recorded evenings show, and are a first setting, not a tuned one.
+
+**In a lost fight a bot keeps its timers** (since 2026-12-06). It presses no active realm ability and casts no
+instant spell: they are kept for the next fight. Speed of Sound on a retreat is the exception, since it is
+what gets the rest away, and songs and chants go on. The switches are `KeptInALostFight`,
+`InstantsKeptInALostFight` and `InstantsKeptFromRecastSeconds` under `Abilities` (0 keeps every instant; 60
+would keep only those with a long timer, such as the instant heals, mezzes and stuns, and let the others go on).
+
+**Quickcast** (since 2026-12-06) is the class ability, not a realm ability, and an 8v8 bot has it as a player of
+its class does: the casters (Wizard, Theurgist, Sorcerer, Cabalist, Runemaster, Spiritmaster, Bonedancer,
+Eldritch, Enchanter, Mentalist, Animist, Bainshee, Sluaghbinder) and none of the healers. The mechanic is the
+game's: the next spell with a cast time takes two seconds, cannot be interrupted and costs twice its power;
+unused, it lapses after three seconds; it is back thirty seconds after its spell. What the bot chooses:
+
+- **When it presses it:** an enemy's blow or spell keeps it from casting, it is in a fight, standing still and
+  able to cast, it has 15% of its power or more, and it did not press it in the last ten seconds. Never to
+  cast faster with nothing on it.
+- **What it spends it on:** damage, a mez, stun or root, a nearsight, an amnesia, a cure or a heal for a
+  friend, and the Theurgist's pet. Not a debuff, a disease, a damage over time, a buff or any other pet: with
+  Quickcast up those wait. (An instant never uses it, in the game as here.)
+- **When it takes it back:** pressed, and then nothing keeps it from casting any more (it ran clear, or its
+  attacker was put to sleep), it presses it again, so its next spell costs what it costs and the thirty
+  seconds are not spent.
+
+The numbers are under `QuickCast` in `pvp-weights.json`: `Enabled`, `AtPowerAbovePercent`, `SpentOn` (the list
+of the game's spell types), `TakenBackWhenFree`, `PressedAgainAfterSeconds`.
+
 No bot buys the realm abilities it does not know how to use: the areas of damage or control
 (Volcanic Pillar, Negative Maelstrom, Rune of Decimation, Thornweed Field, Ichor of the Deep,
 Static Tempest, Wrath of the Champion, Bladedance, Whirling Dervish), the melee ones (Trip,
@@ -379,8 +427,9 @@ such shout in twenty seconds; an order that comes sooner is said once in ordinar
 before, and so is an order you called yourself. And in a roam, with ten or more aiming at your
 eight for a few seconds, they say "TOO MANY! 13 ON OUR 8! CALL IT: KITE OR RETREAT!" (again no
 sooner than 25 seconds later, and not while a call of yours stands): they stay where you are,
-and what to do is yours to call. When half of you or fewer are left, or none of your healers,
-against half again as many, it is "THIS ONE IS LOST! 3 OF US LEFT, 14 OF THEM! RETREAT?" instead
+and what to do is yours to call. When the fight is lost by who is left on each side ("When a fight
+is lost", under Realm abilities; no longer the moment the fourth of you dies), it is
+"THIS ONE IS LOST! 3 OF US LEFT, 14 OF THEM! RETREAT?" instead
 (with `/8v8 lead on` too): they never run by themselves.
 
 In a roam they also tell you what they see, as a group of players does on its way: out of a

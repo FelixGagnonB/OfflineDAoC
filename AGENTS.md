@@ -29,7 +29,7 @@ plan and the progress tracker: read it before bot work, and tick its steps as th
 The 8v8 code lives in `source/server/GameServer/bots/pvp`. For that work the gameplay rules below
 (earned armor, economy, selling) do not apply; the data, deployment and honesty rules do.
 
-The 8v8 work is released as source-only tags `v0.1.x` (the newest is `v0.1.20`, 2026-12-06) and
+The 8v8 work is released as source-only tags `v0.1.x` (the newest is `v0.1.21`, 2026-12-06) and
 installed on the owner's game in `D:\OfflineDAoC`; `D:\OfflineDAoC-scrim` is the copy for trying
 builds. [docs/PVP-8V8-HANDOVER.md](docs/PVP-8V8-HANDOVER.md) has the commands for all of it.
 

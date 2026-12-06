@@ -106,20 +106,18 @@ namespace DOL.GS
         public int CoverNotWithin { get; set; } = 600;
 
         /// <summary>
-        /// Breaking off. A group has lost when this share of its members or fewer are alive, or
-        /// none of its healers is, and the enemies it knows are this many to a hundred of its
-        /// side. It then leaves: everybody runs, nobody fights. 0 turns it off. (Its last two
-        /// against three times their number stand and fight: PvpPositionWeights.LastStand.)
-        /// </summary>
-        public int BreaksOffAtAlivePercent { get; set; } = 50;
-        public int BreaksOffAgainstPercent { get; set; } = 150;
-        /// <summary>
-        /// In this many fights of a hundred that it loses; in the others it fights to its last.
+        /// Breaking off. A group that has lost (bots/pvp/PvpLost.cs, by who is left on each side;
+        /// until 2026-12-06 half of it or fewer alive, or none of its healers, against half again
+        /// its number) leaves: everybody runs, nobody fights. (Its last two against three times
+        /// their number stand and fight: PvpPositionWeights.LastStand.)
+        /// <para>
+        /// In this many fights of a hundred that it loses; in the others it fights to its last. 0 turns it off.
         /// Drawn once for a fight. The first evening every group broke off that could (2026-11-24,
         /// 36 teams, 14 minutes): sixteen did, thirteen got away, and four teams were wiped where
         /// eighteen to twenty-two had been in the evenings before. A wipe is what a guild's
         /// record, its grudge and its logging off are counted in, and what the owner was told:
         /// "you would sometimes see a beaten group turn and run".
+        /// </para>
         /// </summary>
         public int BreaksOffChancePercent { get; set; } = 35;
         /// <summary>It runs for a point this far off, picked anew this often.</summary>
@@ -252,18 +250,15 @@ namespace DOL.GS
         }
 
         /// <summary>
-        /// True for a group that has lost and leaves (<see cref="PvpKiteWeights.BreaksOffAtAlivePercent"/>).
+        /// True for a group that has lost and leaves (<see cref="PvpKiteWeights.BreaksOffChancePercent"/>).
         /// The owner, 2026-11-24, asked what breaking off meant; told that the bots never do it
         /// (the last four of an elite eight had fought sixteen for a hundred seconds until all
         /// were dead), agreed to it with the rest of the plan.
         /// </summary>
-        /// <param name="ownSide">Its living members and those of its realm fighting beside it.</param>
-        /// <param name="enemiesAlive">The living enemies it knows.</param>
+        /// <param name="lost">Its fight is lost (<see cref="PvpLost.Is"/>).</param>
         /// <param name="draw">The fight's number from 0 to 99 (<see cref="PvpKiteWeights.BreaksOffChancePercent"/>).</param>
-        public static bool BreaksOff(int alive, int members, int healersAlive, int healers, int ownSide, int enemiesAlive, PvpKiteWeights weights, int draw = 0) =>
-            weights.Enabled && weights.BreaksOffAtAlivePercent > 0 && alive > 0 && draw < weights.BreaksOffChancePercent &&
-            (alive * 100 <= members * weights.BreaksOffAtAlivePercent || healers > 0 && healersAlive == 0 && alive < members) &&
-            enemiesAlive * 100 >= Math.Max(1, ownSide) * weights.BreaksOffAgainstPercent;
+        public static bool BreaksOff(bool lost, PvpKiteWeights weights, int draw = 0) =>
+            weights.Enabled && lost && draw < weights.BreaksOffChancePercent;
 
         /// <summary>
         /// The way a group that has broken off runs. Once it runs it keeps its way: the first

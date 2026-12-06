@@ -61,7 +61,9 @@ namespace DOL.GS.Spells
 		private long _calculatedCastTime;
 		private long _puslingSpellLastEndOfCastMessage;
 
-		public bool IsQuickCasting => Caster is not GameBot && _quickcast != null;
+		// An 8v8 bot quick casts as a player does (bots/pvp/PvpQuickCast.cs); no other bot ever does.
+		private static bool MayQuickCast(GameLiving caster) => caster is not GameBot || GameBot.UsesPlayerRules(caster);
+		public bool IsQuickCasting => _quickcast != null && MayQuickCast(Caster);
 		public long CastStartTick => _castStartTick;
 		public bool StartReuseTimer => m_startReuseTimer;
 
@@ -484,7 +486,7 @@ namespace DOL.GS.Spells
 			}
 
 			CancelFocusSpells();
-			_quickcast = m_caster is GameBot ? null :
+			_quickcast = !MayQuickCast(m_caster) ? null :
 				EffectListService.GetAbilityEffectOnTarget(m_caster, eEffect.QuickCast) as QuickCastECSGameEffect;
 
 			if (IsQuickCasting)
@@ -598,7 +600,8 @@ namespace DOL.GS.Spells
 							return false;
 						}
 					}
-					else
+					// (Any other caster waits, but for an 8v8 bot that has pressed Quickcast.)
+					else if (!IsQuickCasting)
 						return false;
 				}
 			}
@@ -1441,6 +1444,12 @@ namespace DOL.GS.Spells
 					playerCaster.DisableSkill(SkillBase.GetAbility(Abilities.Quickcast), QuickCastAbilityHandler.DISABLE_DURATION);
 					_quickcast.Cancel(false);
 				}
+			}
+			// An 8v8 bot: the same thirty seconds, kept where its own rule reads them (bots/pvp/PvpQuickCast.cs).
+			else if (IsQuickCasting && Spell.CastTime > 0)
+			{
+				m_caster.TempProperties.SetProperty(GamePlayer.QUICK_CAST_CHANGE_TICK, m_caster.CurrentRegion.Time);
+				_quickcast.Cancel(false);
 			}
 
 			if (m_ability != null)

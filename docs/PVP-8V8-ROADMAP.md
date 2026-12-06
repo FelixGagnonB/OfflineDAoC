@@ -5,7 +5,33 @@ companion bots roaming until they meet and fight an enemy group of eight bots. W
 vs 8 bots first, with every fight recorded and analyzed, and the human joins once the bots are worth
 fighting.
 
-Written 2026-11-16 from a code assessment. Nothing in it has been built yet.
+Written 2026-11-16 from a code assessment, when nothing in it had been built.
+
+## What is open (read 2026-12-06)
+
+On 2026-12-06 every unticked box was read against the later entries of this file and against the
+code. A box whose work had been done under another step was ticked, with a "Closed 2026-12-06"
+line that names the step. The boxes below stayed open, each with a "Read 2026-12-06" line saying
+what is left. Nothing was built or run for this; it is a reading.
+
+The owner went through the list the same day; the words are under each step.
+
+| Step | What is left | The owner, 2026-12-06 |
+|---|---|---|
+| M4.4 | Built and installed that day (M13.80, `v0.1.21`): Quickcast for 8v8 bots. Not built: Protect, which only moves a monster's hate on this server and does nothing in an 8v8 fight; Intercept, which no bot uses | "We need to add quickcast to bots/companion. Protect should also work." |
+| M8.3 (ticked) | Built and installed that day (M13.80, `v0.1.21`): a group whose fight is lost keeps its active realm abilities and its instants; lost is weighed by who is left on each side. The owner, shown the cases: "This all looks good" | "That should be added too." Of the first build's count: "It's more subtle than this, based on classes remaining vs which classes and how many." |
+
+Closed on the owner's word that day: **M13.44** ("I think we can ignore"), **M11.4** and
+**M13.72** (the population and the line-ups: "We already somewhat handle that"), **M8.5** ("we
+can close M8.5"), **M13.66** ("Let's delete all that and close this point"; the tool is
+deleted), **M4.1** and **M4.5** ("We can close it"), **M12.4** ("I think it's done, by definition
+of each zone rules (8v8 zones = no adding, non-8v8 zones = adding)") and **M13.65** (keeping the
+recordings: "That's required if the Herald project needs all logs to keep track"; it does not,
+it keeps its own slim copies).
+
+Parked on the owner's word, unticked and not work in progress: **M10.4** (tuning rounds, the three
+levels, realm balance; 2026-11-22), **M9.6** (the new client; 2026-11-22) and **M5.4** (its rest
+went with M6.4, closed as it stands on 2026-11-19).
 
 ## Order of work (owner, 2026-11-16)
 
@@ -1321,18 +1347,56 @@ and critical chances: cloth 50 and 0%, studded 19%, chain 27%, plate 34%, 10% me
 all and 10% spell critical for list casters. Still open: casts accepted and never begun (24 for
 the Sorcerer in this run), cause not found.
 
-- [ ] **M4.1** (L) Parity audit. `GameBot` is an NPC type, so compare a bot with a player of the
+- [x] **M4.1** (L) *Closed 2026-12-06 on the owner's word ("We can close it"), with M4.5. The parity tests of the "done when" were not written; the differences still standing are listed below, each to be read in the code and counted in a recording when it is suspected in a fight, as the Savage's blows were.*
+  Parity audit. `GameBot` is an NPC type, so compare a bot with a player of the
   same class, spec and gear: to-hit, defence, damage, resists, criticals, spell variance, control
   durations and immunity timers. Fix every difference. *Done when* parity unit tests pass.
-- [ ] **M4.2** (M) Sight that respects terrain: a height check so hills block sight, used for both
+  *Read 2026-12-06, still open.* The audit and its fixes are of 2026-11-17 (above). Of what it
+  found and left, settled since: sprint (2026-11-19 and 20), an instant during a cast (M6.4),
+  Guard (M6.3), sight for a cast (M13.20); a raised bot without sickness was left as it is by
+  the owner on 2026-12-06. Standing, as far as this file says: melee reach, Quickcast (M4.4),
+  shared recast timers, the fast rest of player-led bots, Savage multi-target styles, shield
+  styles swinging the main-hand weapon, no facing check on a swing, the live database's server
+  properties not read. The parity unit tests of the "done when" do not exist as a set: a search
+  of the tests by name found the defence formulas (`UT_BotPlayerDefense`) and nothing that
+  compares a bot with a player over the whole list.
+  *The owner, 2026-12-06:* "I am not sure how I can evaluate/check that. I assume the savage can
+  quad-hits bots / human ?" It can. Read: a bot takes the player's way through
+  `AttackComponent.CalculateLeftHandSwingCount` (two, three or four blows from its Hand to Hand
+  spec; who is hit plays no part). Counted in the twelve recordings of the play install from
+  2026-12-02 to 2026-12-06 (144 Savage bots; a swing is one Savage's melee rows of one moment,
+  misses included): on bots 7,831 swings, 29.8% of two blows, 11.6% of three, 3.0% of four; on
+  the owner's characters 99 swings, 33%, 11% and 3% (33, 11 and 3 swings). This is not the
+  "Savage multi-target styles" of the audit's list, which was not looked at.
+- [x] **M4.2** (M) Sight that respects terrain: a height check so hills block sight, used for both
   casting and spotting.
   *Half done 2026-11-20: spotting (`PvpSight.cs`, weight `SightOverGround`). Casting is not
   checked against the ground.*
-- [ ] **M4.3** (S) Bot-vs-bot casts go through a sight check in the engine.
+  *Closed 2026-12-06: the other half is M13.20 (2026-11-25): a cast, a heal and a cure are checked against the ground too (`PvpSight.ClearForACast`). Not covered, as M13.20 says: trees and tents, and a spell begun in sight that lands on one gone behind the hill.*
+- [x] **M4.3** (S) Bot-vs-bot casts go through a sight check in the engine.
+  *Closed 2026-12-06: done by M13.20, in the bot's own choice and not in the engine: before it casts on a bot, an 8v8 bot asks the navmesh and the ground (`BotBrain.PvpRotation.cs`, `PvpSight.ClearForACast`). A bot's spell on a player is checked by that player's client, as before.*
 - [ ] **M4.4** (L) Missing mechanics made usable by bots, each with a test that triggers it: Guard,
   Intercept, Protect, positional and reactive styles, slam, sprint, Quickcast, and the Old
   Frontiers active realm abilities, Speed of Sound included.
-- [ ] **M4.5** (M) Interrupt parity: bots interrupt and are interrupted exactly as players are.
+  *Read 2026-12-06, still open.* There: Guard and the Slam (M6.3), sprint (2026-11-19 and 20,
+  M7.2), positional styles (allowed, `PvpStylePolicy`; M7.3), the active realm abilities and
+  Speed of Sound (M1.5). Left: **Quickcast** (`GameBot` still ends the effect for every kind of
+  bot; the owner asked for it on 2026-11-19) and the **Intercept and Protect abilities**, which
+  nothing in `bots/pvp` uses (the squad's "intercept" is a shield fighter going to meet a
+  fighter, not the ability). Reactive styles and "each with a test" were not checked.
+  *The owner, 2026-12-06:* "We need to implement this feature". Read that day, not built: the
+  ability's handler takes a player (`QuickCastAbilityHandler`: not while casting, not in attack
+  mode, thirty seconds between two), and the spell handler leaves it out for every bot
+  (`SpellHandler.IsQuickCasting`: "Caster is not GameBot").
+  *Later that day:* "We need to add quickcast to bots/companion. Protect should also work." Quickcast is built
+  (M13.80, `v0.1.21`). Protect is not: it only moves a monster's hate (M13.80); the owner, told so, let it stand.
+  The box stays open for Intercept only, which nobody has asked for.
+- [x] **M4.5** (M) *Closed 2026-12-06 on the owner's word ("We can close it"), with M4.1; not checked further.*
+  Interrupt parity: bots interrupt and are interrupted exactly as players are.
+  *Read 2026-12-06, still open.* From the audit of 2026-11-17: an interrupt lasts as long as on
+  a player, a bot cannot cast for three seconds after its own swing, a damage-over-time spell
+  interrupts once. No test or count in a recording shows the two sides to be the same, and it
+  was not read again on 2026-12-06.
 - [x] **M4.6** (S) Run a new baseline, since these fixes change the numbers.
   *Closed 2026-11-30: Superseded: there is no baseline against the old brain (see 'Measuring progress'); the gate's baseline of M10.3 replaces it.*
 
@@ -1418,6 +1482,9 @@ next piece is a priority list per role (M6.4): mez and stun for Control, pets fo
   `IsPvpSpellOfKind`) and each class's leanings are data (`PvpWeights.ClassBase`). Styles and
   abilities are not tagged, and the old brain's class switches still decide for fighters. The
   rest is done with M6.4, when fighters get a scored choice and need it.
+  *Read 2026-12-06: parked, not ticked.* M6.4 was closed as it stands by the owner on 2026-11-19
+  ("Let's close and accept current behavior/status"), with the fighters' styles left on the old
+  routine and parked under M10. The table of styles and abilities was not built.
 - [x] **M5.5** (M) Kill-target calling: one target per group, chosen by how killable it is, with
   rules for when to swap. `PvpKillTarget`; the call is recorded (line type `call`).
 - [x] **M5.6** (M) Heal assignment across the group's healers, on top of the existing triage, so
@@ -2338,7 +2405,7 @@ with the remaining milestone work"): the two distance targets are met or within 
 
 ## M8. Group tactics and adaptation
 
-*Status note, 2026-11-30: the boxes below are stale. The squad brain already makes the calls (push, extend, regroup, hold, retreat, assist) and estimates the fight, so M8.1 and M8.2 are built; M8.3 (Speed of Sound on retreat fixed, M13.71) and M8.5 are not.*
+*Status note, 2026-12-06 (first written 2026-11-30): M8.1, M8.2 and M8.4 are built and closed below; M8.5 was closed on the owner's word; M8.3 is open.*
 
 - [x] **M8.1** (M) Fight-state estimate: winning, even or losing, from numbers alive, health,
   power, control and cooldowns on both sides.
@@ -2346,15 +2413,34 @@ with the remaining milestone work"): the two distance targets are met or within 
 - [x] **M8.2** (L) Group calls: push, hold, retreat with Speed of Sound, regroup, resurrect and
   rebuff, turn on enemies who overextend.
   *Closed 2026-11-30: Push, extend, regroup, hold, retreat and assist are the group's own calls and the owner's `/8v8 call`s (assist tried 2026-11-30); Speed of Sound on retreat is conditional since M13.71. Offensive-ability timing stays in M8.3.*
-- [ ] **M8.3** (M) Cooldown timing: Purge held for the mez that matters, defensive abilities under
+- [x] **M8.3** (M) *Closed 2026-12-06: what the owner asked of it that day is built (M13.80: a group whose fight is lost keeps its active realm abilities and its instants; `v0.1.21`). Never built and no longer asked for: offensive abilities timed with the burst.*
+  Cooldown timing: Purge held for the mez that matters, defensive abilities under
   focus, offensive abilities with the burst.
-- [ ] **M8.4** (M) Roaming: scouting, choosing to engage or avoid, choosing the approach (charge,
+  *Read 2026-12-06, still open.* There: Purge by score (2026-11-17) and held back by the bad
+  kind (M12.9); an ability for the whole group used by one member at a time (M12.8); Speed of
+  Sound to get in, to get away, on a called retreat and for members held by the legs (M1.5,
+  M13.33, M13.71); one rule for each of the other active abilities (M1.5). Left: offensive
+  abilities with the burst, and the abilities the owner saw used badly on 2026-11-30 (M13.72:
+  look in recordings first).
+  *The owner, 2026-12-06:* "I guess we could make sure, when a bit is losing (like 3 vs 8)
+  there's no reason to use active realm abilities or any instant spells." Read that day, not
+  built and not counted: the ability rules are told how many of the group and of the enemy are
+  alive (`PvpRealmAbilityView.MembersAlive`, `EnemiesAlive`), and only Speed of Sound looks at
+  it (not on a retreat with fewer than four alive, `SpeedOfSoundRetreatMinAlive`). A group of
+  bots that has lost runs (`PvpKite.BreaksOff`, M12.5); the player's own group does not break
+  off by itself. First to do: count in the recordings what is pressed by a group that far down.
+- [x] **M8.4** (M) Roaming: scouting, choosing to engage or avoid, choosing the approach (charge,
   open from range, wait at a chokepoint).
-- [ ] **M8.5** (M) Plans per opponent: against a caster group, against a melee group, against each
+  *Closed 2026-12-06: built 2026-11-20 (a roam between nine points of the basin, sight over the ground and by facing) and what the owner plays since M11: teams roam the frontier's zones (M11.8), a team sees a group coming for it (M12.4), a beaten group breaks off (M12.5), and the elite kind keeps to quiet ground and leaves a fight a second group comes into (M12.6). Not built: a chosen approach (charge, open from range, wait at a chokepoint); it is kept under M8.5.*
+- [x] **M8.5** (M) Plans per opponent: against a caster group, against a melee group, against each
   realm's control.
+  *Read 2026-12-06, still open,* and with it the chosen approach left from M8.4. Parked when M8
+  was closed on 2026-11-20 (see M10), and named again in M13.72.
+  *Closed 2026-12-06 on the owner's word: "Companion bots already make call (etend, push, engage) by themselves. I assume the bots does that too. In that case, we can close M8.5". They do: every group runs the same squad brain, and in the recording of 2026-12-02 15:37 the squad rows of the teams other than the owner's read Engage 4,999 times, Extend 940, Push 585 and Regroup 9. A plan by the kind of opponent and a chosen approach are not built and no longer asked for.*
 
 **Exit check:** meets definition-of-done point 1 (90% against the original baseline); alternate
-groups play correctly as well.
+groups play correctly as well. *(The 90% test was replaced on 2026-11-16: see "Measuring
+progress".)*
 
 ## M9. The owner's group
 
@@ -2424,10 +2510,11 @@ In order:
    bot (what a brain decides stays empty) and is the named actor of its hits, casts and death.
    Three bots-against-bots recordings after the change hold the same rows as before. Whether
    the referee and `pvp_replay.py` read a session cleanly waits for the first real one.
-6. [ ] The roaming start for both sides (M8.4): who sees whom first depends on where a group
+6. [x] The roaming start for both sides (M8.4): who sees whom first depends on where a group
    is facing. *Built 2026-11-20 (roam between nine points, sight over the ground, sight by
    facing); the roam and the ground seen in recorded matches, the facing not: see "The night of
    2026-11-19 to 20" near the top.*
+   *Closed 2026-12-06: every team roams since M11 and the owner plays those evenings. Sight by facing was never counted in a recording.*
    *Progress 2026-11-19, from the owner's first evening of play* (ten sessions as a Cleric
    and a Hibernian healer; "it's fun tho", "I think the bots are mathematically good"). Facing
    is still not in it; what changed is the shape of a group off the fight (`PvpFormation.cs`):
@@ -2464,7 +2551,8 @@ In order:
      Cabalist in 42% (129 s); every other build in under a third. The Theurgist spends it on
      pets, 17 a fight at 12% of its power each. Not acted on: what a group does about power
      (pace, potions, who keeps a reserve) is the owner's to say.
-7. [ ] Calls (M9.2, M9.3).
+7. [x] Calls (M9.2, M9.3).
+   *Closed 2026-12-06: both are built and ticked below. The owner, in a client, 2026-11-22: "The mez and purge in /g chat also works"; `/8v8 call assist` tried by the owner on 2026-11-30 (M8.2).*
 
 - [x] **M9.1** (M) A lasting companion roster built around the owner's class, earning realm points
   with the owner.
@@ -3161,8 +3249,9 @@ That is one measurement of one size: what 24 or 36 teams cost is M11.2.
       (`source/tools/pvp_prime.py`) still measures a follower's distance to the pack's first
       head, not to the team it walks behind.
   *Closed 2026-11-30: The owner, 2026-11-30: it works, maps rotate as he quits and rejoins; the legs through water were reworked (M13.71).*
-- [ ] **M11.4** (M) The evening: a pool larger than who is out, teams that log on and off, a
+- [x] **M11.4** (M) The evening: a pool larger than who is out, teams that log on and off, a
   population that rises, peaks and thins.
+  *Closed 2026-12-06 on the owner's word: "We already somewhat handle that in the 8v8 zone by guild logging off and another replacing it. We also added bench feature with more bots per guild" (M13.76). The number of teams out stays what it was: a rise and a thinning is not built and no longer asked for.*
   *Built 2026-11-22:* a guild comes out when its time has come (M11.1); it logs off when it has
   been wiped three times, or when its time is up (25 to 50 minutes from its coming out) at its
   next wipe or on the road with nobody about; another guild of its realm that has not been out
@@ -3410,7 +3499,17 @@ The plan the owner agreed to that day ("Let's proceed and test with bots first")
       dead meanwhile where there had been one to nine in 13 to 30; a second falling back dealt
       86 and took 192, against 49 and 217 standing with too many on it; healers and casters cast
       25% of the time against 16 to 17, and walked 35% against 46 to 49.
-- [ ] **M12.4** (S) Reading the situation. *Part built 2026-11-24, bots only.*
+- [x] **M12.4** (S) *Closed 2026-12-06 on the owner's word: "I misread this point. I think it's done, by definition of each zone rules (8v8 zones = no adding, non-8v8 zones = adding)". Not built and no longer asked for: what a group makes of a second group it sees coming beyond counting it, and a kill target that is healed faster than it is hurt.*
+  Reading the situation. *Part built 2026-11-24, bots only.*
+  *The owner, 2026-12-06:* "We have to think about the 8v8 map (there should be no adding) and
+  the non-8v8 maps, where group can add." As the code stands that day (`PvpRoam.cs`): in the 8v8
+  zone, and in the clean zones of an evening (`CleanZonesHaveNoAdds`), no group of bots joins a
+  fight that is on, whatever its kind; a group picks one enemy group, which is then nobody
+  else's; a group that has just fought is left to rest by the kinds that play it so. In the
+  other zones a guild adds by its kind's chance. The player's own group is held to none of it:
+  its companions go for what the player attacks or calls. Carried here from M13.44: in a zone
+  where nobody adds (Yggdra Forest, 2026-11-26) a group that had drawn "waits for it to end"
+  was in that fight 17 seconds later; not looked into.
   - A group with too many on it raises nobody: the raised come back hurt and without their
     buffs (the Cleric and the Cabalist of the eight that lost to sixteen on 2026-11-23 were
     raised and died again).
@@ -4294,6 +4393,70 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.80** (M) Quickcast for 8v8 bots, and a fight that is lost (2026-12-06; branch
+  `quickcast-protect-lost-fights`; `v0.1.21`). *Automated only: unit tests and three bot evenings on the scrim copy.
+  Nobody has seen it in a client; the "THIS ONE IS LOST!" call of a player's group under the new measure rests on
+  the unit tests, since no evening of bots has a player in it.* On the play install since 2026-12-06 08:57 (backup
+  `scrim-20261206-085736`, which puts `v0.1.20` back) and released, on the owner's "This all looks good. We can
+  push/merge/release and deploy" to the counts and the five open points (the weights, two groups, nearsight,
+  Protect, the install).
+  The owner, 2026-12-06: "M4.4: We need to add quickcast to bots/companion. Protect should also work. M8.3: That
+  should be added too."
+  - **Quickcast** (`bots/pvp/PvpQuickCast.cs`). The ability and what it does are the game's
+    (`QuickCastAbilityHandler`, `SpellHandler`, `GameLiving.CalculateCastingTime`): two seconds, not interrupted,
+    twice the power, gone after three seconds unused, back thirty seconds after its spell. The spell handler left
+    it out for every bot; it now lets an 8v8 bot through (`SpellHandler.MayQuickCast`), and no other kind of bot.
+    The classes are the game's (`CharacterQuickcastUserCareer`): the twelve casters and the Sluaghbinder, no healer.
+    - Pressed when an enemy's blow or spell keeps the bot from casting, in a fight, standing and able to cast,
+      with 15% of its power, and not within ten seconds of the last press.
+    - The owner, the same day, told that it went on whatever the bot cast next: "Quickcast should not be use for
+      instant debuff or castable debuff." Spent on damage, a mez, stun or root, a nearsight, an amnesia, a cure or
+      a heal, and the Theurgist's pet (`PvpQuickCastWeights.SpentOn`); any other spell with a cast time waits
+      while it is up. An instant never used it: the game spends it on a spell with a cast time only.
+      *Nearsight was kept on the list by the assistant and put to the owner, who let it stand.*
+    - The owner: "If the bot press quickcast, then run to gain space, will it press it again to cancel the
+      quickcast?" It did not; it now does, once nothing keeps it from casting (`TakenBackWhenFree`). Not pressed
+      on the move either.
+    - Read in the last evening (`20261206-134247`, 36 teams, 18 fights): 125 presses by eleven classes; 65 spells
+      finished in two seconds (direct damage 31, lifedrain 14, nearsight 9, the Theurgist's pet 4, mez 3, heal 2,
+      stun 1, amnesia 1; no debuff, disease or other pet, where the first evening had 8 diseases and a resistance
+      debuff); 21 refused by the game, 14 of them at the end of the two seconds (range, sight or a target that
+      is gone: 20% of the spells begun, where 9% of all spells are; not looked into); 16 taken back; 10 ran out
+      unused (29 of 122 in the first evening, before "not on the move"); 7 dropped by the caster; 6 others.
+  - **Protect: not built.** On this server it moves a monster's hate from the protected member to the protector
+    and does nothing else (`ProtectECSGameEffect`; read in `StandardMobBrain` and in the bots' aggro), as in the
+    game; a group of bots attacks the called target, so in an 8v8 fight it changes nothing for a bot or for a
+    player. Put to the owner, who let it stand ("This all looks good"). Intercept is used by no bot.
+  - **A lost fight** (`bots/pvp/PvpLost.cs`). The first build counted: half the group or fewer alive against twice
+    its number. The owner: "I am not sure to like this 'half group dead = we lost' thing. My companion bots also
+    calls that he second we have 4 death. It's more subtle than this, based on classes remaining vs which classes
+    and how many." Each side is now weighed by who is left: a Cleric, Druid or Healer 2, a Shaman, Friar, Warden
+    or Bard 1.5, anybody else 1; a group with somebody dead has lost when the enemy weighs twice its side (its
+    realm beside it counted in), or when only healers are left of it against more enemies. Against a whole eight
+    with two healers: four with both healers fight on, four with one have lost, five with none have lost, three
+    have lost. One measure (`PvpSquad.Lost`, in the recording's squad rows as `lost`) for three things: the
+    break-off of a group of bots (`PvpKite.BreaksOff`, still in 35 fights of a hundred), the call of a player's
+    group, and the timers below. *The weights are the assistant's first setting, from the owner's words and
+    the count below; shown to the owner as a table of cases:* "This all looks good."
+    - Counted first, twelve evenings of the play install from 2026-12-02: 37,337 samples of a group in a fight
+      (one every five seconds), 16,117 of them with a member dead. A group of bots with losses is wiped two
+      times in three whatever is left, and no weighting of the classes told the outcome better than a count
+      (nine tried). What shows: four left against seven or eight are wiped in 90% of samples with no main
+      healer, 89% with one, 71% with both; three or four against three to five are wiped in 39% when those have
+      no main healer and 63% when they have one; healers alone, 90%. Against one enemy group the new measure says
+      lost in 2,550 samples where the old said it in 3,121. Against more than one group it says it from the first
+      death (seven against sixteen), which the old did not: put to the owner, who let it stand.
+    - **What a lost group keeps** (`PvpRealmAbilityWeights.KeptInALostFight`, `InstantsKeptInALostFight`): every
+      active realm ability but Speed of Sound on a retreat, and every instant spell but songs and chants. The
+      owner, earlier that day: "when a bit is losing (like 3 vs 8) there's no reason to use active realm abilities
+      or any instant spells." Before, in the same twelve evenings and by the old count: 188 of 5,179 abilities
+      pressed in a fight were pressed by a group that far down (Purge 90, Avoid Pain 33, The Empty Mind 29) and
+      1,513 of 52,637 instants.
+    - Read in the last evening, by the squad's own word: lost in 308 of 2,655 team rows in a fight; 0 of 96
+      abilities pressed when lost; 31 of 1,054 instants, every one a Paladin's chant. One break-off (two and none
+      in the two evenings of the same morning before the change).
+  - Build without errors; 4,002 unit tests pass (15 new tests: the press, what it is spent on, taking it back,
+    the measure by cases, the timers). `scrim_test.py` passed three times (no failed ticks, abilities or faults).
 - [x] **M13.79** (S) Races the classes can be, and the 30 creation points (2026-12-06; branch `bot-races-valid`,
   PR #33; `v0.1.20`). *Automated only; nobody has looked at these bots in a client.* On the play install since
   2026-12-06 07:08 (backup `scrim-20261206-070827`, which puts `v0.1.19` back) and released, on the owner's "Sure,
@@ -4323,9 +4486,11 @@ kept; a way for a dead player to tell the group "just die".
       the two runs) and no melee class does. Dexterity is not in the recording; the same spells are begun with a
       cast time about 4% shorter (Patch of Ivy 1,683 to 1,620 ms, Plague Spores 1,984 to 1,910, Obsidian Strike
       1,577 to 1,512). Strength is not in the recording and was not read from hits: it rests on the unit tests.
-- [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
+- [x] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
-- [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
+  *Closed 2026-12-06 on the owner's word.* The population and the line-ups: "We already somewhat handle that in the 8v8 zone by guild logging off and another replacing it. We also added bench feature with more bots per guild" (M13.76). The abilities go on under M8.3, with the owner's rule of that day for a group that is losing.
+- [x] **M13.66** (S) *Closed 2026-12-06 and the tool deleted (`source/tools/pvp_humanlike.py`; it is in Git's history from PR #23), on the owner's word: "We never really did anything about this", and to the suggestion to drop it, "I agree. Let's delete all that and close this point". Its numbers were never checked by hand and nothing was changed from them.*
+  A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
   2026-11-29 and merged (PR #23); first run 2026-11-30 on 8 of the play install's 34 recordings; read-only;
   the numbers are not checked by hand yet and nothing in the bots depends on them.* It reads roam
   recordings and compares the tiers (Bad to Elite) on three behaviours that tell a human group from a machine
@@ -4339,7 +4504,8 @@ kept; a way for a dead player to tell the group "just die".
   (ratio 0.88 to 1.0), where a human group leaves when behind. Not done: check the three measures against a
   recording by hand; run it on more recordings (Sharp and Elite have almost none); collect human play to compare
   with (the script's docstring promises it); decide what, if anything, to change in the tiers from it.
-- [ ] **M13.65** (S) The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
+- [x] **M13.65** (S) *Closed 2026-12-06. The owner, of keeping the recordings: "That's required if the Herald project needs all logs to keep track". It does not: it keeps its own slim copy of each recording and builds every page from those (`herald/ingest.py`: "A recording that is gone is still in the index when its slim copy is; the index can be rebuilt from the slim copies alone"). So nothing has to be built; the folder to keep safe is `C:\Workspace\daoc-herald\state\events`, and full recordings can be deleted by hand as the handover page says.*
+  The Herald: a web report over the recordings, in its own project. *Built 2026-11-29 as
   `C:\Workspace\daoc-herald` (not in this repository); run locally on the 30 recordings of the play install, its
   tests pass (6); the Docker image has not been built or run (the owner was playing). Since 2026-12-06 it is on
   GitHub, private, `FelixGagnonB/offlinedaoc-herald`, release `v0.1.0`: one commit of the folder as it stood, its
@@ -4355,6 +4521,14 @@ kept; a way for a dead player to tell the group "just die".
   points, fights and wipes equal a recording's own `end` summary for all 36 teams of one session. It never
   writes to the install; `docker-compose.yml` mounts the recordings and `pvp-rosters.json` read-only.
   `source/tools/pvp_herald.py` (one static page) was superseded by it and is gone.
+  *Corrected 2026-12-06: the Docker image is built and running; the two "not built or run" above were wrong.* The
+  owner: "I think I built it? But we need to make sure it can use the play server logs, refresh, and think about a
+  way to keep the logs as they group in the play server." Looked at that day, changing nothing: the container
+  `daoc-herald` was made on 2026-12-01 and has been up since, on port 8080 (the page answers); it mounts
+  `D:\OfflineDAoC\runtime\server\logs\roams` and `pvp-rosters.json` read-only and looks for new or grown recordings
+  every 600 seconds; the evening that ended at 06:09 on 2026-12-06 (531 MB) had its slim copy at 06:15; all 59
+  recordings of the play install (13 GB) have one. The code in the folder is not newer than the container.
+  *Left:* a way to keep the recordings as they grow. Nothing deletes or packs them today (see the handover page).
 - [x] **M13.64** (S) One guild for all of a player's characters. *Built 2026-11-29; unit tests pass (8 of the
   roster and command tests, the full set 3,593); the owner tried the guild part in a game on 2026-11-30 and it worked.* The owner: "If I create a druid,
   I will have to create a new guild and there will be 7 new companion bots. It would be great if instead, it
@@ -4724,7 +4898,8 @@ kept; a way for a dead player to tell the group "just die".
   minutes: four rests for timers alone (two after a fight with its lowest member at 100%, two stops on the road),
   beside 57 for somebody low; 31 bots of 8 teams cast 49 timers again, with 289 to 592 seconds left of them, none
   the same one twice. Whether a timer still ran out in a fight was not counted.
-- [ ] **M13.44** (S) Found in the evenings of 2026-11-26, not looked into. (1) A group that never left its start: in
+- [x] **M13.44** (S) *Closed 2026-12-06 on the owner's word, none of it looked into: "I think we can ignore". Point (2) is carried to M12.4.*
+  Found in the evenings of 2026-11-26, not looked into. (1) A group that never left its start: in
   the evening of 14 minutes (Jamtland, a Hibernian group) an Eldritch stood on the spot it had come into the world
   on for nine minutes, not held, not casting, on ground it could leave (`PvpTrapped` did not move it), and its
   Bard waited for it 890 units off for as long ("DriverWaits"). Not seen in the evening of 25 minutes, nor in the
@@ -5346,6 +5521,10 @@ kept; a way for a dead player to tell the group "just die".
 
 Targets are first guesses and will be reset once the M3 baseline exists.
 
+*Read 2026-12-06: never filled in, and not kept.* The baseline it was to be set against was given
+up on 2026-11-16 ("Measuring progress"); progress is read from what the recordings show and from
+the owner's evenings, not from this table.
+
 | Metric | What it shows | Baseline (M3) | Target | Current |
 |---|---|---|---|---|
 | Win rate against the baseline AI, mirrored | Overall strength | 50% by definition | 90% or more | |
@@ -5362,11 +5541,18 @@ Targets are first guesses and will be reset once the M3 baseline exists.
 
 ## Open questions
 
+*Read 2026-12-06.* Still open: the Sluaghbinder, and quick cast. The others were answered by
+later work; each has a line saying where.
+
 - **Match throughput:** time cannot be accelerated. If parallel arenas (M2.5) are not enough,
   adding a time scale to the game loop is the fallback, and it touches a lot of code.
+  *Not needed since: an evening of bots runs up to 36 teams at once (M11.2).*
 - **Template generator:** how much of the existing item generator can be reused is unchecked.
+  *Answered: the template generator is built (M1.3).*
 - **Battlegrounds and other zones:** only the Old Frontier zones have navmeshes. A second arena
   outside them would need a mesh built.
+  *Out of date: evenings run in the frontier's other zones (M11.3, M11.8), and the owner has
+  fought in Thidranki (M13.20) and on Agramon (M13.47).*
 - **Sluaghbinder:** left out of the meta groups unless the owner wants it in.
 - **How a fight starts (owner, 2026-11-19):** the scrims' opening "is not what a real 8v8 fight
   would look like". Today the groups stand 6,000 units apart, buff, and run straight at each
@@ -5387,19 +5573,28 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   So: no single scripted answer. The opening is to be varied (who sees whom first and from
   which side), each answer is one more scored choice, and realm abilities are sometimes down
   at the start of a match. Not built yet.
+  *Built since, in part (read 2026-12-06):* groups roam and meet by sight over the ground and by
+  facing (M8.4, M11), and in a real evening no timer is reset, so realm abilities are sometimes
+  down (M9.1). Not built: a chosen approach (M8.5).
 - **Realm rank for testing (owner, 2026-11-19):** "testing with no realm abilities might be
   silly." Scrims for watching now run at realm rank 5 (40 points): everyone has Purge, the
   Druids Group Purge, Blademasters, Berserkers and the Savage Charge, and the passives.
   Missing at any rank, because bots cannot use them: Speed of Sound, Mastery of
   Concentration, quick cast. The night's referee figures were all at rank 1.
+  *Out of date since 2026-11-22: bots buy and use Speed of Sound and Mastery of Concentration
+  (M1.5). Quick cast is still missing.*
 - **Speed of Sound (owner, several times):** the Bard, Skald and Minstrel's realm ability; a
   group that is jumped uses it to reposition or to run through, and a group that is kited
   uses it to get in. No bot has it.
+  *Built 2026-11-22 (M1.5): the three classes have it and use it to get in, to get away, on a
+  called retreat (conditional since M13.71) and for members held by the legs (M13.33).*
 - **Quick cast (owner, 2026-11-19):** used by the Eldritch to get its point-blank spell off
   on enemy pets while they hit it. Bots have none: it is switched off for every kind of bot
   (`GameBot`, "Quickcast is explicitly disabled for all bot kinds"), and the ability's handler
   takes a player. To be built for 8v8 bots only.
-- **Races (owner, 2026-11-18, "for later"):** the race of each class needs reworking. Every class
+  *Still open on 2026-12-06 (M4.4): `GameBot` still ends the effect for every kind of bot.*
+- **Races (owner, 2026-11-18, "for later"):** *answered, M13.79 and `v0.1.20`; the account
+  follows.* The race of each class needs reworking. Every class
   has one fixed race (`PvpBuildCatalog.RaceOf`), "so two bots of a build have the same base
   stats". The owner: a Hibernian caster should be a Lurikeen, and an Albion caster a Saracen, not
   an Avalonian.

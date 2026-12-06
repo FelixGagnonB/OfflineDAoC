@@ -40,9 +40,9 @@ namespace DOL.GS
 
         /// <summary>
         /// What a group with a player says when it has lost by the measure a group of bots breaks
-        /// off at (PvpKite.BreaksOff): half of it or fewer alive, or none of its healers, and
-        /// half again as many enemies as its side. It does not run by itself: the retreat is the
-        /// player's call. Said again no sooner than every 25 seconds.
+        /// off at (bots/pvp/PvpLost.cs: who is left on each side, a healer for more than anybody
+        /// else; until 2026-12-06 it was said the second the fourth member died). It does not run
+        /// by itself: the retreat is the player's call. Said again no sooner than every 25 seconds.
         /// </summary>
         public static string Lost(int alive, int enemies) => $"THIS ONE IS LOST! {alive} OF US LEFT, {enemies} OF THEM! RETREAT?";
 

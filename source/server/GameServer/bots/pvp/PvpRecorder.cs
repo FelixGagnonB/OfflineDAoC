@@ -500,6 +500,8 @@ namespace DOL.GS
                         // The kite (bots/pvp/PvpKite.cs): its side, the enemies that aim at it, and the legs it has gone back.
                         side = squad.OwnSide, on = squad.OnIt, kite = squad.Kiting, legs = squad.KiteLegs, leaving = squad.Leaving,
                         stands = squad.KiteStands, prey = squad.Prey?.Name,
+                        // Its fight is lost, as it weighs who is left on each side (bots/pvp/PvpLost.cs).
+                        lost = squad.Lost,
                     });
             }
             Drain();

@@ -543,6 +543,12 @@ namespace DOL.GS
         /// <summary>When an active realm ability is used (bots/pvp/PvpRealmAbilities.cs).</summary>
         public PvpRealmAbilityWeights Abilities { get; set; } = new();
 
+        /// <summary>When Quickcast is pressed (bots/pvp/PvpQuickCast.cs).</summary>
+        public PvpQuickCastWeights QuickCast { get; set; } = new();
+
+        /// <summary>When a group finds its fight lost (bots/pvp/PvpLost.cs).</summary>
+        public PvpLostWeights Lost { get; set; } = new();
+
         /// <summary>
         /// The monsters of the zone an 8v8 session or roam is held in are taken out of the world
         /// when it starts, and once a minute while a roam runs (PvpArena.ClearMonsters). The
