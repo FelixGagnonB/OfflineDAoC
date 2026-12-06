@@ -4295,8 +4295,9 @@ kept; a way for a dead player to tell the group "just die".
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
 - [x] **M13.79** (S) Races the classes can be, and the 30 creation points (2026-12-06; branch `bot-races-valid`,
-  PR #33). *Automated only; nobody has looked at these bots in a client. Not on the play install and not released:
-  both wait for the owner's word.*
+  PR #33; `v0.1.20`). *Automated only; nobody has looked at these bots in a client.* On the play install since
+  2026-12-06 07:08 (backup `scrim-20261206-070827`, which puts `v0.1.19` back) and released, on the owner's "Sure,
+  you can depoy and merge" to "install this on your game ... and release it as `v0.1.20`?".
   - **Races.** Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the owner's words, the reason
     and the numbers are in the Races open question at the end of this file.
   - **Creation points.** An 8v8 bot was its race's base attributes plus the gains of its levels: it spent none of
@@ -5429,5 +5430,5 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   - Spiritmaster: 95 on all 5, the Kobold Runemaster's number (it was 75).
   - Necromancer: 990 hit points on the one of low realm level, the Saracen Sorcerer's number (it was 1,018). Two bots.
 
-  Nobody has looked at these bots in a client. Not on the play install and not released: both
-  wait for the owner's word.
+  Nobody has looked at these bots in a client. Installed on the play install and released as
+  `v0.1.20` the same day (M13.79).

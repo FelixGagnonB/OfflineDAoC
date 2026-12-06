@@ -1,7 +1,7 @@
 # Documentation: start here
 
 Every documentation file of this repository, with one line on what is in it. Last gone through on
-2026-12-06 (8v8 `v0.1.19`).
+2026-12-06 (8v8 `v0.1.20`).
 
 **If you read only three:** [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md) to play,
 [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) to build, install and undo by yourself, and

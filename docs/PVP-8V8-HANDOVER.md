@@ -1,7 +1,7 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.19`. The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.20`. The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +11,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.19` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.20` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -54,7 +54,8 @@ A backup folder puts back **the build that was there before that install**:
 | (2026-11-30) | `main` as it was that day, not tagged: `/assist <name>`, dry roads, variety in the decent and strong teams, six groups a realm in the 8v8 zone. | `scrim-20261203-213646` |
 | `v0.1.17` | A hurt 8v8 bot limps, as your own character does. | `scrim-20261205-145442` (it also holds `opendaoc.sqlite3.db.before-v0.1.18`, the game's database of that moment) |
 | `v0.1.18` | Your own seven, a second spec for the classes, six more classes, guilds with a bench, debuffs. | `scrim-20261205-212146` |
-| `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. **Installed now.** | (made by the next install) |
+| `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. | `scrim-20261206-070827` |
+| `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. **Installed now.** | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -75,7 +76,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (3,963 at `v0.1.19`), installs the build on the copy for trying
+It builds, runs the unit tests (3,987 at `v0.1.20`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -272,6 +273,9 @@ automated tests and by fights and evenings of bots on the copy for trying things
   group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
   the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
   Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.20`, installed 2026-12-06 after your morning's evening and not yet played:** the
+  races of the Reaver, Necromancer, Spiritmaster and Animist bots, and the bots' creation
+  points. Read in recordings of bots only; nobody has looked at these bots in a client.
 - **`v0.1.19`:** you tried the `/8v8 lineup` window on the copy for trying things ("Ok it seems
   to work"); whether `Bring them in` was tried in a running evening was not said.
 - **`v0.1.17`:** the limp of a hurt bot was installed before your evenings of 2026-12-04;
@@ -298,11 +302,7 @@ automated tests and by fights and evenings of bots on the copy for trying things
   minutes); the cause is not known (roadmap M13.44).
 - The number of groups out in an evening stays what it was: a population that rises and thins
   is not built (M11.4).
-- Up to `v0.1.19` the Reaver bot is asked for as a Highlander and the Animist bot as a Lurikeen,
-  which those classes cannot be on this server, so each such bot gets one of its class's races at
-  random. The fix (Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the
-  owner, 2026-12-06) is on the branch `bot-races-valid` (PR #33), together with the 30 creation
-  points the bots did not spend until then (casters, healers and support 15 dexterity and 10 in
-  their power attribute; melee 15 strength and 10 constitution). Both are built, unit-tested and
-  tried on the copy for trying things, which has them installed. They are **not on the game you
-  play and not released** until the owner says so (roadmap M13.79).
+- The creation points of the Minstrel, the Skald and the Valewalker bots are spent as a melee
+  class's (15 strength, 10 constitution). That was the assistant's choice: those three were in
+  none of the lists the owner answered (roadmap M13.79). The character you play is not changed
+  by any of this.
