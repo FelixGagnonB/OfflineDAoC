@@ -5379,10 +5379,10 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   Celts; Sorcerer and Cabalist are Saracens; Theurgist and Wizard stayed Avalonians, which is
   all but Briton that this server lets them be; the Healer a Dwarf, the Runemaster a Kobold.
   *Read on 2026-12-06, against what each class may be on this server (`EligibleRaces` of each
-  class), with the owner's "Let's review races for each classes":* 31 classes have a build. 29
+  class), with the owner's "Let's review races for each classes":* 33 classes have a build. 31
   have a race a player of the class can be. Two do not, both added on 2026-12-04: the **Reaver**
   is a Highlander (it may be a Briton, Saracen or Inconnu) and the **Animist** a Lurikeen (it
   may be a Celt, Firbolg or Sylvan). Nothing in the game refuses it for a bot; it has the base
-  stats and the looks of a race the class does not have. The table of all 31, with the races
+  stats and the looks of a race the class does not have. The table of all 33, with the races
   each may be and their base stats, was given to the owner that day to go through class by
   class; nothing is changed until the owner has.
