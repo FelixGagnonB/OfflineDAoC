@@ -183,6 +183,13 @@ namespace DOL.UnitTests
             Assert.That(PvpOrders.ExtendFighterTakes(1_600, false, 1_000), Is.False);
             Assert.That(PvpOrders.ExtendFighterTakes(900, false, 1_000), Is.True, "an enemy near its healers is its to take");
             Assert.That(PvpOrders.ExtendFighterTakes(1_200, true, 1_000), Is.True, "the one it is on is kept a little farther out");
+            // The owner, 2026-12-06: "If we extend, I don't expect any class to push and getting out of range from healer."
+            int within = new PvpOrderWeights().ExtendWithinOfHealers;
+            Assert.That(PvpOrders.ExtendKeepsFrom(2_400, false, within), Is.True, "a Skald does not run to an enemy healer out of its own healers' reach");
+            Assert.That(PvpOrders.ExtendKeepsFrom(1_500, false, within), Is.False);
+            Assert.That(PvpOrders.ExtendKeepsFrom(1_700, true, within), Is.False, "the one it is on is kept a little farther out");
+            Assert.That(PvpOrders.ExtendKeepsFrom(1_900, true, within), Is.True);
+            Assert.That(PvpOrders.ExtendKeepsFrom(5_000, false, 0), Is.False, "0 turns it off");
             Assert.That(PvpOrders.ExtendFighterTakes(1_200, false, 1_000), Is.False);
             Assert.That(PvpOrders.ExtendFighterTakes(1_300, true, 1_000), Is.False);
             Assert.That(PvpOrders.ExtendFighterTakes(5_000, false, 0), Is.True, "the rule is off");

@@ -123,6 +123,16 @@ namespace DOL.GS
         /// </summary>
         public int ExtendFightersStayWithin { get; set; } = 1_000;
         /// <summary>
+        /// Under Extend nobody goes for an enemy that would take it this far from the nearest living healer of its
+        /// group (<see cref="PvpOrders.ExtendKeepsFrom"/>): a Skald or Minstrel does not run to the enemy healer or
+        /// caster it has to interrupt, and a caster does not walk in to cast. The owner, 2026-12-06: "If we extend, I
+        /// don't expect any class to push and getting out of range from healer." In the owner's evenings of 2026-12-04
+        /// and 06, all three realms: under Extend a member was beyond its healers' 1,850 units for 5.2% of its time,
+        /// the Skald for 16.4% and the Minstrel for 13.7%; four tenths of that time was interrupt duty, a quarter the
+        /// kill target. Not for a target the player calls with /8v8 call assist. 0: off.
+        /// </summary>
+        public int ExtendWithinOfHealers { get; set; } = 1_600;
+        /// <summary>
         /// Regroup (playbook, section 3): the group is strung out, a kill or a chase has pulled its
         /// fighters out of its healers' reach. Its score is this base plus the next weight times
         /// the share of its living fighters that are farther than <see cref="RegroupFighterIsFarAt"/>
@@ -283,6 +293,14 @@ namespace DOL.GS
         /// </summary>
         public static bool ExtendFighterComesBack(bool hasAnEnemyToTake, double fromItsBackLine, int stayWithin) =>
             stayWithin > 0 && (!hasAnEnemyToTake || fromItsBackLine > stayWithin * 1.5);
+
+        /// <summary>
+        /// Under Extend: whether a place is out of the reach of the member's healers
+        /// (<see cref="PvpOrderWeights.ExtendWithinOfHealers"/>; a seventh more for the enemy it is on already, so that
+        /// it does not leave and take it up again with every step of either).
+        /// </summary>
+        public static bool ExtendKeepsFrom(double placeFromNearestHealer, bool isOnItAlready, int within) =>
+            within > 0 && placeFromNearestHealer > within * (isOnItAlready ? 1.15 : 1.0);
 
         /// <summary>A fighter that has come back stands once it is within half the reach of its back line: it does not walk on to its middle.</summary>
         public static bool ExtendFighterStands(double fromItsBackLine, int stayWithin) => fromItsBackLine <= stayWithin * 0.5;

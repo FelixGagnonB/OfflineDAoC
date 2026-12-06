@@ -1,7 +1,7 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.21`. The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.22`. The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +11,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.21` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.22` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -56,7 +56,8 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.18` | Your own seven, a second spec for the classes, six more classes, guilds with a bench, debuffs. | `scrim-20261205-212146` |
 | `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. | `scrim-20261206-070827` |
 | `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. | `scrim-20261206-085736` |
-| `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. **Installed now.** | (made by the next install) |
+| `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. | `scrim-20261206-163537` |
+| `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. **Installed now.** | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -77,7 +78,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (4,002 at `v0.1.21`), installs the build on the copy for trying
+It builds, runs the unit tests (4,008 at `v0.1.22`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -109,7 +110,7 @@ and the files below are not touched.
 **A change from start to release**, in the order you gave on 2026-12-03: switch to `main` and
 pull; make a new branch; build and unit-test; `scrim_test.py`; read the recording to see that the
 change does what it should; install on the game you play; then a pull request, merge, a tag
-`v0.1.x` and a GitHub release (`gh release create v0.1.21 --title "..." --notes "..."`).
+`v0.1.x` and a GitHub release (`gh release create v0.1.22 --title "..." --notes "..."`).
 
 ## An evening on the game you play
 
@@ -218,6 +219,13 @@ The game you play has this one today (2026-12-06):
   it is never said, no guild breaks off and no bot holds its timers back.
 - `KeptInALostFight`, `InstantsKeptInALostFight`: what a lost group keeps for its next fight.
   `InstantsKeptFromRecastSeconds` 60 would keep only the instants with a timer of a minute or more.
+- Since `v0.1.22` (M13.81): `Order.ExtendWithinOfHealers` (1,600; 0 and nobody is held to its healers under
+  Extend) and `Order.ExtendFightersStayWithin` (1,000; now the shield fighter's reach for the kill target
+  under Extend too). `Peel.NeverIdleUnderThreat` and `Peel.CalledTargetAtAnyDistance`: false and the
+  shield fighter chooses as it did. `SupportBelowPowerPercent` (40; 0 is off) and `SupportOnLowPower`
+  (-80): what a resist debuff, a disease and an amnesia lose when the caster's power is low.
+  `Servant.ShadeStaysByItsServant` false and the Necromancer stands where any caster would;
+  `Servant.ShadeStaysWithin` (1,000) is how far it lets its servant get.
 - `QuickCast` (since `v0.1.21`): `Enabled` false and no bot presses it. `SpentOn` is the list of
   the game's spell types it is used for; to take nearsight out, give the whole list without it:
   `"SpentOn": ["DirectDamage", "DirectDamageWithDebuff", "DamageSpeedDecrease", "Lifedrain",
@@ -301,6 +309,12 @@ automated tests and by fights and evenings of bots on the copy for trying things
   group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
   the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
   Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.22`, installed 2026-12-06 at 16:35 and not yet played:** everything in it (M13.81). Counted in
+  recordings of bots only: the shield fighter's choice, the reach under Extend, what casters cast when low
+  on power, the Necromancer by its servant. Run in no evening at all, since no evening of bots has a player
+  in it: what your shield fighter does on `/8v8 call assist` (it stops whoever is on your back line, then
+  takes your target however far). Not measured for want of time under Extend: the Minstrel, about two
+  minutes in all.
 - **`v0.1.21`, installed 2026-12-06 at 08:57 and not yet played:** Quickcast for the casters
   (when it is pressed, what it is spent on, taking it back), the new measure of a lost fight,
   and a lost group keeping its realm abilities and instants. Read in recordings of bots only.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -20,8 +21,9 @@ namespace DOL.GS
     /// <param name="IsCurrent">The one it is on already.</param>
     /// <param name="Coming">An enemy fighter running at a healer or caster of the group, not yet in melee on it.</param>
     /// <param name="Stunned">Stunned right now: it does nothing until that ends.</param>
+    /// <param name="Called">The kill target, and the player has called it with /8v8 call assist.</param>
     public readonly record struct PvpPeelView(int Id, bool OnWard, bool OnBackline, bool OnSelf, bool IsKill, bool CanStun,
-        bool Mezzed, int FromWard, bool IsCurrent, bool Coming = false, bool Stunned = false);
+        bool Mezzed, int FromWard, bool IsCurrent, bool Coming = false, bool Stunned = false, bool Called = false);
 
     /// <summary>
     /// What a shield fighter weighs (docs/PVP-8V8-ROADMAP.md, M6.3). Part of <see cref="PvpWeights"/>,
@@ -103,6 +105,28 @@ namespace DOL.GS
         public int ConsiderRange { get; set; } = 1_500;
         /// <summary>An enemy counts as in melee on somebody within this distance of them.</summary>
         public int MeleeReach { get; set; } = 350;
+        /// <summary>
+        /// With an enemy on, or running at, the group's healers and casters, and nobody that scores
+        /// <see cref="MinScore"/>, the shield fighter does not stand beside its ward: it goes for the enemy that is in
+        /// melee on one of them, and with none in melee, for the kill target as it would with nobody near them. The
+        /// owner's evening of 2026-12-06, as a Cleric with a Paladin: "many time, the paladin was just sitting on me. I
+        /// have to use the assist call to make him attack". A Savage that Slam would not stop was on the Cabalist 1,500
+        /// units from the Cleric, and it was the kill target: on the back line it scored 60 less 60 for the distance,
+        /// as the kill target 55 less 60, and the Paladin stood beside the Cleric for sixteen seconds. It had no
+        /// target for 16% of that evening's fights.
+        /// </summary>
+        public bool NeverIdleUnderThreat { get; set; } = true;
+        /// <summary>
+        /// The target the player calls with /8v8 call assist scores <see cref="KillTarget"/> however far it is from
+        /// the ward and whoever is on the back line (55, and 15 more once it is on it). An enemy on, or running at,
+        /// the group's healers and casters that Slam would stop still scores higher near the ward and is stopped
+        /// first; one that is stunned, or that Slam would not stop, is left for the called target. The owner,
+        /// 2026-12-06: "My /8v8 call assist should override their extend and make then go for my target", and "If I
+        /// call for an assist and something goes for our backline, tht target should get CC, slam (stun) being 1 type
+        /// of cc." Until then the called target cost four a hundred units from the ward with an enemy on the back
+        /// line: within 625 units only.
+        /// </summary>
+        public bool CalledTargetAtAnyDistance { get; set; } = true;
     }
 
     /// <summary>
@@ -137,14 +161,30 @@ namespace DOL.GS
             if (enemy.OnSelf && weights.OnSelf > reason) reason = weights.OnSelf;
             if (reason == double.MinValue)
                 return double.MinValue;
-            return reason
+            double score = reason
                 + (enemy.CanStun && (enemy.OnWard || enemy.OnBackline || enemy.Coming) ? weights.CanStun : 0)
                 + (enemy.Mezzed && !enemy.IsKill ? weights.Mezzed : 0)
                 + (enemy.Stunned && !enemy.IsKill ? weights.Stunned : 0)
                 + (enemy.IsCurrent ? weights.IsCurrent : 0)
                 + enemy.FromWard / 100.0 * (!backlineThreatened && enemy.IsKill && !enemy.OnWard && !enemy.OnBackline && !enemy.Coming && !enemy.OnSelf
                     ? weights.KillPerHundredUnitsFromWard : weights.PerHundredUnitsFromWard);
+            // The player's called target, at any distance (PvpPeelWeights.CalledTargetAtAnyDistance).
+            if (enemy.Called && enemy.IsKill && weights.CalledTargetAtAnyDistance)
+                score = Math.Max(score, weights.KillTarget + (enemy.IsCurrent ? weights.IsCurrent : 0));
+            return score;
         }
+
+        /// <summary>
+        /// Whether the kill target is one for the shield fighter at all. Under Extend it keeps to the reach the group's
+        /// other fighters keep to (PvpOrderWeights.ExtendFightersStayWithin, here from its ward; a quarter more for the
+        /// one it is on already): the group falls back as one. The owner, 2026-12-06: "under extend, neither fighter or
+        /// shield fighter will run to 2500 units away right?" It did: nothing in its choice looked at the order, and in
+        /// the owner's evening of that day the Paladin was beyond 1,500 units of its back line for 12% of the time
+        /// under Extend, 2,269 at the farthest. <paramref name="extendStayWithin"/> is 0 under any other order, and
+        /// for a target the player has called with /8v8 call assist.
+        /// </summary>
+        public static bool KillCounts(bool isKill, int fromWard, bool isCurrent, int extendStayWithin) =>
+            isKill && PvpOrders.ExtendFighterTakes(fromWard, isCurrent, extendStayWithin);
 
         /// <summary>True when an enemy that is awake and free is on, or running at, a healer or caster of the group.</summary>
         public static bool Threatened(IReadOnlyList<PvpPeelView> enemies) =>
@@ -159,7 +199,33 @@ namespace DOL.GS
             bool threatened = Threatened(enemies);
             PvpPeelView best = enemies.OrderByDescending(enemy => Score(enemy, weights, threatened)).ThenBy(enemy => enemy.Id).First();
             score = Score(best, weights, threatened);
-            return score >= weights.MinScore ? best.Id : -1;
+            if (score >= weights.MinScore)
+                return best.Id;
+            if (!threatened || !weights.NeverIdleUnderThreat)
+                return -1;
+            // Nobody scores, and somebody is on the back line (PvpPeelWeights.NeverIdleUnderThreat).
+            int answered = -1;
+            double answeredScore = double.MinValue;
+            foreach (PvpPeelView enemy in enemies)
+            {
+                if (!(enemy.OnWard || enemy.OnBackline) || enemy.Mezzed || enemy.Stunned)
+                    continue;
+                double its = Score(enemy, weights, true);
+                if (its > answeredScore)
+                    (answered, answeredScore) = (enemy.Id, its);
+            }
+            if (answered < 0)
+            {
+                foreach (PvpPeelView enemy in enemies)
+                {
+                    double its = enemy.IsKill ? Score(enemy, weights) : double.MinValue;
+                    if (its >= weights.MinScore && its > answeredScore)
+                        (answered, answeredScore) = (enemy.Id, its);
+                }
+            }
+            if (answered >= 0)
+                score = answeredScore;
+            return answered;
         }
 
         /// <summary>What the choice is called in the recording.</summary>

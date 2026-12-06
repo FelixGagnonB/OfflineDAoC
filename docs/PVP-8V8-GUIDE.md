@@ -1,7 +1,7 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities); the short
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*); the short
 one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
 in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -518,6 +518,46 @@ the numbers.
 - **Fighters.** A weapon line's stun style is swung for its damage on a target it cannot stun.
   The Reaver uses its absorption aura, the Thane its Thunder Roar on two enemies or pets, and a
   Paladin's or Warden's chant stays on when they are struck.
+
+## What the bots do since `v0.1.22`
+
+From the owner's evening of 2026-12-06 as a Cleric; the roadmap (M13.81) has the counts.
+
+- **The shield fighter does not stand idle while somebody is on your back line.** A Paladin,
+  Warrior or Hero guards a healer or caster and goes for whoever is on, or running at, the back
+  line, and for the kill target when nobody is. An enemy on a caster far from the one it guards
+  used to score too low to go for, and so did the kill target while that enemy was there: it
+  stood beside its ward. Now it goes for the enemy that is in melee on a healer or caster, and
+  with none in melee, for the kill target up to 2,500 units from its ward.
+- **Under Extend the shield fighter stays near, as your other fighters do.** It goes for the
+  kill target only within 1,000 units of the one it guards (1,250 for the one it is already
+  on); an enemy in melee on your healers and casters it still goes for.
+- **`/8v8 call assist` goes before Extend.** Your damage dealers, fighters and casters, drop
+  what they are on and go for the target you call, whatever the order and however far it is,
+  for 45 seconds or until it is dead. Healers keep healing, and the Sorcerer, Bard and Theurgist
+  keep their own work.
+- **On your call the shield fighter still stops whoever goes for your back line.** Its blows
+  kill nobody; its Slam is what it is for. An enemy on, or running at, your healers and casters
+  that Slam would stop comes first, and then it goes for your target, however far that is. An
+  enemy that is already stunned, or that Slam would not stop and that is not on the one it
+  guards, it leaves for your target. Until now your target counted for it only within about 625
+  units of the one it guards while anybody was on the back line.
+- **Under Extend nobody pushes out of the healers' reach.** Your fighters keep within 1,000
+  units of the back line, as before. New: a Skald or Minstrel no longer runs to the enemy
+  healer or caster it has to interrupt when that would take it more than 1,600 units from your
+  nearest healer, and a caster does not walk in to cast from beyond that. A fighter still turns
+  on an enemy that followed onto your back line, and your `/8v8 call assist` goes before all of
+  it. A member that is mezzed, stunned or rooted can still be left behind
+  as the healers fall back.
+- **What is left of a caster's power is for the kill and for its mezzes.** Under two fifths of
+  its power a caster leaves out its resist debuff, its disease and an amnesia that would stop
+  only one cast, and its damage on the kill target is no longer held back. The pool itself is
+  the game's: at realm rank 1 a caster has about a dozen nukes in it, and it will still run dry
+  in a long fight.
+- **The Necromancer stays by its servant.** Nothing can strike the shade, and its servant casts
+  from where it stands, so the Necromancer no longer keeps a caster's distance from enemy
+  fighters: farther than 1,000 units from its servant it walks to it, and it gives a command
+  only for a target its servant reaches.
 
 ## What has and has not been tried in a client
 

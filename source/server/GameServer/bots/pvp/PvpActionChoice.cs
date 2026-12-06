@@ -429,6 +429,20 @@ namespace DOL.GS
         public int LowPowerPercent { get; set; } = 25;
         public int DamageOnLowPower { get; set; } = -30;       // keep what is left for control
         /// <summary>
+        /// What is left of a caster's power is for the kill and for its mezzes: below this much power a resist debuff, a
+        /// disease and an amnesia lose <see cref="SupportOnLowPower"/>, and damage on the kill target no longer loses
+        /// <see cref="DamageOnLowPower"/> (<see cref="DamageOnKillTargetKeptOnLowPower"/>). The owner's evening of
+        /// 2026-12-06, with five casters: "many were just standing idle. I did not pay attention if that was due to out
+        /// of mana?" It was. They began each fight with 88 to 100% of their power and were under a tenth of it 24 to 190
+        /// seconds in, for 26 to 66% of the fight; the Cabalist had spent 24% of its power on diseases and 8% on resist
+        /// debuffs, the two Sorcerers 21 and 45% on amnesia. The pool is the game's and stays as it is. 0: off.
+        /// (80 takes a Cabalist's disease on a free kill target from 125 to 45, under the bar of 50, and its resist debuff
+        /// from 110 to 30; an amnesia that stops two casts still scores 70.)
+        /// </summary>
+        public int SupportBelowPowerPercent { get; set; } = 40;
+        public int SupportOnLowPower { get; set; } = -80;
+        public bool DamageOnKillTargetKeptOnLowPower { get; set; } = true;
+        /// <summary>
         /// Power gets dearer as it runs out: an option loses this times its cost (percent of the
         /// pool) times the share of the pool already spent. A cast of 8% at 30% power loses 8 x 0.7 x this.
         /// </summary>
@@ -548,6 +562,9 @@ namespace DOL.GS
 
         /// <summary>When a group finds its fight lost (bots/pvp/PvpLost.cs).</summary>
         public PvpLostWeights Lost { get; set; } = new();
+
+        /// <summary>Where a Necromancer stands and what it asks of its servant (bots/pvp/PvpServant.cs).</summary>
+        public PvpServantWeights Servant { get; set; } = new();
 
         /// <summary>
         /// The monsters of the zone an 8v8 session or roam is held in are taken out of the world
@@ -836,7 +853,7 @@ namespace DOL.GS
                         : option.KillOutOfReach ? weights.DamageOffKillTargetOutOfReach
                         : weights.DamageOffKillTarget;
                     score += option.Rooted && !option.IsKill ? weights.DamageBreaksRoot : 0;
-                    score += option.PowerPercent < weights.LowPowerPercent ? weights.DamageOnLowPower : 0;
+                    score += option.PowerPercent < weights.LowPowerPercent && !(option.IsKill && weights.DamageOnKillTargetKeptOnLowPower) ? weights.DamageOnLowPower : 0;
                     break;
                 case PvpActionKind.Root:
                     score += option.HasEffect ? weights.RootAlreadyOnTarget : 0;
@@ -876,6 +893,9 @@ namespace DOL.GS
                     score -= weights.InstantDebuffPerPowerSpent * (100 - option.PowerPercent);
                     break;
             }
+            // What is left of its power is for the kill and for its mezzes (PvpWeights.SupportBelowPowerPercent).
+            if (option.Kind is PvpActionKind.Debuff or PvpActionKind.Disease or PvpActionKind.Amnesia && option.PowerPercent < weights.SupportBelowPowerPercent)
+                score += weights.SupportOnLowPower;
             if (option.Kind is PvpActionKind.Mez or PvpActionKind.MezArea or PvpActionKind.Stun)
             {
                 score += option.OnController ? weights.ControlOnEnemyController : 0;

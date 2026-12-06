@@ -715,6 +715,10 @@ namespace DOL.GS
         private HashSet<GameLiving> _trainers = [];
         // When each healer or caster last took a step away from enemy fighters.
         private readonly Dictionary<GameBot, long> LastStandStep = new();
+        /// <summary>The members whose interrupt duty is left for now, as it is out of their healers' reach under Extend.</summary>
+        private readonly HashSet<GameBot> _keptFromDuty = [];
+        /// <summary>The Necromancers that are walking to their servant (PvpServant.ShadeComes).</summary>
+        private readonly HashSet<GameBot> _toItsServant = [];
         // When the walk of that step should be over.
         private readonly Dictionary<GameBot, long> StandStepEnds = new();
 
@@ -1157,6 +1161,31 @@ namespace DOL.GS
         /// <summary>True for the enemy a player has called with <c>/8v8 call assist</c>, while that call stands.</summary>
         public bool IsCalledAssist(GameLiving enemy) => enemy != null && enemy == _calledTarget;
 
+        /// <summary>
+        /// Under Extend: whether going to <paramref name="place"/> would take a member out of the reach of its group's
+        /// healers (PvpOrderWeights.ExtendWithinOfHealers). False under any other order, once the group mops up, and
+        /// for a group with no living healer but the member itself.
+        /// </summary>
+        public bool ExtendKeepsFrom(GameBot bot, Vector2 place, bool isOnItAlready)
+        {
+            if (Order != PvpOrder.Extend || MopsUp || !FightStarted || bot == null)
+                return false;
+            float nearest = FromNearestHealerOf(bot, place);
+            return nearest < float.MaxValue && PvpOrders.ExtendKeepsFrom(nearest, isOnItAlready, PvpWeights.Of(bot).Order.ExtendWithinOfHealers);
+        }
+
+        /// <summary>How far a place is from the nearest living healer of the group that is not the member itself; float.MaxValue with none.</summary>
+        private float FromNearestHealerOf(GameBot bot, Vector2 place)
+        {
+            float nearest = float.MaxValue;
+            foreach (GameLiving member in _allies)
+            {
+                if (member != bot && member.IsAlive && PvpMember.RoleOf(member) == PvpRole.Heal)
+                    nearest = Math.Min(nearest, Vector2.Distance(place, new Vector2(member.X, member.Y)));
+            }
+            return nearest;
+        }
+
         // What each member last took for the group's kill target.
         private readonly Dictionary<GameBot, GameLiving> _heard = new();
 
@@ -1488,14 +1517,26 @@ namespace DOL.GS
                 // the Armsman was turned on an enemy that had followed onto the back line, and the
                 // Cabalist stood 1,400 units off. The shield fighter keeps its guard, the healers heal,
                 // and whoever interrupts with pets keeps them where they are.
-                bool calledOnto = mine != null && role == PvpRole.Assist && bot.IsAlive &&
-                    (mine == _calledTarget || PvpWeights.Of(bot).Kill.Collapses(GameLoop.GameLoopTime, _killCalledTick));
+                // (The shield fighter is not sent with them: PvpCalls.CalledOnto.)
+                bool calledOnto = mine != null && bot.IsAlive &&
+                    PvpCalls.CalledOnto(role, mine == _calledTarget, PvpWeights.Of(bot).Kill.Collapses(GameLoop.GameLoopTime, _killCalledTick));
                 // (Its pet keeps the duty: a called assist is for the members themselves, PvpCalls.PetAim.)
                 GameLiving petsDuty = onDuty;
                 if (calledOnto)
                     onDuty = null;
-                brain.PvpDutyTarget = onDuty;
                 PvpInterruptMeans means = PvpInterruptDuty.MeansOf(PvpMember.ClassOf(bot), PvpWeights.Of(bot).Interrupt);
+                // Under Extend a Skald or Minstrel does not run to an enemy healer or caster that is out of its own
+                // healers' reach: it is one more fighter by the back line until the order changes (ExtendKeepsFrom).
+                if (onDuty != null && means == PvpInterruptMeans.Melee && !IsCalledAssist(onDuty) &&
+                    ExtendKeepsFrom(bot, new Vector2(onDuty.X, onDuty.Y), onDuty == brain.PvpAssignedTarget))
+                {
+                    if (_keptFromDuty.Add(bot))
+                        PvpRecorder.Decision(bot, new { kind = "DutyLeftUnderExtend", d = onDuty.Name, score = 0 }, [], null);
+                    onDuty = null;
+                }
+                else
+                    _keptFromDuty.Remove(bot);
+                brain.PvpDutyTarget = onDuty;
                 GameLiving aim = null;
                 if (onDuty != null && means is PvpInterruptMeans.Pets or PvpInterruptMeans.Melee && !critical && bot.IsAlive)
                     aim = onDuty;
@@ -1803,11 +1844,14 @@ namespace DOL.GS
 
             // The kill target is looked at however far it is: it is where the shield fighter goes with nobody to peel.
             List<GameLiving> near = enemies.Where(enemy => enemy.IsWithinRadius(ward, weights.ConsiderRange) || InMeleeOn(enemy, bot) || enemy == kill).ToList();
+            // Under Extend only within the reach the group's fighters keep to; the player's called target at any distance (PvpPeel.KillCounts).
+            int extendStayWithin = Order == PvpOrder.Extend && !MopsUp && !IsCalledAssist(kill) ? PvpWeights.Of(bot).Order.ExtendFightersStayWithin : 0;
             List<PvpPeelView> views = near.Select((enemy, id) => new PvpPeelView(id, InMeleeOn(enemy, ward),
-                backline.Any(member => member != ward && InMeleeOn(enemy, member)), InMeleeOn(enemy, bot), enemy == kill,
+                backline.Any(member => member != ward && InMeleeOn(enemy, member)), InMeleeOn(enemy, bot),
+                PvpPeel.KillCounts(enemy == kill, (int)ward.GetDistanceTo(enemy), enemy == brain.PvpAssignedTarget, extendStayWithin),
                 !(enemy.IsStunned || PvpNotice.ThinksImmune(bot, enemy, eEffect.StunImmunity)),
                 enemy.IsMezzed, (int)ward.GetDistanceTo(enemy), enemy == brain.PvpAssignedTarget,
-                backline.Any(member => ComingFor(enemy, member)), enemy.IsStunned)).ToList();
+                backline.Any(member => ComingFor(enemy, member)), enemy.IsStunned, enemy == kill && IsCalledAssist(enemy))).ToList();
             int chosen = PvpPeel.ChooseTarget(views, weights, out double score);
             GameLiving aim = chosen >= 0 ? near[chosen] : null;
             string kind = chosen >= 0 ? PvpPeel.Describe(views[chosen]) : "Hold";
@@ -2141,6 +2185,33 @@ namespace DOL.GS
             {
                 if (bot.Brain is not BotBrain brain || bot.IsCasting || bot.IsIncapacitated || bot.castingComponent?.HasPendingSkillRequests == true)
                     continue;
+                // A Necromancer is where its servant is, whatever the order and whoever comes for it: nothing can strike
+                // the shade, and its servant casts from where it stands (PvpServantWeights).
+                if (all.Servant.ShadeStaysByItsServant && bot.IsShade &&
+                    bot.ControlledBrain is NecromancerPetBrain { Body: { IsAlive: true } servant } && servant.CurrentRegion == bot.CurrentRegion)
+                {
+                    bool onItsWay = _toItsServant.Contains(bot);
+                    if (!PvpServant.ShadeComes(bot.GetDistanceTo(servant), onItsWay, all.Servant))
+                    {
+                        _toItsServant.Remove(bot);
+                        continue;
+                    }
+                    if (LastStandStep.TryGetValue(bot, out long walked) && now - walked < 1_500)
+                        continue;
+                    Vector2 from = At(servant), offset = At(bot) - from;
+                    Vector2 beside = offset.LengthSquared() > 1 ? from + Vector2.Normalize(offset) * (all.Servant.ShadeComesTo * 0.6f) : from;
+                    if (nav.GetFloorBeneath(bot.CurrentZone, new Vector3(beside.X, beside.Y, 20_000), 20_000, nav.DefaultFilters) is not { } place || place.Z >= 19_999)
+                        place = new Vector3(servant.X, servant.Y, servant.Z);
+                    LastStandStep[bot] = now;
+                    brain.PvpMoveFrom = now;
+                    brain.PvpMoveUntil = now + Math.Clamp((long)(Vector2.Distance(At(bot), beside) / Math.Max(100, (int)bot.MaxSpeed) * 1000) + 300, 800, 4_500);
+                    StandStepEnds[bot] = brain.PvpMoveUntil;
+                    bot.StopFollowing();
+                    bot.PathTo(place, bot.MaxSpeed);
+                    if (_toItsServant.Add(bot))
+                        PvpRecorder.Decision(bot, new { kind = "ToItsServant", order = Order.ToString(), score = (int)bot.GetDistanceTo(servant) }, [], null);
+                    continue;
+                }
                 List<PvpThreat> threats = fighters.Select(enemy => new PvpThreat(At(enemy), enemy.IsMezzed || enemy.IsStunned, IsSlowed(enemy), enemy.TargetObject == bot)).ToList();
                 bool hunted = threats.Any(threat => threat.OnMe);
                 if (hunted)
@@ -2246,6 +2317,10 @@ namespace DOL.GS
                 bool closing = !fighterNear && PvpPositioning.OutOfReach(self, threats, others, closeUp);
                 foreach (Vector2 to in steps.Take(4))
                 {
+                    // Under Extend a caster takes no step that ends out of its healers' reach and farther from them
+                    // than it stands (ExtendKeepsFrom): the next best otherwise.
+                    if (!isHealer && ExtendKeepsFrom(bot, to, false) && FromNearestHealerOf(bot, to) > FromNearestHealerOf(bot, self))
+                        continue;
                     // A place the navmesh knows; the next best otherwise.
                     if (nav.GetFloorBeneath(bot.CurrentZone, new Vector3(to.X, to.Y, 20_000), 20_000, nav.DefaultFilters) is not { } floor || floor.Z >= 19_999)
                         continue;

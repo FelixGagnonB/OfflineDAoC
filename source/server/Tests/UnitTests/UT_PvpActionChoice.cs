@@ -314,10 +314,11 @@ namespace DOL.UnitTests
         public void PowerGetsDearerAsItRunsOut()
         {
             int full = Best(eCharacterClass.Shaman, Option(PvpActionKind.Disease, 1, PvpBuffArchetype.Melee, cost: 8)).Score;
-            int low = Best(eCharacterClass.Shaman, Option(PvpActionKind.Disease, 1, PvpBuffArchetype.Melee, power: 20, cost: 8)).Score;
+            int low = Best(eCharacterClass.Shaman, Option(PvpActionKind.Disease, 1, PvpBuffArchetype.Melee, power: 50, cost: 8)).Score;
             // 90 for the Shaman's disease and 30 because the target is a fighter.
             Assert.That(full, Is.EqualTo(120));
-            Assert.That(low, Is.EqualTo(120 - 19));
+            Assert.That(low, Is.EqualTo(120 - 12));
+            // (Under two fifths of its power a disease loses more than that: WhatIsLeftOfItsPowerIsForTheKillAndTheMezzes.)
         }
 
         [Test]
@@ -784,6 +785,33 @@ namespace DOL.UnitTests
             Assert.That(PvpActionChoice.KindsFor(eCharacterClass.Animist, weights),
                 Is.EquivalentTo(new[] { PvpActionKind.Damage, PvpActionKind.Root, PvpActionKind.Debuff }));
             Assert.That(PvpActionChoice.ScoresOffense(eCharacterClass.Animist, weights), Is.True);
+        }
+
+        [Test]
+        public void WhatIsLeftOfItsPowerIsForTheKillAndTheMezzes()
+        {
+            // The owner's evening of 2026-12-06: five casters under a tenth of their power for a quarter to two thirds of a fight.
+            int Score(eCharacterClass characterClass, PvpActionKind kind, int power, bool kill = true, int caught = 1) =>
+                PvpActionChoice.Score(characterClass, Option(kind, 0, kill: kill, power: power, caught: caught), Weights);
+            foreach ((eCharacterClass characterClass, PvpActionKind kind) in new[] { (eCharacterClass.Cabalist, PvpActionKind.Disease),
+                         (eCharacterClass.Cabalist, PvpActionKind.Debuff), (eCharacterClass.Sorcerer, PvpActionKind.Amnesia) })
+            {
+                Assert.That(Score(characterClass, kind, 39), Is.EqualTo(Score(characterClass, kind, 40) + Weights.SupportOnLowPower), kind.ToString());
+            }
+            // A disease or a resist debuff on the kill target is cast with power to spare and not with a third of it left.
+            Assert.That(Score(eCharacterClass.Cabalist, PvpActionKind.Disease, 100), Is.GreaterThanOrEqualTo(Weights.MinScore));
+            Assert.That(Score(eCharacterClass.Cabalist, PvpActionKind.Debuff, 30), Is.LessThan(Weights.MinScore));
+            // Damage on the kill target and a mez lose nothing; damage elsewhere still does.
+            Assert.That(Score(eCharacterClass.Cabalist, PvpActionKind.Damage, 10), Is.EqualTo(Score(eCharacterClass.Cabalist, PvpActionKind.Damage, 100)));
+            Assert.That(Score(eCharacterClass.Sorcerer, PvpActionKind.Mez, 10), Is.EqualTo(Score(eCharacterClass.Sorcerer, PvpActionKind.Mez, 100)));
+            Assert.That(Score(eCharacterClass.Cabalist, PvpActionKind.Damage, 10, kill: false),
+                Is.EqualTo(Score(eCharacterClass.Cabalist, PvpActionKind.Damage, 100, kill: false) + Weights.DamageOnLowPower));
+            // As it was.
+            var before = new PvpWeights { SupportBelowPowerPercent = 0, DamageOnKillTargetKeptOnLowPower = false };
+            Assert.That(PvpActionChoice.Score(eCharacterClass.Cabalist, Option(PvpActionKind.Disease, 0, kill: true, power: 10), before),
+                Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Cabalist, Option(PvpActionKind.Disease, 0, kill: true, power: 100), before)));
+            Assert.That(PvpActionChoice.Score(eCharacterClass.Cabalist, Option(PvpActionKind.Damage, 0, kill: true, power: 10), before),
+                Is.EqualTo(PvpActionChoice.Score(eCharacterClass.Cabalist, Option(PvpActionKind.Damage, 0, kill: true, power: 100), before) + before.DamageOnLowPower));
         }
     }
 }
