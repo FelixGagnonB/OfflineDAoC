@@ -123,6 +123,32 @@ namespace DOL.GS
 
         /// <summary>Perfect Recovery: a dead member within this, a healer before anybody else.</summary>
         public int PerfectRecoveryRange { get; set; } = 1_500;
+
+        /// <summary>
+        /// A fight that is lost. The owner, 2026-12-06: "when a bit is losing (like 3 vs 8) there's no
+        /// reason to use active realm abilities or any instant spells." Counted that day in the twelve
+        /// recordings of the play install from 2026-12-02 on: of 5,179 active abilities pressed in a
+        /// fight, 188 by a group with four or fewer alive against half again its number (Purge 90,
+        /// Avoid Pain 33, The Empty Mind 29, Speed of Sound 16), each gone for the next fights; and
+        /// 1,513 of 52,637 instants, of which the heals, mezzes, stuns and speed have timers of ten to
+        /// twenty minutes on this server.
+        /// <para>
+        /// Lost is weighed by who is left on each side (bots/pvp/PvpLost.cs), not by a count: the
+        /// owner, the same day, of the first build's "half the group or fewer alive against twice
+        /// its number": "It's more subtle than this, based on classes remaining vs which classes and
+        /// how many." The group then keeps every active realm ability, but Speed of Sound on a
+        /// retreat, which is what gets the rest of it away and has its own rule
+        /// (<see cref="SpeedOfSoundRetreatMinAlive"/>).
+        /// </para>
+        /// </summary>
+        public bool KeptInALostFight { get; set; } = true;
+        /// <summary>
+        /// And its instant spells, those with a timer of this many seconds or more (0: every one, as the
+        /// owner said it; 60 would keep the ones with a long timer and let the others go on). A song
+        /// or a chant is not one of them.
+        /// </summary>
+        public bool InstantsKeptInALostFight { get; set; } = true;
+        public int InstantsKeptFromRecastSeconds { get; set; } = 0;
     }
 
     /// <summary>
@@ -423,6 +449,35 @@ namespace DOL.GS
         public static T Recovers<T>(bool inFight, IEnumerable<(T Member, bool IsHealer, int Distance)> dead, int range) where T : class =>
             !inFight ? null : dead.Where(one => one.Distance <= range).OrderBy(one => one.IsHealer ? 0 : 1).ThenBy(one => one.Distance)
                 .Select(one => one.Member).FirstOrDefault();
+
+        /// <summary>Whether an active ability is kept for the next fight (<see cref="PvpRealmAbilityWeights.KeptInALostFight"/>).</summary>
+        public static bool KeptForTheNextFight(string key, bool lost, bool retreating, PvpRealmAbilityWeights weights) =>
+            weights.KeptInALostFight && lost && !(key == SpeedOfSound && retreating);
+
+        /// <summary>Whether an instant spell is kept for the next fight (<see cref="PvpRealmAbilityWeights.InstantsKeptInALostFight"/>).</summary>
+        public static bool InstantKept(bool lost, int recastMilliseconds, PvpRealmAbilityWeights weights) =>
+            weights.InstantsKeptInALostFight && lost && recastMilliseconds >= weights.InstantsKeptFromRecastSeconds * 1_000;
+
+        /// <summary>The fight of this bot's group is lost, as its squad weighed it this second (PvpSquad.Lost, bots/pvp/PvpLost.cs).</summary>
+        public static bool FightIsLost(GameBot bot) => (bot?.Brain as AI.Brain.BotBrain)?.PvpSquad?.Lost == true;
+
+        /// <summary>True when this 8v8 bot keeps the ability for the next fight: its group has lost this one.</summary>
+        public static bool KeptForTheNextFight(GameBot bot, string key)
+        {
+            PvpRealmAbilityWeights weights = PvpWeights.Of(bot).Abilities;
+            if (!weights.KeptInALostFight)
+                return false;
+            bool retreating = (bot.Brain as AI.Brain.BotBrain)?.PvpSquad is { } runs && (runs.RetreatsTo != null || runs.Leaving);
+            return KeptForTheNextFight(key, FightIsLost(bot), retreating, weights);
+        }
+
+        /// <summary>True when this 8v8 bot keeps the instant spell for the next fight.</summary>
+        public static bool InstantKept(GameBot bot, Spell spell)
+        {
+            PvpRealmAbilityWeights weights = PvpWeights.Of(bot).Abilities;
+            return weights.InstantsKeptInALostFight && spell.RecastDelay >= weights.InstantsKeptFromRecastSeconds * 1_000 &&
+                   InstantKept(FightIsLost(bot), spell.RecastDelay, weights);
+        }
 
         private const int Reach = 1_500;
 

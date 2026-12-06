@@ -138,22 +138,14 @@ namespace DOL.UnitTests
         [Test]
         public void AGroupThatHasLostBreaksOff()
         {
-            // Half of it dead and the enemy half again as many as its side: it leaves.
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 4, 6, Weights), Is.True);
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 4, 5, Weights), Is.False, "four against five may still be won");
-            Assert.That(PvpKite.BreaksOff(5, 8, 1, 2, 5, 16, Weights), Is.False, "five of eight with a healer fight on");
-            // Its healers dead, it does not wait for the fourth to fall.
-            Assert.That(PvpKite.BreaksOff(6, 8, 0, 2, 6, 9, Weights), Is.True);
-            Assert.That(PvpKite.BreaksOff(6, 8, 0, 2, 6, 8, Weights), Is.False);
-            Assert.That(PvpKite.BreaksOff(8, 8, 0, 0, 8, 16, Weights), Is.False, "a group that never had a healer has not lost one");
-            // With its realm fighting beside it, its four are not alone.
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 12, 16, Weights), Is.False);
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 4, 8, new PvpKiteWeights { BreaksOffAtAlivePercent = 0 }), Is.False);
-            Assert.That(PvpKite.BreaksOff(0, 8, 0, 2, 0, 8, Weights), Is.False);
-            // In some of the fights it loses, not in all: "you would sometimes see a beaten group turn and run".
+            // A group that has lost (bots/pvp/PvpLost.cs) leaves, in some of the fights it loses, not in all:
+            // "you would sometimes see a beaten group turn and run".
+            Assert.That(PvpKite.BreaksOff(true, Weights), Is.True);
+            Assert.That(PvpKite.BreaksOff(false, Weights), Is.False, "a fight that is not lost");
+            Assert.That(PvpKite.BreaksOff(true, new PvpKiteWeights { BreaksOffChancePercent = 0 }), Is.False, "switched off");
             Assert.That(Weights.BreaksOffChancePercent, Is.InRange(20, 50));
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 4, 6, Weights, Weights.BreaksOffChancePercent - 1), Is.True);
-            Assert.That(PvpKite.BreaksOff(4, 8, 1, 2, 4, 6, Weights, Weights.BreaksOffChancePercent), Is.False, "this time it fights to its last");
+            Assert.That(PvpKite.BreaksOff(true, Weights, Weights.BreaksOffChancePercent - 1), Is.True);
+            Assert.That(PvpKite.BreaksOff(true, Weights, Weights.BreaksOffChancePercent), Is.False, "this time it fights to its last");
 
             // It runs to the side with the fewest enemies; toward its start when no side is better; and once it runs it keeps its way.
             Assert.That(PvpKite.RunsAway(new Vector2(1_000, 0), default, new Vector2(0, 5_000)), Is.EqualTo(new Vector2(1_000, 0)));

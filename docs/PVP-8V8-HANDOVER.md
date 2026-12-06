@@ -1,7 +1,7 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.20`. The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.21`. The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +11,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.20` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.21` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -55,7 +55,8 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.17` | A hurt 8v8 bot limps, as your own character does. | `scrim-20261205-145442` (it also holds `opendaoc.sqlite3.db.before-v0.1.18`, the game's database of that moment) |
 | `v0.1.18` | Your own seven, a second spec for the classes, six more classes, guilds with a bench, debuffs. | `scrim-20261205-212146` |
 | `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. | `scrim-20261206-070827` |
-| `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. **Installed now.** | (made by the next install) |
+| `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. | `scrim-20261206-085736` |
+| `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. **Installed now.** | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -76,7 +77,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (3,987 at `v0.1.20`), installs the build on the copy for trying
+It builds, runs the unit tests (4,002 at `v0.1.21`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -108,7 +109,7 @@ and the files below are not touched.
 **A change from start to release**, in the order you gave on 2026-12-03: switch to `main` and
 pull; make a new branch; build and unit-test; `scrim_test.py`; read the recording to see that the
 change does what it should; install on the game you play; then a pull request, merge, a tag
-`v0.1.x` and a GitHub release (`gh release create v0.1.20 --title "..." --notes "..."`).
+`v0.1.x` and a GitHub release (`gh release create v0.1.21 --title "..." --notes "..."`).
 
 ## An evening on the game you play
 
@@ -170,7 +171,22 @@ built. The ones you are most likely to want, with what is built in:
       "Abilities": {
         "GroupPurgeApartSeconds": 15,
         "SpeedOfSoundApartSeconds": 40,
-        "GroupAbilityApartSeconds": 30
+        "GroupAbilityApartSeconds": 30,
+        "KeptInALostFight": true,
+        "InstantsKeptInALostFight": true,
+        "InstantsKeptFromRecastSeconds": 0
+      },
+      "Lost": {
+        "Enabled": true,
+        "MainHealerWeighs": 200,
+        "SecondHealerWeighs": 150,
+        "AgainstPercent": 200,
+        "WithNobodyLeftToKill": true
+      },
+      "QuickCast": {
+        "Enabled": true,
+        "AtPowerAbovePercent": 15,
+        "TakenBackWhenFree": true
       }
     }
 
@@ -195,6 +211,18 @@ The game you play has this one today (2026-12-06):
   charms it before it sets off (off as built, on in the game you play since `v0.1.16`; M13.60).
 - `EnemyNamesHidden`: an 8v8 bot of another realm is shown by its realm rank's title, its guild
   under it (M13.63).
+- `Lost` (since `v0.1.21`, M13.80): when a group finds its fight lost. A living Cleric, Druid or
+  Healer weighs `MainHealerWeighs` to a hundred for anybody else, a Shaman, Friar, Warden or Bard
+  `SecondHealerWeighs`; lost when the enemy weighs `AgainstPercent` to a hundred of your side.
+  Raise `AgainstPercent` (to 250, say) and "THIS ONE IS LOST!" comes later; `Enabled` false and
+  it is never said, no guild breaks off and no bot holds its timers back.
+- `KeptInALostFight`, `InstantsKeptInALostFight`: what a lost group keeps for its next fight.
+  `InstantsKeptFromRecastSeconds` 60 would keep only the instants with a timer of a minute or more.
+- `QuickCast` (since `v0.1.21`): `Enabled` false and no bot presses it. `SpentOn` is the list of
+  the game's spell types it is used for; to take nearsight out, give the whole list without it:
+  `"SpentOn": ["DirectDamage", "DirectDamageWithDebuff", "DamageSpeedDecrease", "Lifedrain",
+  "Bolt", "Mesmerize", "Stun", "SpeedDecrease", "Amnesia", "CureMezz", "Heal",
+  "SummonTheurgistPet"]`.
 
 Restart the server after a change. Not in that file (they are in the code): the size of a pack
 (`PvpTeamPool.PackMost`, 3), what each kind is like (`PvpPrimeTime.cs`, `PvpStyles.cs`), the five
@@ -254,8 +282,8 @@ it is then the only history of those evenings. That folder is not in Git.
 
     $env:DAOC_ROAMS="D:\OfflineDAoC\runtime\server\logs\roams"; $env:DAOC_ROSTERS="D:\OfflineDAoC\runtime\server\pvp-rosters.json"; $env:DAOC_STATE="C:\Workspace\daoc-herald\state"; python -m herald
 
-It never writes to the game. The Docker image had not been built or run as of 2026-12-06; the
-plain Python way is the one that was used.
+It never writes to the game. The Docker container (`daoc-herald`) has been running since
+2026-12-01 and was seen on 2026-12-06 to pick up that morning's evening six minutes after it ended.
 
 **The copy for trying things** was cleaned on 2026-12-06: its 326 oldest build backups and its
 bot-only recordings from before 2026-12-04 were deleted (53 GB). Every recording you played in
@@ -273,6 +301,12 @@ automated tests and by fights and evenings of bots on the copy for trying things
   group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
   the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
   Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.21`, installed 2026-12-06 at 08:57 and not yet played:** Quickcast for the casters
+  (when it is pressed, what it is spent on, taking it back), the new measure of a lost fight,
+  and a lost group keeping its realm abilities and instants. Read in recordings of bots only.
+  The "THIS ONE IS LOST!" call of your own seven by the new measure has run in no evening at
+  all: no evening of bots has a player in it. To change its weights without building, see
+  `Lost` and `QuickCast` in *Changing a number without building*.
 - **`v0.1.20`, installed 2026-12-06 after your morning's evening and not yet played:** the
   races of the Reaver, Necromancer, Spiritmaster and Animist bots, and the bots' creation
   points. Read in recordings of bots only; nobody has looked at these bots in a client.
@@ -299,9 +333,9 @@ automated tests and by fights and evenings of bots on the copy for trying things
 - The Sorcerer is under 15% of its power for half of a fight and more.
 - A group of casters that falls back leaves the Animist's turrets behind, as in the game.
 - A group that never left its start was seen once (2026-11-26, an Eldritch that stood for nine
-  minutes); the cause is not known (roadmap M13.44).
+  minutes); the cause is not known (roadmap M13.44, closed unread on the owner's word, 2026-12-06).
 - The number of groups out in an evening stays what it was: a population that rises and thins
-  is not built (M11.4).
+  is not built (M11.4, closed on the owner's word, 2026-12-06: guilds that log off and the bench do enough).
 - The creation points of the Minstrel, the Skald and the Valewalker bots are spent as a melee
   class's (15 strength, 10 constitution). That was the assistant's choice: those three were in
   none of the lists the owner answered (roadmap M13.79). The character you play is not changed

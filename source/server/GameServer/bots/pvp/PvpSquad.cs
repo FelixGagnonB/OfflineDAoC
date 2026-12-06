@@ -122,6 +122,21 @@ namespace DOL.GS
         public int OwnSide { get; private set; }
         /// <summary>The free enemies that aim at one of its side.</summary>
         public int OnIt { get; private set; }
+        /// <summary>
+        /// Its fight is lost, as it weighed it this second by who is left on each side (bots/pvp/PvpLost.cs).
+        /// A group of bots may break off on it, a player's group says so, and each bot keeps its timers.
+        /// </summary>
+        public bool Lost { get; private set; }
+
+        private bool FindsItLost(List<GameBot> alive, List<GameLiving> foes)
+        {
+            if (!FightStarted || alive.Count == 0 || foes.Count == 0)
+                return false;
+            var middle = new Vector2((float)alive.Average(bot => bot.X), (float)alive.Average(bot => bot.Y));
+            IEnumerable<GameLiving> side = _allies.Where(member => member.IsAlive).Concat(
+                Beside.Where(friend => friend.IsAlive && Vector2.Distance(new Vector2(friend.X, friend.Y), middle) <= BesideWithin));
+            return PvpLost.Is(PvpSideLeft.Of(side), _allies.Any(member => !member.IsAlive), PvpSideLeft.Of(foes), PvpWeights.Of(alive[0]).Lost);
+        }
         /// <summary>True while the group falls back as one: until <see cref="PvpKiteWeights.StandsSeconds"/> after its last leg.</summary>
         public bool Kiting => _kiteUntil != 0 && GameLoop.GameLoopTime < _kiteUntil;
         /// <summary>The legs it has gone back in this kite; 0 when it is not falling back.</summary>
@@ -259,14 +274,13 @@ namespace DOL.GS
         /// A group with a player in it that has lost says so (PvpCalls.Lost) and goes on doing
         /// what it did: it never breaks off by itself. True when it has lost.
         /// </summary>
-        private bool TellIfLost(PvpKiteWeights weights, List<GameBot> alive, List<GameLiving> foes)
+        private bool TellIfLost(List<GameBot> alive, List<GameLiving> foes)
         {
             if (alive.Count == 0 || !_allies.Any(member => member is GamePlayer))
                 return false;
-            int healers = _members.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal), healersAlive = alive.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal);
-            int up = _allies.Count(member => member.IsAlive);
-            if (!PvpKite.BreaksOff(up, _allies.Count, healersAlive, healers, OwnSide, foes.Count, weights))
+            if (!Lost)
                 return false;
+            int up = _allies.Count(member => member.IsAlive);
             _lostSaidAt = GameLoop.GameLoopTime;
             Call(alive[0], "lost", PvpCalls.Lost(up, foes.Count), PvpCalls.TooManyEveryMilliseconds, PvpCalls.LoudTimes);
             return true;
@@ -327,7 +341,7 @@ namespace DOL.GS
             OnIt = foes.Count(enemy => !enemy.IsMezzed && !enemy.IsStunned && enemy.TargetObject is GameLiving { IsAlive: true } aimed &&
                                        (_allies.Contains(aimed) || beside.Contains(aimed)));
             // (Lost altogether is said in place of "too many".)
-            if (TellIfLost(weights, alive, foes))
+            if (TellIfLost(alive, foes))
                 return;
             if (!PvpKite.Outnumbered(OwnSide, OnIt, weights))
             {
@@ -359,6 +373,8 @@ namespace DOL.GS
             List<GameLiving> foes = Known.Where(enemy => enemy.IsAlive).ToList();
             // (A player's call for anything but the kite itself stands over the group's own: it does not fall back under a called push.)
             bool calledOtherwise = _calledOrder is { } called && called != PvpOrder.Extend && now < _calledUntil;
+            // (Weighed before anything else: its last stand and a fight under the player's call can be lost too.)
+            Lost = FindsItLost(alive, foes);
             if (!KitesOnItsOwn || !weights.Enabled || !FightStarted || MopsUp || alive.Count == 0 || foes.Count == 0 || calledOtherwise || MakesLastStand())
             {
                 EndKite();
@@ -398,12 +414,11 @@ namespace DOL.GS
             // A group of casters gives ground to the fighters that are among its healers and casters, whatever the numbers.
             bool castersGive = PvpKite.CastersGiveGround(Style, foes.Count(enemy => !enemy.IsMezzed && !enemy.IsStunned && IsFighter(enemy) &&
                 body.Any(bot => bot.IsWithinRadius(enemy, weights.CastersKiteWithin))), weights);
-            TellIfLost(weights, alive, foes);
+            TellIfLost(alive, foes);
             // It has lost: after its caller's moment it breaks off, and everybody runs.
-            int healers = _members.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal), healersAlive = alive.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal);
+            int healersAlive = alive.Count(bot => PvpMember.RoleOf(bot) == PvpRole.Heal);
             // (A group with a player in it does not break off by itself: the retreat is the player's call.)
-            if (_turnedToFight || _allies.Any(member => member is GamePlayer) ||
-                !PvpKite.BreaksOff(alive.Count, _members.Count, healersAlive, healers, OwnSide, foes.Count, weights, _draw))
+            if (_turnedToFight || _allies.Any(member => member is GamePlayer) || !PvpKite.BreaksOff(Lost, weights, _draw))
                 _lostSince = 0;
             else if (_lostSince == 0)
             {

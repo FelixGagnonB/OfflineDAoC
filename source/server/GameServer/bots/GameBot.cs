@@ -55,6 +55,14 @@ namespace DOL.GS
         public bool IsPvpBot => PvpBuild != null && Owner == null && PersistentRecord == null;
 
         /// <summary>
+        /// An 8v8 bot whose group's fight is lost keeps its instant spells for the next one
+        /// (PvpRealmAbilities.InstantKept). Not a song or a chant: those are kept up, not spent.
+        /// </summary>
+        public bool PvpKeepsInstant(Spell spell) =>
+            IsPvpBot && spell is { IsInstantCast: true, IsPulsing: false } && !BotSongTwistPolicy.IsMobileSong(this, spell) &&
+            PvpRealmAbilities.InstantKept(this, spell);
+
+        /// <summary>
         /// Set by the squad for an 8v8 bot while its fight is on: it moves at sprint speed
         /// (propertycalc/MaxSpeedCalculator.cs), as a player with sprint on does. It costs the bot
         /// no endurance, like all of a bot's movement (PvpPositionWeights.SprintInFights).
@@ -2811,6 +2819,12 @@ namespace DOL.GS
             // An 8v8 bot of a slow level waits a moment before a cast that takes time (PvpHands); a song it keeps up is not one.
             if (IsPvpBot && spell is { IsInstantCast: false } && !BotSongTwistPolicy.IsMobileSong(this, spell) && PvpHands.Hesitates(this))
                 return false;
+            // With Quickcast up an 8v8 bot casts only what it is for (PvpQuickCastWeights.SpentOn): anything else waits.
+            if (spellCastingAbilityHandler == null && PvpQuickCast.Withholds(this, spell))
+                return false;
+            // In a fight its group has lost, an 8v8 bot keeps its instants (the last word; the choices leave them out before this).
+            if (spellCastingAbilityHandler == null && PvpKeepsInstant(spell))
+                return false;
             // Final boundary as well as selection filtering: no rank of the
             // disabled shield can keep a Cabalist/Enchanter bot channeling.
             if (AutonomousPetSupport.IsDisabledBotDamageShield(this, spell) ||
@@ -2844,9 +2858,10 @@ namespace DOL.GS
             else if (IsTemporaryGroupHelper && !BotSongTwistPolicy.IsMobileSong(this, spell))
                 (Brain as BotBrain)?.MarkTemporaryCompanionRestActivity();
 
-            // Quickcast is explicitly disabled for all bot kinds. Clear a
-            // lingering externally applied effect without changing human casts.
-            EffectListService.GetAbilityEffectOnTarget(this, eEffect.QuickCast)?.End();
+            // Quickcast is disabled for every kind of bot but the 8v8 bot, which presses it by its own rule
+            // (bots/pvp/PvpQuickCast.cs). Clear a lingering externally applied effect without changing human casts.
+            if (!IsPvpBot)
+                EffectListService.GetAbilityEffectOnTarget(this, eEffect.QuickCast)?.End();
 
             if (IsRecoveryResting && !IsTemporaryGroupHelper &&
                 !BotSongTwistPolicy.IsMobileSong(this, spell))

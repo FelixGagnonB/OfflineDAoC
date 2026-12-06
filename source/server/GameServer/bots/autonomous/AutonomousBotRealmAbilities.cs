@@ -357,6 +357,8 @@ public static class AutonomousBotRealmAbilities
 
     private static bool Wanted(GameBot bot, string key) => key switch
     {
+        // In a fight its group has lost, an 8v8 bot keeps its timers for the next one (bots/pvp/PvpRealmAbilities.cs).
+        _ when bot.IsPvpBot && PvpRealmAbilities.KeptForTheNextFight(bot, key) => false,
         // An 8v8 bot weighs its Purge (bots/pvp/PvpPurge.cs).
         Purge or PurgeReduced or PvpPurge.GroupPurgeKey when bot.IsPvpBot => PvpPurge.Wanted(bot, key),
         // The abilities only an 8v8 bot has (bots/pvp/PvpRealmAbilities.cs).

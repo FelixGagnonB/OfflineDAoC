@@ -502,11 +502,17 @@ namespace DOL.AI.Brain
                             spell.Level <= Body.Level)
             .OrderByDescending(spell => spell.Level).FirstOrDefault();
 
+        /// <summary>An 8v8 bot that has pressed Quickcast and not cast yet: its next spell goes through the blows, at twice its power (bots/pvp/PvpQuickCast.cs).</summary>
+        private bool PvpQuickCastUp => BotBody?.IsPvpBot == true && PvpQuickCast.Up(Body);
+
+        /// <summary>Somebody's blow or its own swing keeps it from beginning a cast, and no Quickcast is up to cast through it.</summary>
+        private bool PvpKeptFromCasting => Body.IsBeingInterrupted && !PvpQuickCastUp;
+
         /// <summary>Casts the point-blank area spell on the enemy pets around this bot. True when the cast began.</summary>
         public bool PvpBlast(int pets)
         {
-            if (Body.IsCasting || Body.IsIncapacitated || Body.IsBeingInterrupted || Body.castingComponent?.HasPendingSkillRequests == true ||
-                PvpPointBlank() is not { } spell || Body.GetSkillDisabledDuration(spell) != 0 || Body.Mana < BotBody.PowerCost(spell))
+            if (Body.IsCasting || Body.IsIncapacitated || PvpKeptFromCasting || Body.castingComponent?.HasPendingSkillRequests == true ||
+                PvpPointBlank() is not { } spell || Body.GetSkillDisabledDuration(spell) != 0 || Body.Mana < BotBody.PowerCost(spell) * (PvpQuickCastUp ? 2 : 1))
                 return false;
             Body.StopMovingOnPath();
             Body.StopMoving();
@@ -1089,6 +1095,8 @@ namespace DOL.AI.Brain
                 ownDamage.Add(type);
             var spells = new Dictionary<PvpActionKind, Spell>();
             var instants = new Dictionary<PvpActionKind, Spell>();
+            // Quickcast is up: a spell with a cast time goes through the blows, and costs twice its power.
+            bool quickUp = PvpQuickCastUp;
             // A fighter's turn is its swing: a spell with a cast time only while it is held in place with nobody in reach of its
             // weapon (PvpActionChoice.FighterCasts), and its instant damage over time is its damage (the Valewalker, 2026-12-04).
             bool fighter = PvpMember.ArchetypeOf(BotBody) == PvpBuffArchetype.Melee;
@@ -1110,14 +1118,18 @@ namespace DOL.AI.Brain
                 // A kind every class is asked for, and this bot has no such spell: nothing to say of it.
                 if (ofKind.Count == 0 && !ofTheClass.Contains(kind))
                     continue;
-                bool Ready(Spell spell) => Body.GetSkillDisabledDuration(spell) == 0 && Body.Mana >= BotBody.PowerCost(spell);
+                bool Ready(Spell spell) => Body.GetSkillDisabledDuration(spell) == 0 &&
+                                           Body.Mana >= BotBody.PowerCost(spell) * (quickUp && spell.CastTime > 0 ? 2 : 1);
                 // (Of its nukes the one that does the most for its cast, not the one of the highest level: PvpActionChoice.DamagePerCastSecond.)
                 Spell cast = midCast || !fighterCasts && kind != PvpActionKind.CureMez ? null : ofKind
-                    .Where(spell => spell.CastTime > 0 && Ready(spell) && (spell.Uninterruptible || !Body.IsBeingInterrupted))
+                    // (With Quickcast up, only what it is for: PvpQuickCastWeights.SpentOn.)
+                    .Where(spell => spell.CastTime > 0 && Ready(spell) &&
+                                    (quickUp ? PvpQuickCast.SpentOn(spell.SpellType, spell.CastTime, weights.QuickCast) : spell.Uninterruptible || !Body.IsBeingInterrupted))
                     .OrderByDescending(spell => kind == PvpActionKind.Damage ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime)
                         : kind == PvpActionKind.DamageOverTime ? spell.Damage : 0)
                     .FirstOrDefault();
-                Spell instant = ofKind.FirstOrDefault(spell => spell.CastTime == 0 && Ready(spell));
+                // (In a fight its group has lost it keeps its instants: GameBot.PvpKeepsInstant.)
+                Spell instant = ofKind.FirstOrDefault(spell => spell.CastTime == 0 && Ready(spell) && !BotBody.PvpKeepsInstant(spell));
                 if (cast != null)
                     spells[kind] = cast;
                 if (instant != null)

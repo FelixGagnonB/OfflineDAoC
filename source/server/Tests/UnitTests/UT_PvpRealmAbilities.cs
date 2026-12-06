@@ -321,6 +321,30 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void InALostFightTheTimersAreKeptButSpeedOfSoundOnARetreat()
+        {
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(AutonomousBotRealmAbilities.Purge, true, false, Weights), Is.True);
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(PvpRealmAbilities.AvoidPain, true, false, Weights), Is.True);
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(PvpRealmAbilities.SpeedOfSound, true, false, Weights), Is.True, "not to get in");
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(PvpRealmAbilities.SpeedOfSound, true, true, Weights), Is.False, "it gets the rest away");
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(AutonomousBotRealmAbilities.Purge, false, false, Weights), Is.False, "a fight that is not lost");
+            Assert.That(PvpRealmAbilities.KeptForTheNextFight(AutonomousBotRealmAbilities.Purge, true, false,
+                new PvpRealmAbilityWeights { KeptInALostFight = false }), Is.False, "switched off");
+        }
+
+        [Test]
+        public void InALostFightTheInstantsAreKept()
+        {
+            Assert.That(PvpRealmAbilities.InstantKept(true, 0, Weights), Is.True, "every instant, as the owner said it");
+            Assert.That(PvpRealmAbilities.InstantKept(true, 600_000, Weights), Is.True);
+            Assert.That(PvpRealmAbilities.InstantKept(false, 600_000, Weights), Is.False, "a fight that is not lost");
+            var longOnes = new PvpRealmAbilityWeights { InstantsKeptFromRecastSeconds = 60 };
+            Assert.That(PvpRealmAbilities.InstantKept(true, 20_000, longOnes), Is.False, "a short timer goes on");
+            Assert.That(PvpRealmAbilities.InstantKept(true, 600_000, longOnes), Is.True, "a long one is kept");
+            Assert.That(PvpRealmAbilities.InstantKept(true, 600_000, new PvpRealmAbilityWeights { InstantsKeptInALostFight = false }), Is.False, "switched off");
+        }
+
+        [Test]
         public void SerenityAndEtherealBondHaveTheirPrerequisites()
         {
             Assert.That(AutonomousBotRealmAbilities.Requirement("AtlasOF_Serenity", 6), Is.EqualTo((AutonomousBotRealmAbilities.AugAcuity, 2)));
