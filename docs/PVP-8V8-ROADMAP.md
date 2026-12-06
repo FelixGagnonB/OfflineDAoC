@@ -4294,6 +4294,31 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.79** (S) Races the classes can be, and the 30 creation points (2026-12-06; branch `bot-races-valid`,
+  PR #33). *Automated only; nobody has looked at these bots in a client. Not on the play install and not released:
+  both wait for the owner's word.*
+  - **Races.** Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the owner's words, the reason
+    and the numbers are in the Races open question at the end of this file.
+  - **Creation points.** An 8v8 bot was its race's base attributes plus the gains of its levels: it spent none of
+    the 30 points a player has when the character is made. It came up when the owner read the race numbers:
+    "Animist needs +15dex/+10 whatever mana is for hibernia (charisma?)". Asked for each kind of class, the owner:
+    "Casters: +15dex +10 intel", "Healers and Support: +15dex +10 stats that increase mana pool", "Melee: +15str
+    +10 con". Each is exactly 30 points (the first 10 in an attribute cost 1 each, the next 5 cost 2 each).
+    `PvpBuildCatalog.CreationPoints`, added in `GameBot.RebuildPlayerBaseStats` for bots made from a catalogue
+    build only; companion bots and gamebots are as they were.
+    - *The assistant's reading, not the owner's words:* Midgard's casters have their power from piety and put the
+      10 there, not in intelligence. The Minstrel, the Skald and the Valewalker were in neither list put to the
+      owner and spend as melee; the Friar, in the healers' list, spends as a healer whichever build it has.
+    - The character the owner plays is not touched: `/8v8 ready` gives it gear, spec and abilities, not attributes.
+    - Build without errors; 3,987 unit tests pass (22 new cases: the owner's three sentences by class, every class
+      with a build spends exactly 30, the cost of the eleventh point).
+    - `scrim_test.py` passed (36 teams, 13 fights, 4 wipes, no faults in the log). Read from the spawn lines
+      against the run of the same morning before the change: each of the 14 melee classes starts with more hit
+      points (Armsman 1,663 to 1,707, Berserker 1,628 to 1,672) and none of the other 19 does; each of those 19
+      starts with more power (4 to 22 points at the lowest of its bots, which are not of the same realm rank in
+      the two runs) and no melee class does. Dexterity is not in the recording; the same spells are begun with a
+      cast time about 4% shorter (Patch of Ivy 1,683 to 1,620 ms, Plague Spores 1,984 to 1,910, Obsidian Strike
+      1,577 to 1,512). Strength is not in the recording and was not read from hits: it rests on the unit tests.
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built

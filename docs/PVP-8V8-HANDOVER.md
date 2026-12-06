@@ -301,6 +301,8 @@ automated tests and by fights and evenings of bots on the copy for trying things
 - Up to `v0.1.19` the Reaver bot is asked for as a Highlander and the Animist bot as a Lurikeen,
   which those classes cannot be on this server, so each such bot gets one of its class's races at
   random. The fix (Reaver and Necromancer Saracen, Animist Sylvan, Spiritmaster Kobold; the
-  owner, 2026-12-06) is on the branch `bot-races-valid`: built, unit-tested and tried on the copy
-  for trying things, which has it installed. It is **not on the game you play and not released**
-  until the owner says so (see the roadmap's open questions).
+  owner, 2026-12-06) is on the branch `bot-races-valid` (PR #33), together with the 30 creation
+  points the bots did not spend until then (casters, healers and support 15 dexterity and 10 in
+  their power attribute; melee 15 strength and 10 constitution). Both are built, unit-tested and
+  tried on the copy for trying things, which has them installed. They are **not on the game you
+  play and not released** until the owner says so (roadmap M13.79).
