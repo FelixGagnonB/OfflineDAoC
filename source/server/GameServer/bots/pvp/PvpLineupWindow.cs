@@ -14,13 +14,18 @@ namespace DOL.GS
     /// <param name="Own">The build the player itself plays; null when its class has none.</param>
     /// <param name="OwnClass">The player's class, shown when it has no build.</param>
     /// <param name="Seven">The seven companions, in their places.</param>
-    /// <param name="Slot">The place (1 to 7) that is being given to another build; 0 for the list of the seven.</param>
+    /// <param name="Slot">The place (1 to 7) that was clicked and waits for a build of the bench; 0 when none does.</param>
     /// <param name="Groups">The ready-made groups of the realm and the player's own picks: the word to click and whether it is the one shown.</param>
-    /// <param name="Bench">Companions the roster keeps that are not among the seven: name, build and rank.</param>
+    /// <param name="Bench">For the builds the roster keeps somebody of who is not among the seven: who would come, by name and rank.</param>
+    /// <param name="Picked">The build of the bench that was clicked and waits for a place; null when none does.</param>
     /// <param name="Note">What is said under the list: when the picks take effect, or how to bring them in.</param>
     /// <param name="Leave">The word that leaves the window for the one it was opened from; null when it was opened by itself.</param>
     public sealed record PvpLineupView(eRealm Realm, string Own, string OwnClass, IReadOnlyList<PvpLineupPlace> Seven, int Slot = 0,
-        IReadOnlyList<(string Word, bool Chosen)> Groups = null, IReadOnlyList<PvpLineupPlace> Bench = null, string Note = null, string Leave = null);
+        IReadOnlyList<(string Word, bool Chosen)> Groups = null, IReadOnlyList<PvpLineupPlace> Bench = null, string Note = null, string Leave = null,
+        string Picked = null);
+
+    /// <summary>What a click in the window leaves picked, and what it gives: <c>Build</c> takes <c>Place</c> when it is not null.</summary>
+    public sealed record PvpLineupClick(int Slot = 0, string Picked = null, int Place = 0, string Build = null);
 
     /// <summary>
     /// The window in which a player picks its seven companions (<c>/8v8 lineup</c>, and "Change group" in <c>/8v8 setup</c>).
@@ -29,12 +34,15 @@ namespace DOL.GS
     /// seven are a list, one companion a line with its name and rank; a click on one opens the builds it can be given,
     /// by what they do in a group and under names a player reads (a class and what it trained). Only text and the
     /// reading of a click are here, so all of it is unit-tested; the window itself is Pvp8v8SetupMenu.
+    /// The owner the same day, having tried that one (the builds on a page of their own, opened by the click): "It works
+    /// fine, but I am not sure if I like it", and asked for the group and the bench in one window, a click on either
+    /// doing the same. The client's window is one column of text, so the two are one above the other: a click picks a
+    /// companion or a build of the bench, and a click in the other part makes the change.
     /// </summary>
     public static class PvpLineupWindow
     {
         public const string MainWord = "Main";
         public const string MineWord = "My own";
-        public const string CancelWord = "Cancel";
         public const string BringWord = "Bring them in";
 
         /// <summary>The names the rule below would give two builds of a class alike in their first two lines.</summary>
@@ -127,40 +135,70 @@ namespace DOL.GS
         private static string Who(PvpLineupPlace place) =>
             place.Name == null ? "new" : $"{place.Name}, {place.Rank}";
 
-        /// <summary>The most companions out of the group that the window names; the others are counted.</summary>
-        public const int BenchShown = 6;
-
-        public static string Text(PvpLineupView view)
+        /// <summary>
+        /// What a click does to what is picked. A companion and a build of the bench, clicked in either order, make a
+        /// change: the build takes the companion's place. A second click on the same part moves the pick there, one on
+        /// what is picked lets it go, and any other word of the window lets it go too.
+        /// </summary>
+        public static PvpLineupClick Click(eRealm realm, int slot, string picked, string word)
         {
-            if (view.Slot >= 1 && view.Slot <= view.Seven.Count)
-                return PlaceText(view);
-            string text = "Your group. Click a companion to give its place to another.\n\n" +
-                          $"You: {(view.Own != null ? Label(view.Own) : view.OwnClass)}\n" +
-                          string.Concat(view.Seven.Select((place, index) => $"[{index + 1} {Label(place.Build)}]   {Who(place)}\n")) + "\n" +
-                          Summary(view.Realm, view.Seven.Select(place => place.Build).Append(view.Own)) + "\n";
-            if (view.Groups is { Count: > 1 })
-                text += "Or take a whole group:   " + string.Join("   ", view.Groups.Select(group => Pick(group.Word, group.Chosen))) + "\n\n";
-            if (view.Bench is { Count: > 0 })
-                text += "Not out with you: " + string.Join(", ", view.Bench.Take(BenchShown).Select(place => $"{place.Name} ({Label(place.Build)}, {place.Rank})")) +
-                        (view.Bench.Count > BenchShown ? $" and {view.Bench.Count - BenchShown} more" : string.Empty) +
-                        ". Each comes back with its name and rank when you pick its build.\n\n";
-            return text + view.Note + (view.Leave == null ? string.Empty : $"\n\n[{view.Leave}]");
+            if (PlaceOf(word) is > 0 and int place)
+                return picked != null ? new PvpLineupClick(Place: place, Build: picked) : new PvpLineupClick(Slot: place == slot ? 0 : place);
+            if (Find(realm, word) is { } build)
+            {
+                return slot > 0 ? new PvpLineupClick(Place: slot, Build: build.Id)
+                    : new PvpLineupClick(Picked: string.Equals(build.Id, picked, StringComparison.OrdinalIgnoreCase) ? null : build.Id);
+            }
+            return new PvpLineupClick();
         }
 
-        private static string PlaceText(PvpLineupView view)
+        /// <summary>How much the bench says of the companions the roster keeps: name and rank, the rank, nothing.</summary>
+        private enum Kept { NameAndRank, Rank, Nothing }
+
+        /// <summary>
+        /// The window: the group, then the bench (every build of the realm, by what it does in a group). It is one packet
+        /// (Pvp8v8Setup.MaxWindowBytes), so the bench says less of its companions when their names would make it too long.
+        /// </summary>
+        public static string Text(PvpLineupView view)
         {
-            PvpLineupPlace place = view.Seven[view.Slot - 1];
-            string text = $"Place {view.Slot} is {(place.Name == null ? "a" : place.Name + ", a")} {Label(place.Build)}{(place.Rank == null ? string.Empty : $" ({place.Rank})")}. " +
-                          "Give the place to:\n\n";
+            foreach (Kept kept in new[] { Kept.NameAndRank, Kept.Rank })
+            {
+                string text = Text(view, kept);
+                if (System.Text.Encoding.UTF8.GetByteCount(text) <= Commands.Pvp8v8Setup.MaxWindowBytes)
+                    return text;
+            }
+            return Text(view, Kept.Nothing);
+        }
+
+        private static string Text(PvpLineupView view, Kept kept)
+        {
+            bool Same(string build, string other) => string.Equals(build, other, StringComparison.OrdinalIgnoreCase);
+            int slot = view.Slot >= 1 && view.Slot <= view.Seven.Count ? view.Slot : 0;
+            string text = "YOUR GROUP\n" +
+                          $"You: {(view.Own != null ? Label(view.Own) : view.OwnClass)}\n" +
+                          string.Concat(view.Seven.Select((place, index) => $"{Pick($"{index + 1} {Label(place.Build)}", index + 1 == slot)}   {Who(place)}\n")) +
+                          Summary(view.Realm, view.Seven.Select(place => place.Build).Append(view.Own)) + "\n" +
+                          "THE BENCH\n";
+            string OnTheBench(PvpBuild build)
+            {
+                PvpLineupPlace who = kept == Kept.Nothing ? null : view.Bench?.FirstOrDefault(place => Same(place.Build, build.Id));
+                return Pick(Label(build), Same(build.Id, view.Picked)) +
+                       (who == null ? string.Empty : kept == Kept.Rank ? $" ({who.Rank})" : $" ({who.Name} {who.Rank})");
+            }
             List<PvpBuild> builds = PvpPlayerReady.BuildsFor(view.Realm).ToList();
             for (int part = 0; part < PartNames.Length; part++)
             {
                 // (A class's builds side by side, the classes in the order the realm's builds have them.)
                 List<PvpBuild> ofIt = builds.Where(build => PartOf(build) == part).GroupBy(build => build.Class).SelectMany(ofAClass => ofAClass).ToList();
                 if (ofIt.Count > 0)
-                    text += $"{PartNames[part]}:   " + string.Join("   ", ofIt.Select(build => Pick(Label(build), string.Equals(build.Id, place.Build, StringComparison.OrdinalIgnoreCase)))) + "\n\n";
+                    text += $"{PartNames[part]}:   " + string.Join("   ", ofIt.Select(OnTheBench)) + "\n";
             }
-            return text + $"What is in <> has the place now.\n\n[{CancelWord}]";
+            text += "\n" + (slot > 0 ? $"Place {slot} is picked: click who takes it on the bench."
+                        : view.Picked != null ? $"{Label(view.Picked)} is picked: click the place it takes in your group."
+                        : "Click one in your group and one on the bench, in either order: the one from the bench takes the place.") + "\n\n";
+            if (view.Groups is { Count: > 1 })
+                text += "Whole groups:   " + string.Join("   ", view.Groups.Select(group => Pick(group.Word, group.Chosen))) + "\n\n";
+            return text + view.Note + (view.Leave == null ? string.Empty : $"\n\n[{view.Leave}]");
         }
     }
 }

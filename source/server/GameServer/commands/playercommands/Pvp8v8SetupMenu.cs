@@ -119,6 +119,8 @@ namespace DOL.GS.Commands
         private readonly bool _lineupOnly;
         /// <summary>The window shows the player's seven (PvpLineupWindow), not the setup.</summary>
         private bool _lineupPage;
+        /// <summary>The build of the bench that was clicked there and waits for a place.</summary>
+        private string _picked;
 
         private Pvp8v8SetupMenu(GamePlayer owner, bool lineupOnly)
         {
@@ -192,8 +194,10 @@ namespace DOL.GS.Commands
                 roster.Remove(kept);
                 places.Add(new PvpLineupPlace(seven[index], kept?.Name, kept == null ? null : Rank(kept)));
             }
-            List<PvpLineupPlace> bench = roster.Where(entry => PvpPlayerReady.BuildsFor(_owner.Realm).Contains(PvpBuildCatalog.Find(entry.Build)))
-                .OrderByDescending(entry => entry.RealmPoints).Select(entry => new PvpLineupPlace(entry.Build, entry.Name, Rank(entry))).ToList();
+            // On the bench, of each build: the companion that comes when one more of it is taken (the next place of that build).
+            List<PvpLineupPlace> bench = PvpPlayerReady.BuildsFor(_owner.Realm)
+                .Select(build => PvpRoster.Find(roster, build.Id, seven.Count(id => string.Equals(id, build.Id, StringComparison.OrdinalIgnoreCase))))
+                .Where(entry => entry != null).Select(entry => new PvpLineupPlace(entry.Build, entry.Name, Rank(entry))).ToList();
             var groups = new List<(string Word, bool Chosen)> { (PvpLineupWindow.MainWord, _setup.Own == null) };
             groups.AddRange(PvpBuildCatalog.Variants.Where(group => group.Realm == _owner.Realm).Select(group => (group.Id, group.Id == _setup.Own)));
             if (_custom != null)
@@ -207,7 +211,7 @@ namespace DOL.GS.Commands
                 : _lineupOnly ? "Kept at each click: your next evening begins with this group."
                 : "Start begins with this group.";
             return new PvpLineupView(_owner.Realm, PvpCustomGroup.PlayerBuildOf(_owner), ((eCharacterClass)_owner.CharacterClass.ID).ToString(), places, _setup.Slot,
-                groups, bench, note, _lineupOnly ? null : DoneWord);
+                groups, bench, note, _lineupOnly ? null : DoneWord, _picked);
         }
 
         private const string DoneWord = "Done";
@@ -229,26 +233,21 @@ namespace DOL.GS.Commands
                 eChatType.CT_Say, eChatLoc.CL_PopupWindow);
         }
 
-        /// <summary>A click in the window of the seven: a companion, a build for its place, a whole group, or a word of the window.</summary>
+        /// <summary>A click in the window of the seven: a companion, a build of the bench, a whole group, or a word of the window.</summary>
         private void LineupClick(string word)
         {
             word = word.Trim();
             bool Is(string other) => string.Equals(word, other, StringComparison.OrdinalIgnoreCase);
-            if (_setup.Slot > 0)
+            // A companion and a build of the bench, in either order: the build takes the place (PvpLineupWindow.Click).
+            PvpLineupClick click = PvpLineupWindow.Click(_owner.Realm, _setup.Slot, _picked, word);
+            (_setup, _picked) = (_setup with { Slot = click.Slot }, click.Picked);
+            string[] seven = Seven().ToArray();
+            if (click.Build != null && click.Place <= seven.Length && !string.Equals(seven[click.Place - 1], click.Build, StringComparison.OrdinalIgnoreCase))
             {
-                // A build for the place that is open; anything else closes it and changes nothing.
-                string[] seven = Seven().ToArray();
-                if (PvpLineupWindow.Find(_owner.Realm, word) is { } build && _setup.Slot <= seven.Length &&
-                    !string.Equals(seven[_setup.Slot - 1], build.Id, StringComparison.OrdinalIgnoreCase))
-                {
-                    seven[_setup.Slot - 1] = build.Id;
-                    if (PvpCustomGroup.Save(_owner, seven) != null)
-                        (_custom, _setup) = (seven, _setup with { Own = PvpCustomGroup.IdFor(_owner) });
-                }
-                _setup = _setup with { Slot = 0 };
+                seven[click.Place - 1] = click.Build;
+                if (PvpCustomGroup.Save(_owner, seven) != null)
+                    (_custom, _setup) = (seven, _setup with { Own = PvpCustomGroup.IdFor(_owner) });
             }
-            else if (PvpLineupWindow.PlaceOf(word) is > 0 and int place)
-                _setup = _setup with { Slot = place };
             else if (Is(PvpLineupWindow.MainWord))
                 _setup = _setup with { Own = null };
             else if (Is(PvpLineupWindow.MineWord) && _custom != null)
@@ -310,7 +309,7 @@ namespace DOL.GS.Commands
             if (_lineupPage)
                 LineupClick(text);
             else if (string.Equals(text.Trim(), Pvp8v8Setup.ChangeWord, StringComparison.OrdinalIgnoreCase))
-                _lineupPage = true;
+                (_lineupPage, _picked, _setup) = (true, null, _setup with { Slot = 0 });
             else
                 _setup = _setup.After(text, _owner.Realm);
             // A higher rank picked: the player has its points at once, to train before clicking Start.
