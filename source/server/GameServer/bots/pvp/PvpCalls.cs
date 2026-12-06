@@ -328,6 +328,18 @@ namespace DOL.GS
 
         public static string Retreating(string caller) => $"Retreating with {caller}.";
 
+        /// <summary>
+        /// Whether a member drops what it is on and goes for the kill target: the damage dealers, on the player's
+        /// /8v8 call assist and while their group collapses on its own call. Not the shield fighter: on the player's
+        /// call it takes the called target at any distance, but an enemy on the back line that its Slam would stop
+        /// still comes first (PvpPeelWeights.CalledTargetAtAnyDistance). The owner, 2026-12-06: "My /8v8 call assist
+        /// should override their extend and make then go for my target", and of a first build that sent the shield
+        /// fighter with the others: "If I call for an assist and something goes for our backline, tht target should
+        /// get CC, slam (stun) being 1 type of cc."
+        /// </summary>
+        public static bool CalledOnto(PvpRole role, bool playersCall, bool groupCollapses) =>
+            role == PvpRole.Assist && (playersCall || groupCollapses);
+
         /// <summary>What the group answers to a retreat called by a member who is dead.</summary>
         public static string CannotRetreat(string caller) => $"You are down, {caller}: nobody to run with. We fight on.";
 

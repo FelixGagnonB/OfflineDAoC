@@ -147,5 +147,72 @@ namespace DOL.UnitTests
             List<PvpPeelView> enemies = [Enemy(0, kill: true, fromWard: 1_200), Enemy(1, onWard: true)];
             Assert.That(PvpPeel.ChooseTarget(enemies, aggressive, out _), Is.EqualTo(0));
         }
+
+        [Test]
+        public void TheShieldFighterDoesNotStandIdleWhileSomebodyIsOnTheBackLine()
+        {
+            // The owner's evening of 2026-12-06: a Savage that Slam would not stop, on the Cabalist 1,500 units from the Cleric
+            // the Paladin guarded, and the kill target too. It scored 0 on the back line and -5 as the kill target.
+            PvpPeelView savage = Enemy(0, onBackline: true, kill: true, canStun: false, fromWard: 1_500);
+            Assert.That(PvpPeel.ChooseTarget([savage], Weights, out _), Is.EqualTo(0));
+            Assert.That(PvpPeel.ChooseTarget([savage], new PvpPeelWeights { NeverIdleUnderThreat = false }, out _), Is.EqualTo(-1));
+            // The one in melee on a caster before a kill target that is elsewhere.
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: true, fromWard: 1_800), Enemy(1, onBackline: true, canStun: false, fromWard: 1_400)], Weights, out _), Is.EqualTo(1));
+            // One that is only running at them, still far: the kill target, as with nobody near them.
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: true, fromWard: 1_800), Enemy(1, coming: true, canStun: false, fromWard: 1_400)], Weights, out double score), Is.EqualTo(0));
+            Assert.That(score, Is.EqualTo(37));
+            // A kill target beyond its reach is still left, and so is a sleeper or a stunned enemy on the back line.
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: true, fromWard: 2_600), Enemy(1, coming: true, canStun: false, fromWard: 1_400)], Weights, out _), Is.EqualTo(-1));
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, onBackline: true, mezzed: true, fromWard: 1_400)], Weights, out _), Is.EqualTo(-1));
+            // Nearer, nothing changes: the choice by score stands.
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: true, fromWard: 300), Enemy(1, onWard: true)], Weights, out _), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void UnderExtendTheShieldFighterKeepsToTheReachOfTheOtherFighters()
+        {
+            // The owner, 2026-12-06: "under extend, neither fighter or shield fighter will run to 2500 units away right?"
+            Assert.That(PvpPeel.KillCounts(true, 900, false, 1_000), Is.True);
+            Assert.That(PvpPeel.KillCounts(true, 1_100, false, 1_000), Is.False);
+            // A quarter more for the one it is on already, as for the other fighters.
+            Assert.That(PvpPeel.KillCounts(true, 1_100, true, 1_000), Is.True);
+            Assert.That(PvpPeel.KillCounts(true, 1_300, true, 1_000), Is.False);
+            // Under any other order, and for the target the player has called: as far as its score takes it.
+            Assert.That(PvpPeel.KillCounts(true, 2_400, false, 0), Is.True);
+            Assert.That(PvpPeel.KillCounts(false, 100, false, 0), Is.False);
+            // Out of that reach the kill target is nobody to go for; an enemy in melee on a caster still is.
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: PvpPeel.KillCounts(true, 1_800, false, 1_000), fromWard: 1_800)], Weights, out _), Is.EqualTo(-1));
+            Assert.That(PvpPeel.ChooseTarget([Enemy(0, kill: PvpPeel.KillCounts(true, 1_400, false, 1_000), onBackline: true, canStun: false, fromWard: 1_400)], Weights, out _), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ThePlayersAssistCallTakesTheShieldFighterToo()
+        {
+            // The owner, 2026-12-06: "My /8v8 call assist should override their extend and make then go for my target".
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Assist, true, false), Is.True);
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Assist, false, true), Is.True);
+            // The shield fighter is not sent off with them: "If I call for an assist and something goes for our backline,
+            // tht target should get CC, slam (stun) being 1 type of cc."
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Peel, true, true), Is.False);
+            PvpPeelView called = Enemy(0, kill: true, fromWard: 2_800) with { Called = true };
+            // With nobody on the back line it goes for the called target however far it is; uncalled, that one is left.
+            Assert.That(PvpPeel.ChooseTarget([called], Weights, out double score), Is.EqualTo(0));
+            Assert.That(score, Is.EqualTo(55));
+            Assert.That(PvpPeel.ChooseTarget([called with { Called = false }], Weights, out _), Is.EqualTo(-1));
+            // An enemy on its ward, or on another healer or caster, that Slam would stop comes first.
+            Assert.That(PvpPeel.ChooseTarget([called, Enemy(1, onWard: true)], Weights, out _), Is.EqualTo(1));
+            Assert.That(PvpPeel.ChooseTarget([called, Enemy(1, onBackline: true, fromWard: 400)], Weights, out _), Is.EqualTo(1));
+            Assert.That(PvpPeel.ChooseTarget([called, Enemy(1, coming: true, fromWard: 600)], Weights, out _), Is.EqualTo(1));
+            // Once that one is stunned, or if Slam would not stop it and it is not on the ward itself: the called target.
+            Assert.That(PvpPeel.ChooseTarget([called, Enemy(1, onBackline: true, canStun: false, fromWard: 400) with { Stunned = true }], Weights, out _), Is.EqualTo(0));
+            Assert.That(PvpPeel.ChooseTarget([called, Enemy(1, onBackline: true, canStun: false, fromWard: 400)], Weights, out _), Is.EqualTo(0));
+            // As it was: with an enemy on the back line the called target counted only near the ward.
+            var before = new PvpPeelWeights { CalledTargetAtAnyDistance = false, NeverIdleUnderThreat = false };
+            Assert.That(PvpPeel.ChooseTarget([called with { FromWard = 900 }, Enemy(1, coming: true, canStun: false, fromWard: 1_400)], before, out _), Is.EqualTo(-1));
+            // Healers heal, and the controller and the interrupter keep their work, as before.
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Heal, true, true), Is.False);
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Control, true, true), Is.False);
+            Assert.That(PvpCalls.CalledOnto(PvpRole.Interrupt, true, true), Is.False);
+        }
     }
 }

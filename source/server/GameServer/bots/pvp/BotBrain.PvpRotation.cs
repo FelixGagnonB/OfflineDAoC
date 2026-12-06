@@ -1393,6 +1393,15 @@ namespace DOL.AI.Brain
                 if (scored.Option.Short > 0 && scored.Option.Kind != PvpActionKind.CureMez && PvpSquad is { FightStarted: false } &&
                     weights.Position.BackRowStopsAt > 0 && PvpMember.ArchetypeOf(BotBody) != PvpBuffArchetype.Melee)
                     continue;
+                // Under Extend it does not walk in to cast from where its healers no longer reach it; the player's
+                // called target it still walks to (PvpSquad.ExtendKeepsFrom).
+                if (scored.Option.Short > 0 && scored.Option.Kind != PvpActionKind.CureMez && enemies.Contains(aim) &&
+                    PvpSquad is { } itsSquad && !itsSquad.IsCalledAssist(aim))
+                {
+                    Vector2 walksFrom = new(Body.X, Body.Y), walk = new Vector2(aim.X, aim.Y) - walksFrom;
+                    if (walk.LengthSquared() > 1 && itsSquad.ExtendKeepsFrom(BotBody, walksFrom + Vector2.Normalize(walk) * scored.Option.Short, aim == PvpWorkTarget))
+                        continue;
+                }
                 if (enemies.Contains(aim))
                     (PvpWorkTarget, PvpWorkRange, PvpWorkTick) = (aim,
                         spell.Target == eSpellTarget.SELF || spell.Range <= 0 ? spell.Radius : spell.CalculateEffectiveRange(Body), GameLoop.GameLoopTime);

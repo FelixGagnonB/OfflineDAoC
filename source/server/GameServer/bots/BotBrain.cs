@@ -4267,6 +4267,11 @@ namespace DOL.AI.Brain
             bool ServantCanReach(GameLiving commandTarget, Spell wrapper)
             {
                 Spell payload = SkillBase.GetSpellByID(wrapper.SubSpellID);
+                // An 8v8 Necromancer asks only for what its servant reaches from where it stands: the game refuses the
+                // rest when the servant begins it (PvpServantWeights).
+                if (payload is { Range: > 0 } && BotBody.IsPvpBot)
+                    return servant.CurrentRegionID == commandTarget.CurrentRegionID &&
+                           PvpServant.ServantReaches(payload.CalculateEffectiveRange(servant), servant.GetDistanceTo(commandTarget), PvpWeights.Of(BotBody).Servant);
                 if (payload == null || payload.Range > 0 || payload.Radius <= 0)
                     return true;
                 return servant.CurrentRegionID == commandTarget.CurrentRegionID &&

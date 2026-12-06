@@ -9,7 +9,7 @@ Written 2026-11-16 from a code assessment, when nothing in it had been built.
 
 ## What is open (read 2026-12-06)
 
-**Nothing but the three parked steps below.**
+**Nothing but the two parked steps below.**
 
 On 2026-12-06 every unticked box was read against the later entries of this file and against the
 code. A box whose work had been done under another step was ticked, with a "Closed 2026-12-06"
@@ -31,8 +31,12 @@ recordings: "That's required if the Herald project needs all logs to keep track"
 it keeps its own slim copies).
 
 Parked on the owner's word, unticked and not work in progress: **M10.4** (tuning rounds, the three
-levels, realm balance; 2026-11-22), **M9.6** (the new client; 2026-11-22) and **M5.4** (its rest
-went with M6.4, closed as it stands on 2026-11-19).
+levels, realm balance; 2026-11-22) and **M9.6** (the new client; 2026-11-22). **M5.4** was closed
+later the same day ("We already worked on the style ... when we added the valewalker").
+
+Done the same day and on the play install as `v0.1.22`: **M13.81**, from the owner's evening as a
+Cleric (the shield fighter that stood beside its ward, Extend, casters out of power, the
+Necromancer far from its servant). The owner plays it next; what they see goes under M13.81.
 
 ## Order of work (owner, 2026-11-16)
 
@@ -1477,7 +1481,10 @@ next piece is a priority list per role (M6.4): mez and stun for Control, pets fo
 - [x] **M5.3** (M) Roles from class and spec: main tank, peeler, assist damage, caster damage,
   primary control, healer, speed and support. `PvpRoles` (assist, control, interrupt, heal,
   peel) and the interrupt means per class in the weights.
-- [ ] **M5.4** (L) Class kits: a data table tagging each spell, style and ability with its
+- [x] **M5.4** (L) *Closed 2026-12-06 on the owner's word: "We already worked on the style, to make sure they use
+  the correct one, when we added the valewalker." (M13.75: the classes that had no build, the Valewalker among
+  them, were watched in bot fights and their styles set right.) The table of styles and abilities was never built.*
+  Class kits: a data table tagging each spell, style and ability with its
   function (area mez, stun, root, snare, disease, interrupt, guard and so on). Main-group classes
   first. Replaces the scattered class switches for 8v8 bots.
   Partly there: spells are tagged by kind for the scored choice (`PvpActionKind`,
@@ -4395,6 +4402,142 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.81** (M) Three things from the owner's evening as a Cleric, and Extend (2026-12-06; branch
+  `necro-reach-power-pace-paladin-extend`; `v0.1.22`). *Automated only: unit tests (4,008) and six bot evenings on
+  the scrim copy, the last (`20261206-211424`) with the build as it stands. Nobody has seen it in a client.* On
+  the play install since 2026-12-06 16:35 (backup `scrim-20261206-163537`, which puts `v0.1.21` back) and
+  released, on the owner's "Ok, install on play server, and create release. I will play test after".
+  The owner, 2026-12-06, of the recording `20261206-100540` (a Cleric; a group of casters with a Paladin, then
+  from 3,123 s a group of fighters with a Necromancer): "I did use the extend call and many time, the paladin was
+  just sitting on me. Ihave to use the assist call to make him attack." "In that same play session, with heavy
+  caster group, many were just standing idle. I did not pay attention if that was due to out of mana?" "I also
+  tried an heavy melee group, with a necromancer, and I am not sure if it cast it's AF debuff on called target".
+  Shown the counts and three proposals: "I agree with your 3 points, you can proceed".
+  - **The shield fighter** (`PvpPeel.ChooseTarget`, `PvpPeelWeights.NeverIdleUnderThreat`).
+    - Counted: the Paladin had a target in 1,166 of its 1,386 awake seconds of fighting, about 11 blows landed a
+      minute, and none in 220 s (16%). Its longest wait under Extend, 565 to 581 s: a Savage that Slam would not
+      stop was on the Cabalist 1,500 units from the Cleric it guarded, and was the kill target. On the back line
+      it scored 60 less 60 for the distance from the ward; as the kill target, 55 less 60, since with somebody on
+      the back line the kill target pays four a hundred units and not one. Nobody reached 30 and it stood.
+    - What the owner was first told, that Extend keeps fighters within 1,000 units of the back line, was wrong
+      for it: that rule is for the damage dealers (`PvpRole.Assist`), not for the shield fighter. With nobody on
+      the back line it already went for a kill target up to 2,500 units from its ward.
+    - Built: with an enemy on, or running at, the group's healers and casters and nobody that scores 30, it goes
+      for the enemy that is in melee on one of them (the best by score, awake and not stunned), and with none in
+      melee, for the kill target scored as with nobody near them. An enemy that is only running at them from far
+      is still not met; a kill target beyond 2,500 units is still left.
+    - **Under Extend** (`PvpPeel.KillCounts`, in `PvpSquad.Peel`). The owner, shown the above, 2026-12-06: "Just to
+      make sure, under extend, neither fighter or shield fighter will run to 2500 units away right?" The damage
+      dealers do not (`ExtendFightersStayWithin`, 1,000 units from the middle of the back line; not one with
+      interrupt duty, one turned on a pursuer, or any of them on the player's assist call). The shield fighter
+      did: nothing in its choice looked at the order. In the owner's evening the Paladin was beyond 1,500 units
+      of the back line for 12% of its time under Extend, 2,269 at the farthest (the Minstrel, a damage dealer, for
+      32%, 3,362 at the farthest; which of its exceptions took it there was not counted). Built: under Extend the
+      kill target counts for the shield fighter only within `ExtendFightersStayWithin` of its ward, a quarter more
+      for the one it is on, as for the other fighters; not when the group mops up, and not for a target the player
+      called with `/8v8 call assist`. An enemy in melee on the back line is still gone for.
+      Scrim evening `20261206-150710` against the two before it, all shield fighters under Extend (204 s; 351 and
+      392 s before): beyond 1,500 units of their ward 3.4% of the time against 5.1 and 11.0%, 90th percentile
+      1,208 units against 1,308 and 1,579; with no target 17% of the time against 5 and 7%, which is the price:
+      they stand by the one they guard where they went for a far kill target. One was still 2,772 units out at
+      the farthest; why was not looked at. In that evening the three Necromancers' servants were a median of 252
+      to 291 units away, and casters under two fifths of their power cast 1 disease, 0 resist debuffs and 1
+      amnesia beside 125 damage spells.
+    - **Everybody under Extend** (`PvpOrderWeights.ExtendWithinOfHealers` 1,600, `PvpOrders.ExtendKeepsFrom`,
+      `PvpSquad.ExtendKeepsFrom`). The owner, 2026-12-06: "Could you check for all fighter / minstrel during
+      extend? And similar for the other realms? If we extend, I don't expect any class to push and getting out of
+      range from healer." Counted in the owner's evenings of 2026-12-04 and 06, every team of the three realms,
+      members that are not healers, alive, in a fight, their group's order Extend (77,312 member-seconds): beyond
+      1,850 units of the nearest living healer of their group 5.2% of the time. Skald 16.4%, Minstrel 13.7%;
+      every other class 0.7 to 6.4% (Mentalist, Blademaster, Armsman, Paladin and Necromancer about 6%). What
+      they were doing while beyond: interrupt duty 41% (the Skald and the Minstrel two thirds of it), on the kill
+      target 25%, on another enemy 13%, mezzed, stunned or rooted 8%, no target 13%. 795 stretches, a median of
+      3 s, 114 of 10 s or more, the longest 50 s. The three bot evenings before the change: 4.7% (Skald 20.4%).
+      Built: under Extend a member whose interrupt duty is done in melee (Skald, Minstrel) leaves a duty target
+      that is more than 1,600 units from its group's nearest living healer (a seventh more for the one it is on)
+      and is a fighter by the back line until the order changes (decision `DutyLeftUnderExtend`); a healer or
+      caster does not walk in to cast when the walk would end beyond that. Not for the player's called target,
+      not once the group mops up. Left as they are: a fighter turning on an enemy that was on the back line in
+      the last three seconds, and a member that cannot move while its healers fall back.
+      Added after two evenings with it (`20261206-153421` and `20261206-205247`: 3.6% of 3,796 member-seconds,
+      the Skald 9.2% of 293 s, 4 stretches of 10 s or more in 33; a third of what was left was casters on
+      interrupt duty, who get there by their positioning steps and not by walking in to cast): under Extend a
+      caster takes no positioning step that ends out of its healers' reach and farther from them than it stands
+      (`PvpSquad.StandOff`). The evening with that too, `20261206-211424`, the build as it stands: 2.2% of 3,121
+      member-seconds; 22 stretches, one of 10 s or more (13 s); 7 s of it on interrupt duty; Skald 5.4% of 203 s,
+      Minstrel 4.9% of 142 s, Paladin 0 of 129 s, Warrior 7.1% of 84 s (on the kill target), Runemaster,
+      Mentalist and Eldritch 0. What is left is mostly a member on the kill target (36 s) or on another enemy
+      (23 s). One evening each: the trend is the same way three times, the single figures are small samples.
+      In that last evening also: five Necromancers, 346 s, servants a median of 114 to 597 units away, 100 spells
+      on enemies finished (32 damage) and 10 refused; casters under two fifths of their power cast no disease, 1
+      resist debuff and 3 amnesias beside 153 damage spells; shield fighters with no target 17% of the time, 8.3
+      blows landed a minute.
+      Scrim evening `20261206-153421` with it (1,669 member-seconds under Extend, Midgard and Hibernia only: no
+      Albion group was under Extend for a minute): beyond the healers' range 3.0% of the time against 4.7%, the
+      Skald 6.7% of 104 s against 20.4% of 471 s; 17 stretches, the longest 7 s, none of 10 s or more (before: 6 of
+      55, the longest 18 s); a duty was left under Extend 8 times. The Minstrel was not measured. The shield
+      fighters under Extend were beyond 1,500 units of their ward 8.2% of 232 s in this evening and 3.4% of 204 s
+      in the one before, both with the limit: 19 s in all, 8 of them on the kill target, not looked into; the
+      samples are too small to show the limit there.
+    - **The player's assist call goes before Extend** (`PvpCalls.CalledOnto`,
+      `PvpPeelWeights.CalledTargetAtAnyDistance`). Asked whether Extend should override the call, the owner,
+      2026-12-06: "My /8v8 call assist should override their extend and make then go for my target". For the
+      damage dealers it did already, and the leash above leaves the called target out. The shield fighter took
+      the called target by its score: to 625 units from its ward with an enemy on the back line, 2,500 with none.
+      A first build sent it with the damage dealers whatever was on the back line. The owner, told so: "hmm I
+      might have misunderstood you. If I call for an assist and something goes for our backline, tht target
+      should get CC, slam (stun) being 1 type of cc." and "It'snot like a single paladin / warrrior / hero will
+      kill a target, unless the opposite team can't heal ...". Built instead: the player's called target scores
+      55 for the shield fighter at any distance and under any order (70 once it is on it). An enemy on, or
+      running at, the back line that Slam would stop scores more near the ward (80 to 120, less 4 a hundred
+      units) and is stopped first; one that is stunned, or that Slam would not stop and that is not on the ward
+      itself, scores less and is left for the called target. In the owner's evening, in the seconds one of the
+      42 assist calls stood, the Paladin was on the called target 72% of the time, on another enemy 18%, with no
+      target 10% (the Minstrel 77%, the Cabalist and the body Sorcerer 80%; calls overlap, so roughly).
+      *Unit tests and reading only: no bot evening has a player in it to make the call.*
+    - Scrim evening `20261206-144257` (before the limit under Extend) against `20261206-134247` (`v0.1.21`), all Paladins, Warriors and Heroes:
+      time beside the ward with nobody to go for 158 s of 972 against 337 of 1,315 (16% against 26%); blows landed
+      a minute 9.0 against 6.9. The new choice was recorded three times, 13 s. Two evenings differ by more than
+      that on their own; the unit test holds the case of the recording.
+  - **Power** (`PvpWeights.SupportBelowPowerPercent` 40, `SupportOnLowPower` -80,
+    `DamageOnKillTargetKeptOnLowPower`).
+    - Counted: the five casters began each of the first five fights with 88 to 100% of their power and were under
+      a tenth of it 24 to 190 s in. Share of fight time under a tenth: body Sorcerer 66%, Theurgist 53%, Cabalist
+      45%, Minstrel 31%, mind Sorcerer 26%. Standing with power and an enemy in reach: 2 to 4%. Of its power the
+      Cabalist spent 24% on diseases, 8% on resist debuffs and 10% on nearsight; the Sorcerers 21 and 45% on
+      amnesia. The group is realm rank 1 and has no power ability.
+    - Built: under two fifths of its power a resist debuff, a disease and an amnesia lose 80 (a Cabalist's disease
+      on a free kill target: 125 to 45, under the bar of 50; an amnesia that stops two casts still scores 70),
+      and damage on the kill target no longer loses the 30 that damage loses under a quarter. This holds for
+      every class, a Shaman's disease too. The pool, the costs and the regeneration are the game's.
+    - Scrim evening against the one before: casts by casters under two fifths of their power: disease 0 against
+      25, resist debuff 1 against 16, amnesia 0 against 3, damage 194 against 192. The share of time under a
+      tenth of their power did not fall (by class 0 to 50% against 0 to 32%): the rule changes what the last of
+      the power is spent on, not how long it lasts.
+  - **The Necromancer** (`PvpServantWeights`, `PvpServant.ShadeComes`, `ServantReaches`; `PvpSquad.StandOff`;
+    `BotBrain.TryIssueNecromancerServantCommand`).
+    - Counted: it did cast its armor debuff, twice in its one fight of 4.6 minutes, both on the kill target.
+      But all five damage spells its servant began were refused; the other five Necromancers of that evening
+      finished 18 to 96. Its servant was a median of 1,366 units from it and beyond 1,500 for 42% of the fight
+      (theirs: medians of 99 to 1,058); it took 41 steps away from enemy fighters. Over the evenings of
+      2026-12-04 to 06 a servant's spell with a cast time was refused 9 times in 21 from beyond 1,500 units and
+      58 in 369 from within.
+    - Read in the game: the servant casts from where it stands, and `SpellHandler.CheckBeginCast` checks its own
+      range to the target and that the target is in front of it; a player's shade is cut loose 1,500 to 2,000
+      units from its servant (`NecromancerPetBrain.CheckTether`), which a bot is spared; nothing can strike the
+      shade. A refusal while the servant is being hit is recorded as "refused by the game" whatever its cause,
+      so range and facing cannot be told apart in a recording.
+    - Built: an 8v8 Necromancer in shade form with a living servant takes none of a caster's steps away from
+      fighters. Farther than 1,000 units from its servant it walks to within 500 (decision `ToItsServant`). It
+      gives a command with a range only for a target within that range of the servant. The game's rules are not
+      touched.
+    - Scrim evening, three Necromancers, 325 s of fighting: servant a median of 518, 748 and 660 units away,
+      never beyond 1,500 (the evening before: 885, 583 and 2,528; 15%, 0% and 70%); no step away from fighters
+      (17 before), six walks to the servant. Its spells on enemies: 59 finished and 6 refused, against 46 and 3:
+      too few to say that fewer are refused.
+  - **M5.4 closed** on the owner's word of the same day, see there. **M9.6** stays parked: the owner, "I am
+    still not sure to understan the benefits of using a new client?"; told that for 8v8 it has none (the same
+    game drawn by another engine), no word to close it yet.
 - [x] **M13.80** (M) Quickcast for 8v8 bots, and a fight that is lost (2026-12-06; branch
   `quickcast-protect-lost-fights`; `v0.1.21`). *Automated only: unit tests and three bot evenings on the scrim copy.
   Nobody has seen it in a client; the "THIS ONE IS LOST!" call of a player's group under the new measure rests on
