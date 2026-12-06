@@ -5392,4 +5392,14 @@ Targets are first guesses and will be reset once the M3 baseline exists.
   (60; a Saracen has 80). Change them too?": "Yes, change them"; "They all look ok otherwise".
   Whether the Necromancer's own dexterity counts for its servant's casts was not checked.
   *In the code on the branch `bot-races-valid`, with a new test that every build's race is one
-  its class may be. Not built, not tested and not installed yet: the owner was playing.*
+  its class may be.* Automated, 2026-12-06 after the owner had left the game: the build has no
+  errors, 3,965 unit tests pass, and `scrim_test.py` passed (36 teams, 21 fights, 4 wipes, no
+  faults in the log). The recording has no race in it, so the races were read from the spawn
+  lines' quickness and hit points, against the evening of 2026-12-05:
+  - Reaver: quickness 96 on all 7 (the evening before: 86 on 2 of 10 and 96 on 8, the random race).
+  - Animist: 45 on both (the evening before: 40 on 3 of 5 and 45 on 2). Two bots is a small count.
+  - Spiritmaster: 95 on all 5, the Kobold Runemaster's number (it was 75).
+  - Necromancer: 990 hit points on the one of low realm level, the Saracen Sorcerer's number (it was 1,018). Two bots.
+
+  Nobody has looked at these bots in a client. Not on the play install and not released: both
+  wait for the owner's word.
