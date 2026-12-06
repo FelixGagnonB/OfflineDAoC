@@ -41,11 +41,21 @@ namespace DOL.GS
         /// The seven that a player starts from when it first changes its group: its realm's main
         /// group without the player's own place.
         /// </summary>
-        public static string[] Default(GamePlayer player)
+        public static string[] Default(GamePlayer player) =>
+            SevenOf(player, PvpBuildCatalog.Groups.First(group => group.Realm == player.Realm)).ToArray();
+
+        /// <summary>
+        /// The seven companions a group gives this player: the group without the place the player takes itself (the build
+        /// it was made ready as; once it has left the game since, the build of the group its own training is nearest to).
+        /// </summary>
+        public static List<string> SevenOf(GamePlayer player, PvpGroupTemplate template)
         {
-            List<string> main = PvpBuildCatalog.Groups.First(group => group.Realm == player.Realm).BuildIds.ToList();
-            main.RemoveAt(PvpPlayerReady.SlotOf(main, (eCharacterClass)player.CharacterClass.ID, PlayerBuildOf(player)));
-            return main.ToArray();
+            List<string> builds = template.BuildIds.ToList();
+            var itsClass = (eCharacterClass)player.CharacterClass.ID;
+            builds.RemoveAt(PvpPlayerReady.SlotOf(builds, itsClass,
+                player.TempProperties.GetProperty<string>(PvpPlayerReady.BuildProperty) ??
+                PvpPlayerReady.BuildOf(builds.Select(PvpBuildCatalog.Find).Where(build => build?.Class == itsClass), player.GetBaseSpecLevel)));
+            return builds;
         }
 
         /// <summary>The player's own group as a template, or null when it has not saved one. Registers it, so <see cref="PvpBuildCatalog.FindGroup"/> finds it.</summary>

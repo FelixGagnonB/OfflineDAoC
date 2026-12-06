@@ -97,16 +97,15 @@ namespace DOL.UnitTests
             // The owner, 2026-11-20: asked for two Bards, started from the window, and got the main group.
             Pvp8v8Setup setup = Pvp8v8Setup.DefaultFor(eRealm.Hibernia);
             Assert.That(setup.Own, Is.Null, "the main group unless another is picked");
-            Assert.That(setup.Text(eRealm.Hibernia), Does.Contain("<hib-main>").And.Contain("[hib-2bard]"));
             setup = setup.After("hib-2bard", eRealm.Hibernia);
             Assert.That(setup.Own, Is.EqualTo("hib-2bard"));
-            Assert.That(setup.Text(eRealm.Hibernia), Does.Contain("[hib-main]").And.Contain("<hib-2bard>"));
             Assert.That(setup.After("hib-main", eRealm.Hibernia).Own, Is.Null);
-            // Another realm's player cannot pick it, and a realm with one group has no such line.
+            // Another realm's player cannot pick it.
             Assert.That(Pvp8v8Setup.DefaultFor(eRealm.Midgard).After("hib-2bard", eRealm.Midgard).Own, Is.Null);
-            Assert.That(Pvp8v8Setup.DefaultFor(eRealm.Albion).Text(eRealm.Albion), Does.Not.Contain("Your group"));
+            // The groups are picked in the window of the seven since 2026-12-05 (PvpLineupWindow): the setup has one line that opens it.
+            Assert.That(setup.Text(eRealm.Hibernia, null, ["Druid", "Bard"]), Does.Contain("Your seven:   Druid, Bard   [Change group]").And.Not.Contain("hib-main"));
+            Assert.That(setup.Text(eRealm.Hibernia), Does.Not.Contain("Change group"));
             // Midgard has a second group since 2026-11-26: the main one with a Bonedancer in the Berserker's place.
-            Assert.That(Pvp8v8Setup.DefaultFor(eRealm.Midgard).Text(eRealm.Midgard), Does.Contain("<mid-main>").And.Contain("[mid-bd]"));
             Assert.That(PvpBuildCatalog.FindGroup("mid-bd").BuildIds, Does.Contain("bonedancer-supp").And.Not.Contain("berserker"));
             // "/8v8 ready bd", "/8v8 ready bonedancer" and the build's own name all give it, to a player of Midgard only.
             Assert.That(PvpPlayerReady.Find(eRealm.Midgard, "bd")?.Id, Is.EqualTo("bonedancer-supp"));
@@ -214,13 +213,11 @@ namespace DOL.UnitTests
         [TestCase(eRealm.Hibernia)]
         public void TheWidestWindowFitsInOnePacket(eRealm realm)
         {
-            List<string> builds = PvpPlayerReady.BuildsFor(realm).Select(build => build.Id).ToList();
-            List<string> seven = builds.Take(7).ToList();
-            int Size(Pvp8v8Setup setup, bool picked) => System.Text.Encoding.UTF8.GetByteCount(
-                setup.Text(realm, "Your rank is 7, the one earned is 3.", picked ? seven : null, builds, true, picked ? seven : null));
+            // (The longest class names of the realm seven times over: more than any seven are.)
+            List<string> seven = PvpPlayerReady.BuildsFor(realm).Select(build => build.Class.ToString()).OrderByDescending(name => name.Length).Take(7).ToList();
             var closed = new Pvp8v8Setup(eRealm.Albion, "basin", 5, true, null, true, PvpSkill.Sharp, PvpSkill.Sharp, 0);
-            Assert.That(new[] { Size(closed, false), Size(closed, true), Size(closed with { Slot = 1 }, true) }, Has.All.LessThanOrEqualTo(1900),
-                $"{realm}: {Size(closed, false)} / {Size(closed, true)} / {Size(closed with { Slot = 1 }, true)} bytes (no picks, picks, a place open) with {builds.Count} builds");
+            int size = System.Text.Encoding.UTF8.GetByteCount(closed.Text(realm, "Your rank is 7, the one earned is 3.", seven));
+            Assert.That(size, Is.LessThanOrEqualTo(Pvp8v8Setup.MaxWindowBytes), $"{realm}: {size} bytes");
         }
 
         [Test]

@@ -4239,7 +4239,44 @@ kept; a way for a dead player to tell the group "just die".
   install on 2026-12-05 with M13.75 (`v0.1.18`; the play database copied beside the backup first) and not yet played
   by the owner: there the 108 guilds get their benches the first time an evening begins on this build. Seen and left:
   the Sorcerer under 15% of its power for half of a fight and more, as before the debuffs; a resistance debuff cast
-  on a kill target that was asleep, once.*
+  on a kill target that was asleep, once. In a game client, on the scrim copy (the owner, 2026-12-05): "I could see
+  eld or chanter debuffing the tank before casting nuke".*
+- [x] **M13.77** (S) The window of the player's seven, made again (2026-12-05; branch `player-lineup`). The owner, of the
+  picker of M13.75 (a line of groups by their ids, `Mine`, a row of places and a flat row of every build's id): "I want
+  to rework that /8v8 guild lineup, I do not find it easy to use nor clear". And of the first one made here, which
+  opened the builds on a page of their own after a click on a companion: "It works fine, but I am not sure if I like
+  it", asking for two panels, the lineup on the left and the bench on the right, a click on either doing the same.
+  The client's window is one column of wrapped text, so the two are one above the other on one page.
+  - **`/8v8 lineup`** (and `/8v8 guild lineup`, as before) opens it. The seven are a list, one companion a line: its
+    place, its build under a name a player reads (its class and what it trained: `Cleric Enhancement`,
+    `Bard Music Nurture`, `PvpLineupWindow.Label`), its own name and its realm rank from the roster, or `new`. Under
+    it what the eight are (healers, fighters, casters, whose speed song) and what they lack (nobody heals, nobody has
+    the speed song).
+  - **The bench** is under the group, on the same page: every build of the realm in four rows (healers, speed,
+    fighters, casters), a class's builds side by side, one that is in the group too (a second of it can be taken).
+    After a build, in parentheses, the companion the roster keeps who would come for it, by name and rank; by rank
+    only, then not at all, when the names would take the window over its one packet.
+  - **A click** on a companion or on a build of the bench picks it (it is shown in `<>` and the window says what it
+    waits for); a click in the other part makes the change, the build taking the companion's place
+    (`PvpLineupWindow.Click`). Either may be clicked first. Another of the same part moves the pick, and what is
+    picked is let go by a click on itself or on any other word.
+  - **A whole group** in one click: `Main`, the realm's other ready-made groups, and `My own` once a place has been
+    changed. A place changed in a ready-made group starts the player's own from that group (it started from the
+    main one whatever was shown).
+  - **In a running evening** the window says whether the group shown is the one that is out, and `Bring them in`
+    changes it there and then, out of a fight (`PvpRoam.ChangeGroup`: the seven are made again around the player, as
+    when it comes back to the field). Until now a pick waited for the next evening (the owner, 2026-12-04, found the
+    old group still out).
+  - **`/8v8 setup`** has one line for the seven, with `Change group` that opens the same window and `Done` that comes
+    back; the groups and the picker are no longer in its own window.
+
+  *Built; unit-tested (3,963; the labels are unique in each realm and are found again from a click, the window fits
+  in one packet with somebody kept of every build); an evening of bots on the scrim copy on each window's build to
+  see that nothing else moved (six minutes each; 36 teams, 20 fights and then 14, no fault). In a game client, on the
+  scrim copy: the owner tried both windows, of the first "It works fine", of the one-page one "Ok it seems to work";
+  which clicks were made, and whether `Bring them in` was tried in an evening, was not said. Installed in the play
+  install on 2026-12-05 (`v0.1.19`; server and client closed, the six server files backed up) and not yet played
+  there.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
