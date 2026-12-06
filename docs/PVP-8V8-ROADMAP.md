@@ -9,17 +9,18 @@ Written 2026-11-16 from a code assessment, when nothing in it had been built.
 
 ## What is open (read 2026-12-06)
 
+**Nothing but the three parked steps below.**
+
 On 2026-12-06 every unticked box was read against the later entries of this file and against the
 code. A box whose work had been done under another step was ticked, with a "Closed 2026-12-06"
-line that names the step. The boxes below stayed open, each with a "Read 2026-12-06" line saying
-what is left. Nothing was built or run for this; it is a reading.
+line that names the step; the others got a "Read 2026-12-06" line saying what was left. The owner
+went through that list the same day, and the words are under each step. Two things were built
+from it and are on the play install as `v0.1.21` (M13.80):
 
-The owner went through the list the same day; the words are under each step.
-
-| Step | What is left | The owner, 2026-12-06 |
+| Step | What was built | The owner, 2026-12-06 |
 |---|---|---|
-| M4.4 | Built and installed that day (M13.80, `v0.1.21`): Quickcast for 8v8 bots. Not built: Protect, which only moves a monster's hate on this server and does nothing in an 8v8 fight; Intercept, which no bot uses | "We need to add quickcast to bots/companion. Protect should also work." |
-| M8.3 (ticked) | Built and installed that day (M13.80, `v0.1.21`): a group whose fight is lost keeps its active realm abilities and its instants; lost is weighed by who is left on each side. The owner, shown the cases: "This all looks good" | "That should be added too." Of the first build's count: "It's more subtle than this, based on classes remaining vs which classes and how many." |
+| M4.4 | Quickcast for 8v8 bots. Not built: Protect, which only moves a monster's hate on this server and does nothing in an 8v8 fight; Intercept, which no bot uses | "We need to add quickcast to bots/companion. Protect should also work." Then, of the rest: "We can ignore M4.4 intercept, and closeit" |
+| M8.3 | A group whose fight is lost keeps its active realm abilities and its instants; lost is weighed by who is left on each side. The owner, shown the cases: "This all looks good" | "That should be added too." Of the first build's count: "It's more subtle than this, based on classes remaining vs which classes and how many." |
 
 Closed on the owner's word that day: **M13.44** ("I think we can ignore"), **M11.4** and
 **M13.72** (the population and the line-ups: "We already somewhat handle that"), **M8.5** ("we
@@ -1375,7 +1376,8 @@ the Sorcerer in this run), cause not found.
   *Closed 2026-12-06: the other half is M13.20 (2026-11-25): a cast, a heal and a cure are checked against the ground too (`PvpSight.ClearForACast`). Not covered, as M13.20 says: trees and tents, and a spell begun in sight that lands on one gone behind the hill.*
 - [x] **M4.3** (S) Bot-vs-bot casts go through a sight check in the engine.
   *Closed 2026-12-06: done by M13.20, in the bot's own choice and not in the engine: before it casts on a bot, an 8v8 bot asks the navmesh and the ground (`BotBrain.PvpRotation.cs`, `PvpSight.ClearForACast`). A bot's spell on a player is checked by that player's client, as before.*
-- [ ] **M4.4** (L) Missing mechanics made usable by bots, each with a test that triggers it: Guard,
+- [x] **M4.4** (L) *Closed 2026-12-06 on the owner's word: "We can ignore M4.4 intercept, and closeit". Quickcast is built (M13.80, `v0.1.21`); Protect only moves a monster's hate and is left; no bot uses Intercept, and reactive styles and "each with a test" were never checked.*
+  Missing mechanics made usable by bots, each with a test that triggers it: Guard,
   Intercept, Protect, positional and reactive styles, slam, sprint, Quickcast, and the Old
   Frontiers active realm abilities, Speed of Sound included.
   *Read 2026-12-06, still open.* There: Guard and the Slam (M6.3), sprint (2026-11-19 and 20,
@@ -1390,7 +1392,7 @@ the Sorcerer in this run), cause not found.
   (`SpellHandler.IsQuickCasting`: "Caster is not GameBot").
   *Later that day:* "We need to add quickcast to bots/companion. Protect should also work." Quickcast is built
   (M13.80, `v0.1.21`). Protect is not: it only moves a monster's hate (M13.80); the owner, told so, let it stand.
-  The box stays open for Intercept only, which nobody has asked for.
+  The box stayed open for Intercept only, until the owner closed it the same day (the line at its top).
 - [x] **M4.5** (M) *Closed 2026-12-06 on the owner's word ("We can close it"), with M4.1; not checked further.*
   Interrupt parity: bots interrupt and are interrupted exactly as players are.
   *Read 2026-12-06, still open.* From the audit of 2026-11-17: an interrupt lasts as long as on
