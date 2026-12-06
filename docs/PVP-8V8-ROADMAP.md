@@ -4271,11 +4271,12 @@ kept; a way for a dead player to tell the group "just die".
     back; the groups and the picker are no longer in its own window.
 
   *Built; unit-tested (3,963; the labels are unique in each realm and are found again from a click, the window fits
-  in one packet with somebody kept of every build); an evening of bots on the scrim copy on the first window's build
-  to see that nothing else moved (six minutes, 36 teams, 20 fights, no fault; none on the one-page build, which
-  changed the window only). In a game client, on the scrim copy: the owner tried both windows, of the first "It works
-  fine", of the one-page one "Ok it seems to work"; which clicks were made, and whether `Bring them in` was tried
-  in an evening, was not said. Not installed in the play install.*
+  in one packet with somebody kept of every build); an evening of bots on the scrim copy on each window's build to
+  see that nothing else moved (six minutes each; 36 teams, 20 fights and then 14, no fault). In a game client, on the
+  scrim copy: the owner tried both windows, of the first "It works fine", of the one-page one "Ok it seems to work";
+  which clicks were made, and whether `Bring them in` was tried in an evening, was not said. Installed in the play
+  install on 2026-12-05 (`v0.1.19`; server and client closed, the six server files backed up) and not yet played
+  there.*
 - [ ] **M13.72** (S) Left from the owner's 2026-11-30 feedback: a population that rises and thins (M11.4); other badly used active abilities (M8.3, M8.5; look in recordings
   first); re-roll compositions of guilds already in the pool.
 - [ ] **M13.66** (S) A human-likeness profile of the skill tiers (`source/tools/pvp_humanlike.py`). *Built
