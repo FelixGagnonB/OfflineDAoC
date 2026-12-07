@@ -339,25 +339,50 @@ namespace DOL.GS
                 // alchemist [Realm=1]: puts the player's alchemist (PvpPotionSeller) beside a buffbot that is in the world (or
                 // beside any bot of the arena), says what it is and has, and takes it out again. For a test without a
                 // player: spawn-group first.
+                // alchemist Keep=1: the two are of the realm of the bot they stand beside and stay (until that bot goes, or the
+                // evening ends), and the worn pieces of the bots that stand by the recharger are emptied, after a count of
+                // those that were not full: the bots fill them on their own turns (PvpRecharger.TryRefill), so asked a second
+                // time a few seconds later, NotFullBefore is 0.
                 case "alchemist":
                 {
-                    eRealm realm = (eRealm)byte.Parse(Arg("Realm") ?? "1");
                     GameBot buffbot = PvpArena.Members.LastOrDefault(bot => bot.IsPvpBuffbot) ?? PvpArena.Members.LastOrDefault();
                     if (buffbot == null)
                         return new { Buffbot = false, InTheArena = PvpArena.Members.Count };
+                    bool keep = Arg("Keep") != null;
+                    eRealm realm = keep ? buffbot.Realm : (eRealm)byte.Parse(Arg("Realm") ?? "1");
                     PvpPotionSeller seller = PvpPotionSeller.SpawnBeside(buffbot, realm);
                     if (seller == null)
                         return new { Buffbot = true, Seller = false };
                     var has = seller.TradeItems.GetAllItems().Values.Cast<DOL.Database.DbItemTemplate>()
                         .Select(item => new { item.Id_nb, item.Name, item.Price, item.MaxCharges, item.CanUseEvery, item.Realm }).ToList();
+                    // Its recharger with it (PvpRecharger): where it stands, and that it is not on the alchemist's place.
+                    PvpRecharger recharger = PvpRecharger.SpawnBeside(buffbot, realm);
                     var answer = new
                     {
                         Buffbot = buffbot.IsPvpBuffbot, Beside = buffbot.Name, Seller = true, seller.Name, seller.GuildName, seller.Model, seller.X, seller.Y, seller.Z, BuffbotZ = buffbot.Z,
                         Region = seller.CurrentRegionID, InWorld = seller.ObjectState == GameObject.eObjectState.Active,
                         Dressed = seller.Inventory?.VisibleItems.Count ?? 0, Has = has,
+                        Recharger = recharger == null ? null : new
+                        {
+                            recharger.Name, recharger.GuildName, recharger.Model, recharger.X, recharger.Y, recharger.Z,
+                            InWorld = recharger.ObjectState == GameObject.eObjectState.Active, Dressed = recharger.Inventory?.VisibleItems.Count ?? 0,
+                            FromTheAlchemist = (int)System.Math.Round(System.Math.Sqrt(System.Math.Pow(recharger.X - seller.X, 2) + System.Math.Pow(recharger.Y - seller.Y, 2))),
+                        },
                     };
+                    if (keep && recharger != null)
+                    {
+                        List<GameBot> by = PvpArena.Members.Where(bot => bot.IsAlive && PvpRecharger.Serves(bot.Realm == recharger.Realm,
+                            bot.CurrentRegionID == recharger.CurrentRegionID, bot.GetDistanceTo(recharger), bot.InCombat)).ToList();
+                        List<DOL.Database.DbInventoryItem> charged = by.SelectMany(bot => bot.Inventory.EquippedItems)
+                            .Where(item => (item.SpellID != 0 && item.MaxCharges > 0) || (item.SpellID1 != 0 && item.MaxCharges1 > 0)).ToList();
+                        int notFull = charged.Count(PvpRecharger.Fills);
+                        foreach (DOL.Database.DbInventoryItem item in charged)
+                            (item.Charges, item.Charges1) = (0, 0);
+                        return new { answer, Kept = true, BotsByIt = by.Count, PiecesWithCharges = charged.Count, NotFullBefore = notFull, Emptied = charged.Count };
+                    }
                     PvpPotionSeller.RemoveWith(buffbot);
-                    return new { answer, GoneAgain = seller.ObjectState != GameObject.eObjectState.Active };
+                    PvpRecharger.RemoveWith(buffbot);
+                    return new { answer, GoneAgain = seller.ObjectState != GameObject.eObjectState.Active && recharger?.ObjectState != GameObject.eObjectState.Active };
                 }
 
                 case "way-out":

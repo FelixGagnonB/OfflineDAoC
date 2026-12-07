@@ -1,7 +1,7 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.22`. The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.22` (and on 2026-12-07 for what `v0.1.23` changed). The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +11,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.22` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.23` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -57,7 +57,8 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.19` | The `/8v8 lineup` window: the group and the bench on one page. | `scrim-20261206-070827` |
 | `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. | `scrim-20261206-085736` |
 | `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. | `scrim-20261206-163537` |
-| `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. **Installed now.** | (made by the next install) |
+| `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. | `scrim-20261207-095124` |
+| `v0.1.23` | A piece of the 8v8 gear keeps its procs and its charges; casters and healers wear two pieces that give power and discharge them, fighters two that give endurance and an elixir; a free Recharger beside your Alchemist, which your companions use too. **Installed now.** | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -78,7 +79,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (4,008 at `v0.1.22`), installs the build on the copy for trying
+It builds, runs the unit tests (4,019 at `v0.1.23`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -219,6 +220,10 @@ The game you play has this one today (2026-12-06):
   it is never said, no guild breaks off and no bot holds its timers back.
 - `KeptInALostFight`, `InstantsKeptInALostFight`: what a lost group keeps for its next fight.
   `InstantsKeptFromRecastSeconds` 60 would keep only the instants with a timer of a minute or more.
+- Since `v0.1.23` (M13.82): `PowerCharge.BelowPowerPercent` (40) and `PowerCharge.BelowEndurancePercent` (30):
+  under that share of its power a caster or healer discharges a worn piece in a fight, under that share of
+  its endurance a fighter does, or drinks its elixir. `PowerCharge.DrinksElixir` false and a fighter has its
+  worn pieces only; `PowerCharge.Enabled` false and no bot discharges or drinks anything.
 - Since `v0.1.22` (M13.81): `Order.ExtendWithinOfHealers` (1,600; 0 and nobody is held to its healers under
   Extend) and `Order.ExtendFightersStayWithin` (1,000; now the shield fighter's reach for the kill target
   under Extend too). `Peel.NeverIdleUnderThreat` and `Peel.CalledTargetAtAnyDistance`: false and the
@@ -309,6 +314,13 @@ automated tests and by fights and evenings of bots on the copy for trying things
   group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
   the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
   Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.23`, installed 2026-12-07 at 09:51 and not yet played:** everything in it (M13.82). Counted in
+  recordings of bots only: the pieces each build wears, what was discharged and drunk and for how much, the
+  game's two minutes between two pieces, a weapon's procs. Not tried at all, since it takes a client: speaking
+  to the Recharger and handing it a piece, your own pieces after `/8v8 ready`, and your companions filling
+  theirs beside it (bots of a group without a player did, on the copy for trying things). Not counted: the
+  procs of armour and the ablatives, which a recording does not name; whether fighters run out of endurance
+  less (one evening of bots, within what it was before).
 - **`v0.1.22`, installed 2026-12-06 at 16:35 and not yet played:** everything in it (M13.81). Counted in
   recordings of bots only: the shield fighter's choice, the reach under Extend, what casters cast when low
   on power, the Necromancer by its servant. Run in no evening at all, since no evening of bots has a player

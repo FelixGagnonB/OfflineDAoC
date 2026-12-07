@@ -1,4 +1,5 @@
 using System.Linq;
+using DOL.Database;
 using DOL.GS;
 using DOL.GS.PacketHandler;
 using NUnit.Framework;
@@ -111,6 +112,44 @@ namespace DOL.UnitTests
             // No level ground around it: none, and it stands on the buffbot's spot.
             Assert.That(PvpPotionSeller.LevelPlace([9477f, null, 9100f], 9218), Is.EqualTo(-1));
             Assert.That(PvpPotionSeller.LevelPlace([], 9218), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void TheRechargerFillsAPieceForNothingAndStandsBesideTheAlchemist()
+        {
+            // The owner, 2026-12-07: "I was going to suggest to add a free recharger npc beside the alchemist npc."
+            static DbInventoryItem Piece(int spell, int charges, int max, int type = (int)eObjectType.Magical, int slot = (int)eInventorySlot.Jewelry)
+            {
+                DbInventoryItem piece = GameInventoryItem.Create(new DbItemTemplate { Id_nb = "piece" + spell, Object_Type = type, Item_Type = slot, SpellID = spell, MaxCharges = max, PackSize = 1 });
+                piece.Charges = charges;
+                return piece;
+            }
+            // As the game's recharger has it: a piece with a charge that is not full, not a potion, not a poison.
+            Assert.That(PvpRecharger.Fills(Piece(33034, 0, 1)), Is.True, "the stone, spent");
+            Assert.That(PvpRecharger.Fills(Piece(33034, 1, 1)), Is.False, "full");
+            Assert.That(PvpRecharger.Fills(Piece(0, 0, 0)), Is.False, "a piece with no charge");
+            Assert.That(PvpRecharger.Fills(Piece(31008, 3, 10, slot: 40)), Is.False, "a potion");
+            Assert.That(PvpRecharger.Fills(Piece(30019, 0, 5, type: (int)eObjectType.Poison)), Is.False, "a poison");
+            Assert.That(PvpRecharger.Fills(null), Is.False);
+            DbInventoryItem stone = Piece(33034, 0, 1), tiara = Piece(31999, 4, 10, (int)eObjectType.Chain, (int)eInventorySlot.HeadArmor), full = Piece(33035, 5, 5);
+            Assert.That(PvpRecharger.Fill([stone, tiara, full, null]), Is.EqualTo(new[] { stone, tiara }));
+            Assert.That((stone.Charges, tiara.Charges, full.Charges), Is.EqualTo((1, 10, 5)));
+            Assert.That(PvpRecharger.Fill(null), Is.Empty);
+            Assert.That(new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Select(realm => PvpRecharger.LooksFor(realm).Model).Distinct().Count(), Is.EqualTo(3));
+
+            // It does not stand where the alchemist stands: of the level places, the next most level.
+            Assert.That(PvpPotionSeller.LevelPlace([9477f, 9230f, null, 9215f, 9100f], 9218, taken: 3), Is.EqualTo(1));
+            Assert.That(PvpPotionSeller.LevelPlace([9218f, 9218f], 9218, taken: 0), Is.EqualTo(1));
+            Assert.That(PvpPotionSeller.LevelPlace([9218f], 9218, taken: 0), Is.EqualTo(-1), "none left: the buffbot's spot, to its west");
+
+            // The owner, 2026-12-07: "Bot should also recharge their rechargable items when they release and are near the
+            // recharger npc". A bot of its realm that stands by it, out of a fight.
+            Assert.That(PvpRecharger.Serves(true, true, 300, false), Is.True);
+            Assert.That(PvpRecharger.Serves(true, true, PvpRecharger.FillsBotsWithin, false), Is.True);
+            Assert.That(PvpRecharger.Serves(true, true, PvpRecharger.FillsBotsWithin + 1, false), Is.False, "not from the field");
+            Assert.That(PvpRecharger.Serves(true, true, 300, true), Is.False, "not in a fight");
+            Assert.That(PvpRecharger.Serves(false, true, 300, false), Is.False, "not an enemy that walks by");
+            Assert.That(PvpRecharger.Serves(true, false, 300, false), Is.False);
         }
 
         [Test]

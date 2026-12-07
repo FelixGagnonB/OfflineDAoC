@@ -1243,6 +1243,10 @@ namespace DOL.AI.Brain
             AutonomousBotRealmAbilities.UseActives(BotBody);
             // An 8v8 healer or caster that a blow keeps from casting presses Quickcast (bots/pvp/PvpQuickCast.cs).
             PvpQuickCast.TryPress(BotBody);
+            // One that runs low on power in a fight, or a fighter on endurance, discharges a worn piece that gives it (bots/pvp/PvpPowerCharge.cs).
+            PvpPowerCharge.TryDischarge(BotBody);
+            // And one that stands by its realm's recharger, out of a fight, has its pieces filled (bots/pvp/PvpRecharger.cs).
+            PvpRecharger.TryRefill(BotBody);
 
             // Once a stable ticket has boarded, its waypoint chain exclusively
             // owns movement until the final point. No ordinary bot subsystem is
