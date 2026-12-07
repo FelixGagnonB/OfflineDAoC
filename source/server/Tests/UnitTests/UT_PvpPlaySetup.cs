@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DOL.Database;
 using DOL.GS;
 using DOL.GS.Commands;
 using NUnit.Framework;
@@ -57,6 +58,108 @@ namespace DOL.UnitTests
             Assert.That(PvpTemplateOutfitter.ShownShieldModel(3, 1123), Is.EqualTo(PvpTemplateOutfitter.SmallShieldModel));
             Assert.That(PvpTemplateOutfitter.ShownShieldModel(2, 61), Is.EqualTo(61), "a medium shield as it is");
             Assert.That(PvpTemplateOutfitter.ShownShieldModel(1, 1047), Is.EqualTo(1047), "a small shield as it is");
+        }
+
+        // A hauberk as the item table has them: a proc when struck (an ablative, say), a second proc, and two charges.
+        private static DbInventoryItem AHauberkWithProcsAndCharges()
+        {
+            DbInventoryItem hauberk = GameInventoryItem.Create(new DbItemTemplate
+            {
+                Id_nb = "keeps_its_magic", Object_Type = (int)eObjectType.Chain, Item_Type = (int)eInventorySlot.TorsoArmor, Level = 49,
+                ProcSpellID = 31001, ProcSpellID1 = 31002,
+                SpellID = 31003, MaxCharges = 10, SpellID1 = 31004, Charges1 = 3, MaxCharges1 = 5,
+                Bonus1 = 9, Bonus1Type = (int)eProperty.Strength,
+            });
+            hauberk.SlotPosition = (int)eInventorySlot.TorsoArmor;
+            return hauberk;
+        }
+
+        private static readonly PvpTemplateItem ATemplatePiece = new(eInventorySlot.TorsoArmor, PvpTemplateGenerator.CraftedCapacity, 0,
+            [new PvpTemplateBonus(eProperty.Constitution, PvpBonusKind.Stat, 22)]);
+
+        [Test]
+        public void ATemplatePieceKeepsItsProcsAndItsCharges()
+        {
+            // The owner, 2026-12-07: "template items should not remove charge and proc. Similarly, if template item have
+            // ablative,it should always not be removed". Until then every piece lost all of them.
+            DbInventoryItem hauberk = AHauberkWithProcsAndCharges();
+            PvpTemplateOutfitter.Apply(hauberk, ATemplatePiece, _ => true);
+            Assert.That(hauberk.Level, Is.EqualTo(PvpTemplateGenerator.ItemLevel));
+            Assert.That((hauberk.Bonus1, hauberk.Bonus1Type), Is.EqualTo((22, (int)eProperty.Constitution)), "its bonuses are the template's");
+            Assert.That((hauberk.ProcSpellID, hauberk.ProcSpellID1), Is.EqualTo((31001, 31002)), "both procs");
+            Assert.That((hauberk.SpellID, hauberk.Charges, hauberk.MaxCharges), Is.EqualTo((31003, 10, 10)), "the first charge, full");
+            Assert.That((hauberk.SpellID1, hauberk.Charges1, hauberk.MaxCharges1), Is.EqualTo((31004, 3, 5)), "the second charge, as it was");
+        }
+
+        [Test]
+        public void ACasterWearsItsRealmsTwoPowerPieces()
+        {
+            // The owner, 2026-12-07: "Ideally, casters wants to have item with instant power in their template, like 2".
+            foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })
+            {
+                var pieces = PvpTemplateOutfitter.PowerPieces(realm);
+                Assert.That(pieces.Select(piece => piece.Slot), Is.EqualTo(new[] { eInventorySlot.Jewelry, eInventorySlot.HeadArmor, eInventorySlot.Cloak }), realm.ToString());
+                Assert.That(pieces.Select(piece => piece.Item), Is.Unique.And.None.Empty);
+            }
+            Assert.That(PvpTemplateOutfitter.PowerPieces(eRealm.None), Is.Empty);
+            // Two of the three: the stone, and the tiara where the head takes it, else the cloak (its charge is
+            // listed with a cast, which the game does not run for a worn piece).
+            Assert.That(PvpTemplateOutfitter.ChargePiecesWorn, Is.EqualTo(2));
+            Assert.That(PvpTemplateOutfitter.PiecesWorn([true, true, true]), Is.EqualTo(new[] { 0, 1 }), "a Cleric: stone and tiara");
+            Assert.That(PvpTemplateOutfitter.PiecesWorn([true, false, true]), Is.EqualTo(new[] { 0, 2 }), "a Sorcerer: stone and cloak");
+            Assert.That(PvpTemplateOutfitter.PiecesWorn([false, false, true]), Is.EqualTo(new[] { 2 }), "the item table has no stone");
+            Assert.That(PvpTemplateOutfitter.PiecesWorn([]), Is.Empty);
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.Cloak, eObjectType.Magical, null), Is.True);
+            foreach (string caster in new[] { "cleric-rejuv", "cleric-enhance", "sorcerer-mind", "theurgist-air", "cabalist-tri" })
+                Assert.That(PvpTemplateOutfitter.WearsPowerPieces(PvpBuildCatalog.Find(caster)), Is.True, caster);
+            foreach (string fighter in new[] { "paladin", "armsman-polearm", "minstrel" })
+                Assert.That(PvpTemplateOutfitter.WearsPowerPieces(PvpBuildCatalog.Find(fighter)), Is.False, fighter);
+            Assert.That(PvpTemplateOutfitter.WearsPowerPieces(null), Is.False);
+            // The stone on anybody, in place of a jewel or in an empty slot; the tiara only on a head in its own armour.
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.Jewelry, eObjectType.Magical, eObjectType.Magical), Is.True);
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.Jewelry, eObjectType.Magical, null), Is.True);
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.HeadArmor, eObjectType.Chain, eObjectType.Chain), Is.True, "a Cleric");
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.HeadArmor, eObjectType.Chain, eObjectType.Cloth), Is.False, "a Sorcerer");
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.HeadArmor, eObjectType.Scale, eObjectType.Reinforced), Is.False, "a Bard");
+            Assert.That(PvpTemplateOutfitter.PowerPieceFits(eInventorySlot.HeadArmor, eObjectType.Scale, null), Is.False);
+        }
+
+        [Test]
+        public void AFighterWearsItsRealmsEndurancePiecesAndCarriesTheElixir()
+        {
+            // The owner, 2026-12-07: "You can add the fighter endurence charge items. Elixir could also help".
+            foreach (eRealm realm in new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia })
+            {
+                var pieces = PvpTemplateOutfitter.EndurancePieces(realm);
+                Assert.That(pieces.Select(piece => piece.Slot), Is.EqualTo(new[] { eInventorySlot.Jewelry, eInventorySlot.Waist }), realm.ToString());
+                Assert.That(pieces.Select(piece => piece.Item).Concat(PvpTemplateOutfitter.PowerPieces(realm).Select(piece => piece.Item)), Is.Unique.And.None.Empty);
+                Assert.That(pieces.All(piece => PvpTemplateOutfitter.PowerPieceFits(piece.Slot, eObjectType.Magical, null)), Is.True, "a stone and a belt on anybody");
+                Assert.That(PvpTemplateOutfitter.EnduranceElixir(realm), Does.StartWith("Elixir_of_Instant_Endurance"));
+            }
+            Assert.That(new[] { eRealm.Albion, eRealm.Midgard, eRealm.Hibernia }.Select(PvpTemplateOutfitter.EnduranceElixir), Is.Unique);
+            Assert.That(PvpTemplateOutfitter.EndurancePieces(eRealm.None), Is.Empty);
+            Assert.That(PvpTemplateOutfitter.EnduranceElixir(eRealm.None), Is.Null);
+            // A build wears the one kind or the other.
+            foreach (string fighter in new[] { "paladin", "armsman-polearm", "minstrel" })
+                Assert.That(PvpTemplateOutfitter.WearsEndurancePieces(PvpBuildCatalog.Find(fighter)), Is.True, fighter);
+            foreach (string caster in new[] { "cleric-rejuv", "sorcerer-mind", "theurgist-air" })
+                Assert.That(PvpTemplateOutfitter.WearsEndurancePieces(PvpBuildCatalog.Find(caster)), Is.False, caster);
+            Assert.That(PvpTemplateOutfitter.WearsEndurancePieces(null), Is.False);
+        }
+
+        [Test]
+        public void AProcOrAChargeTheGameHasNoSpellForIsTakenOff()
+        {
+            // Of the weapons a level 50 bot is given from, 653 of the 1,006 with a proc name a spell the game does not have.
+            DbInventoryItem hauberk = AHauberkWithProcsAndCharges();
+            PvpTemplateOutfitter.Apply(hauberk, ATemplatePiece, spell => spell is 31002 or 31004);
+            Assert.That((hauberk.ProcSpellID, hauberk.ProcSpellID1), Is.EqualTo((0, 31002)));
+            Assert.That((hauberk.SpellID, hauberk.Charges), Is.EqualTo((0, 0)));
+            Assert.That((hauberk.SpellID1, hauberk.Charges1), Is.EqualTo((31004, 3)));
+            // A piece with none is asked nothing.
+            DbInventoryItem plain = GameInventoryItem.Create(new DbItemTemplate { Id_nb = "plain", Object_Type = (int)eObjectType.Chain });
+            plain.SlotPosition = (int)eInventorySlot.TorsoArmor;
+            Assert.DoesNotThrow(() => PvpTemplateOutfitter.Apply(plain, ATemplatePiece, _ => throw new System.InvalidOperationException()));
         }
 
         [Test]

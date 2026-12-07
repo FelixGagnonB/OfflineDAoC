@@ -34,7 +34,13 @@ Parked on the owner's word, unticked and not work in progress: **M10.4** (tuning
 levels, realm balance; 2026-11-22) and **M9.6** (the new client; 2026-11-22). **M5.4** was closed
 later the same day ("We already worked on the style ... when we added the valewalker").
 
-Done the same day and on the play install as `v0.1.22`: **M13.81**, from the owner's evening as a
+Done 2026-12-07 and on the play install as `v0.1.23`: **M13.82** (a template piece keeps its procs and
+charges; power pieces for casters and healers, endurance pieces and an elixir for fighters, discharged
+by the bots; a free recharger beside the alchemist, which bots use too). Not seen in a client yet. Left
+open from that day, for the owner's next bug: a group that stays near others walks into its host's
+fight (under M13.82, "Seen in the second evening").
+
+Done the day before and on the play install as `v0.1.22`: **M13.81**, from the owner's evening as a
 Cleric (the shield fighter that stood beside its ward, Extend, casters out of power, the
 Necromancer far from its servant). The owner plays it next; what they see goes under M13.81.
 
@@ -927,7 +933,7 @@ walls stop bots. **Passed 2026-11-16.**
   all; a fighter handed a bow kept it as its active weapon, which switched off the bonuses on its
   real weapons (8v8 fighters no longer get a bow); and bonuses were landing on weapons not in hand.
   Assumptions to revisit: jewelry is allowed 24 imbue points per piece (crafted pieces hold 37);
-  items carry no procs or charges; race is random per bot, so base stats vary from run to run.
+  items carry no procs or charges (they keep them since M13.82); race is random per bot, so base stats vary from run to run.
 - [x] **M1.4** (M) `/ready` for the owner's own character: level 50, respec to a chosen build,
   equip the template. Realm rank untouched.
   *Done 2026-11-19: used by the owner in a client the same evening on two characters, a Cleric and a
@@ -4402,6 +4408,163 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.82** (S) A template piece keeps its procs and its charges; a caster wears power pieces and a fighter
+  endurance pieces, and discharges them
+  (2026-12-07; branch `template-gear-keeps-procs-and-charges`; `v0.1.23`). On the play install since
+  2026-12-07 09:51 (backup `scrim-20261207-095124`, which puts `v0.1.22` back) and released, on the owner's
+  "Ok perfect. You can merge, create release and deploy to play server". *Automated only: unit tests
+  (4,019), the build audit and four evenings of bots on the scrim copy (`20261207-111251`; `20261207-121853`
+  with the recharger; `20261207-133707` with the fighters' pieces, the elixir and the cloak; `20261207-141632`
+  with the bots at the recharger; `scrim_test.py`: passed each time), with the owner's client off and the play
+  server closed. On the scrim copy (backups `scrim-20261207-061218`, `-071833`, `-083645` and `-091612`). Nobody
+  has seen it in a client.* The owner, asking first
+  "Are there any items with power charge or endurence charge?", then told that the template outfit takes every
+  proc and charge off: "oh, template items should not remove charge and proc. Similarly, if template item have
+  ablative,it should always not be removed". And while it was written: "Ideally, casters wants to have item with
+  instant power in their template, like 2, while capping all their stats and resists".
+  - **Read.** An 8v8 bot is dressed from the item table (a piece of its realm and kind of level 44 to 51, jewelry
+    from 20) and `PvpTemplateOutfitter.Apply` then makes the piece level 51 with the template's bonuses. It also
+    set both procs, both charge spells and both charge counts to nothing: the assumption of M1.3, "items carry no
+    procs or charges". `/8v8 ready` copies a bot's pieces to the player, so the player's had none either.
+  - **Counted** in the play install's item table (2026-12-07), the pieces a level 50 bot is given from: weapons
+    3,309, with a proc 1,006 (30%), with a charge 268; armour 3,763, with a proc 563 (14%: damage 168, ablative
+    89, heal 64); shields 533, 90 and 42; jewelry and cloaks 2,690, with a charge 386 (ablative 23, endurance 18,
+    power 17, power regeneration 13). Of the 1,006 weapons with a proc, 653 name a spell the game does not
+    have; so do 190 of the charges on jewelry.
+  - **Changed.** The piece keeps its procs and its charges, the ablative among them
+    (`PvpTemplateOutfitter.KeepMagic`); a charge is full, as on a new piece. Only a proc or a charge the server
+    has no spell for is taken off: it does nothing, and a player's every blow with such a weapon writes an error
+    in the server's log. Which procs and charges a character has is as its pieces fell: nothing picks them,
+    but for the power pieces below. The build audit (`audit-builds`) names each piece's procs and charges.
+  - **A weapon's procs go off for an 8v8 bot** (`GameLiving.CheckWeaponMagicalEffect`). Read: the engine looked
+    the proc up for a `GamePlayer` only, so a bot's weapon never fired one; the procs of armour struck have no
+    such test and fire for anybody. It now asks `GameBot.UsesPlayerRules`, as the places of M4.1 do: a player or
+    an 8v8 bot. A companion's, a gamebot's and a monster's weapon are as before.
+  - **Power at once** (`PvpTemplateOutfitter.PowerPieces`, `WearsPowerPieces`, `PowerPieceFits`). Read: a worn
+    piece is discharged (`GamePlayer.UseSlot`, `UseItemCharge`), not while stunned or mesmerized, and after one
+    no other for two minutes, so a second piece is more charges and not more power a minute; a potion has its
+    own time. Counted, the worn pieces of level 51 and under whose charge gives power with no cast: in every
+    realm its level 50 stone in the jewel slot (Pulsing Fiery Stone, Encrusted Totem of Odin, Precious Crystal
+    of Fintan: 120 power, one charge) and its Twinkling Tiara on the head (a fifth of the wearer's power, ten
+    charges; chain in Albion and Midgard, scale in Hibernia), and in Albion a ring made for the Cleric (70, five
+    charges). The Darkspire Arcane Cloaks (30) and Hibernia's Conservator's Bracer (50) take a cast of three
+    seconds. Built: a build that casts or heals wears its realm's stone, and its realm's tiara where its head is
+    in that armour (a Cleric, a Healer, a Shaman, a Druid, a Warden). A caster in cloth and a Bard have the stone
+    only: the game does not let them wear the tiara. Each piece is the bot's own copy. The template is made by
+    slot, so its totals and caps are what they were.
+  - **Asked, and the owner's answers** (2026-12-07). A second piece for a caster in cloth, which the game's
+    items do not give it: "If in-game only has 1 power charge item, then be it." Whether a bot is to discharge
+    its piece: "Yes, bot should /use the item to regain power."
+  - **A bot discharges its piece** (`PvpPowerCharge`, weights `PowerCharge`: `BelowPowerPercent` 40). In a fight,
+    with less than two fifths of its power, it discharges the worn piece that gives it the most of what it
+    lacks. As the game has it for a player: not asleep or stunned, a charge is spent, no other piece for two
+    minutes, nor the same before its own time. A charge that takes a cast is not used. A level 50 caster has
+    400 power (the build audit): the stone is 120 of it, the tiara 80. Its charges are full when the bot is
+    made and are not filled again.
+  - **Corrected: the charge of a worn piece lands at once, whatever cast it is listed with.** Read again when
+    the fighters' pieces were asked for: `GamePlayer.UseItemCharge`, the way of every worn piece with charges,
+    starts the spell (`StartSpell`) and runs no cast. `UseMagicalItem`, which does cast, is for a piece with a
+    spell and no charges. So the three seconds the Darkspire cloaks and belts, the Conservator's Bracer and the
+    endurance stones are listed with are not waited by a player, and the two lines above that say so ("take a
+    cast of three seconds", "A charge that takes a cast is not used") were wrong for this game. The owner:
+    "that's also the case for casters? Any items shoul be adjusted for them ?" Changed: a build that casts or
+    heals wears `ChargePiecesWorn` (2) of its realm's three, best first: the stone, the tiara where its head
+    takes it, else its Darkspire Arcane Cloak (30 power, ten charges). A caster in cloth and a Bard have two
+    now, as the owner first asked. A bot discharges any worn piece that gives its wearer power
+    (`PvpPowerCharge.GivesItsWearer`).
+  - **A fighter's endurance** (`PvpTemplateOutfitter.EndurancePieces`, `EnduranceElixir`,
+    `WearsEndurancePieces`). The owner: "Casters gets their items. Do fighter get charge items with endurence
+    /use ?", and, told what the game has: "You can add the fighter endurence charge items. Elixir could also
+    help". Counted in the play install's item table: no worn piece is listed with endurance at once; each realm
+    has a level 50 stone for the jewel slot (Pulsing Earthen Stone, Encrusted Totem of Heimdal, Precious Crystal
+    of Arduina: 100 endurance, one charge) and a Darkspire Mighty Belt (20, ten charges), both listed with a
+    cast that is not run; and the Elixir of Instant Endurance of the alchemist (a potion: 40 at once, ten
+    charges, every 180 seconds). In the owner's evening of that morning (`20261207-101530`, play install) a
+    fighter in combat had under a fifth of its endurance in 26% of its samples as a Mercenary, 23% as a Paladin,
+    19% as an Armsman, 18% as a Skald, 12% as a Hero or a Warrior. Built: a build that fights wears its realm's
+    stone and belt and carries the elixir in its pack. In a fight, with less than three tenths of its endurance
+    (`BelowEndurancePercent` 30), it discharges the worn piece, or drinks the elixir, that gives it the most of
+    what it lacks. The elixir is drunk as a player drinks a potion (`GamePlayer.UseSlot`): its own 180 seconds,
+    not the worn pieces' two minutes, and in attack too (the game refuses that only for a healing potion). A
+    build discharges for what its kind runs on: a fighter with some power does not spend its two minutes on a
+    power piece it happens to wear. `DrinksElixir` false leaves the worn pieces only. No caster drinks a potion.
+  - **How a piece is charged again** (the owner: "How are charge recharge? If I remember correctly we had to talk
+    to a recharger NPC"). Read (`gameobjects/CustomNPC/Recharger.cs`): yes. The piece is handed to a recharger,
+    or it is told "recharge all" (a fifth more); ten gold a charge. The game's rechargers stand in the towns
+    of the three realms (regions 1, 10, 51, 100, 101, 151, 181, 200, 201), none in the frontier. Potions are
+    not recharged.
+  - **A recharger beside the alchemist** (`PvpRecharger`). The owner, told the above: "I was going to suggest to
+    add a free recharger npc beside the alchemist npc. you can go ahead." Spoken to, it fills every piece the
+    player wears or carries; handed one piece, that one; for nothing and without asking. What it fills is the
+    game's rule (a charge that is not full, not a potion, not a poison). It looks as a recharger of the realm
+    does (Treena, Arvakl Gerske, Tegau), stands on the next most level place around the buffbot
+    (`PvpPotionSeller.SpotBeside`), and comes and goes with the buffbot as the alchemist does. Put in the world
+    on the scrim copy without a player (request `alchemist`, during an evening): for each realm in the world,
+    dressed, 92 units from the alchemist at the buffbot's height, and gone again with it. Speaking to it and
+    handing it a piece were not tried: that needs a client.
+  - **A bot uses the recharger too** (`PvpRecharger.TryRefill`, `Serves`). The owner, 2026-12-07: "Bot should
+    also recharge their rechargable items when they release and are near the recharger npc". Read: a group that
+    is wiped stands up at its start as newly made bots (`PvpRoam.StandUp`, `Spawn`: `PvpArena.Remove`, then
+    `SpawnCompanions` or `SpawnBots`), the player's seven too, so after a wipe every charge is full and every
+    time between two discharges is over already. What that left: a companion that comes back to the start
+    alive (to its player who has released, `PvpDriver.ComesForItsPlayer`) or stands there before the group sets
+    off. Built: an 8v8 bot of the recharger's realm that stands within 600 units of it, out of a fight, has its
+    worn pieces filled, looked at every two seconds; the game's times between two discharges are not touched.
+    An enemy that walks by is not served. A group of bots has no recharger and none was given it: it is full
+    when made and when it stands up again, and between the two it has what it has left. The elixir is a potion
+    and is not filled (the game's rule); a companion's is new when the group stands up again.
+    Counted on the scrim copy (`20261207-141632`, request `alchemist Keep=1`, three times seven seconds apart,
+    beside a group's buffbot before it set off): the 21, 21 and 23 pieces with charges of the 9 or 10 bots by
+    it were emptied; at the second and the third asking none of them was other than full; the recording has 24
+    bots of three groups filling 53 pieces between 119 s and 140 s. With a player and its companions it was not
+    tried.
+  - **Not done.** The pieces a player has from an earlier `/8v8 ready` stay as they are: `/8v8 ready` again gives
+    new ones.
+  - **Found on the way, not changed.** The outfit writes into the item table's own row in memory, which every bot
+    given that piece shares (`BotEquipment.TemplateLists` since 2026-11-26; `GameInventoryItem.Create` does not
+    copy a row): the bonuses on a piece two bots of different builds wear are those of the one dressed last.
+    Read in the code, not counted on a server; what a bot's counted bonuses are after that was not looked at.
+  - **Counted on the scrim copy.** The build audit of seven builds: a Cleric, a Healer and a Druid wear the
+    tiara (20 Power Restore, ten charges) and the stone (120 Power Restore, one charge); a Sorcerer, an Eldritch
+    and a Bard the stone; an Armsman neither; a sword, a staff and a buckler kept their damage procs. The
+    template's shortfalls are those of before: none for the three healers, and for a caster in cloth energy and
+    matter 24 and spirit 18 of 26, as since M1.3.
+    The evening (478 s, 36 teams, 18 fights): 73 pieces discharged by 66 of the bots, 66 times the stone for 120
+    power and 7 times the tiara for 80 to 82, by eighteen classes; the seven bots that discharged twice did so
+    120 s or more apart (six at 120, one at 156). In the snapshot of the second before, 16 had under two fifths
+    of their power and 55 between two fifths and seven tenths: the cast that took it under is in between. Hits
+    of a weapon's proc: 15 (12 of a heat damage over time, 3 of a heat damage), 390 damage; in the evening of
+    the day before, none. The procs of armour struck and the ablatives are not written in a recording as such
+    and were not counted.
+    The third evening (`20261207-133707`, 482 s, 36 teams, 32 fights), the build audit of all 68 builds first:
+    every build that fights has the stone, the belt and the elixir; every caster in cloth, the Friar that heals
+    and the Bards the stone and the cloak; every Cleric, Healer, Shaman, Druid and Warden the stone and the
+    tiara. Discharged for endurance: the stone 22 times by 22 fighters, for 71 to 94 (what they lacked), the
+    belt twice for 20, the elixir 12 times for 40, by eleven classes; for power: the stone 44 times, the tiara
+    4, the cloak 4 times for 30. No bot discharged two worn pieces less than 120 s apart; twelve discharged a
+    piece and drank, the nearest 20 s apart, as the game lets a player. No fighter discharged for power and no
+    caster for endurance. Fighters in combat with under a fifth of their endurance: 4.1% of 5,357 samples; in
+    the five evenings before 2.8%, 6.9%, 12.0%, 10.4% and 6.5%. One evening: it is within what was there
+    before, and says nothing yet.
+  - **Seen in the second evening, not of this change; not fixed here.** In Collory, where nobody adds, the Dun
+    Bolg Wardens fought two groups from 450 s to its end (32 team-samples; none in the eleven evenings before).
+    The owner, told: "That 2 groups thing, sounds like a bug. Aren't group suppose to walk XXX units away from a
+    fight, from one of the rules we appied ?", and then: "Let's work on it with the other bug I found." Read in
+    the recording and the code: the Ravens of Jordheim are a group that stays near others (`PvpCompany.Near`),
+    and their host was The Haggerfel Hunters, who were in that fight. The Ravens drew "leaves them to it" at
+    416 s, 9,000 units off, and walked on: a group with a host never waits by a fight
+    (`WaitsOutAFight(..., ledByAPlayer: ... LeadOf(team, teams) != null)`), does not go round one (that is for a
+    group that has given up waiting), and while it is farther than 3,500 from its host it is sent to within 600
+    of the host's first member (`GatherAt(anchor, 600)`), fight or no fight. From 430 s six of its eight stood
+    100 to 900 units from the Wardens for twenty seconds and struck nobody; at 448 s the area root of the
+    Wardens' Druid on a Hunter (Patch of Ivy, 350 around its target) took the Ravens' Bonedancer, 165 units from
+    the Druid, and the Ravens struck back. The rules that keep a group off a fight (no fight begins within 4,500
+    of another, M13.18; the wait of 45 seconds and the way round at 4,500) all let a group with a host through.
+    Also seen: this kind does not lean to a clean zone at all (`Leans(Clingy, Clean)` is 0), and was in one
+    because every host of its realm was (the draw falls back on any host). In that evening 56 pieces were
+    discharged.
+  - **Still to see, in the owner's evenings:** a discharged piece, the recharger and a proc in a client; a
+    fighter's endurance counted over an evening the owner plays.
 - [x] **M13.81** (M) Three things from the owner's evening as a Cleric, and Extend (2026-12-06; branch
   `necro-reach-power-pace-paladin-extend`; `v0.1.22`). *Automated only: unit tests (4,008) and six bot evenings on
   the scrim copy, the last (`20261206-211424`) with the build as it stands. Nobody has seen it in a client.* On

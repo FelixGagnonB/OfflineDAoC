@@ -1,6 +1,6 @@
 # 8v8 v0.1: commands and how-to
 
-For the game you play (`D:\OfflineDAoC`), as of `v0.1.22` (2026-12-06). The long version of
+For the game you play (`D:\OfflineDAoC`), as of `v0.1.23` (2026-12-07). The long version of
 everything here is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are
 in [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md); every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -120,7 +120,15 @@ Repeating a call only renews it. A retreat is ended by any other call.
   Power (99 power at once, every three minutes, ten charges), Strong Draught of Replenishment
   (power comes back faster for twenty minutes), Elixir of Instant Endurance and Strong Draught
   of Invigoration, the same two for endurance. They cost nothing. Drag one from your backpack
-  to a quickbar button to drink it. The bots have none.
+  to a quickbar button to drink it. Of the bots, a fighter carries the Elixir of Instant
+  Endurance and drinks it in a fight; no bot has the others.
+- **Recharge your pieces** (since `v0.1.23`). The pieces of `/8v8 ready` keep the procs and the
+  charges they came with (type `/8v8 ready` again to get such pieces: the ones you have were
+  made without). A Recharger stands beside the Alchemist. Right-click it and every piece you
+  wear or carry is fully charged again; or hand it one piece. It costs nothing. As in the game,
+  a worn piece is discharged with `/use` (not while stunned or mesmerized), and after one you
+  wait two minutes for the next. Your companions fill theirs when they stand near it, out of a
+  fight.
 - **Change your own build or class.** `/8v8 ready <build> confirm`, out of combat: your evening
   is ended for the change and a new one begins when it is done. (`/8v8 ready bd confirm` for
   Midgard's Bonedancer. Its commander holds servants of 75 levels together, and only the one of

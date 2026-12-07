@@ -560,6 +560,9 @@ namespace DOL.GS
         /// <summary>When Quickcast is pressed (bots/pvp/PvpQuickCast.cs).</summary>
         public PvpQuickCastWeights QuickCast { get; set; } = new();
 
+        /// <summary>When a worn piece that gives power at once is discharged (bots/pvp/PvpPowerCharge.cs).</summary>
+        public PvpPowerChargeWeights PowerCharge { get; set; } = new();
+
         /// <summary>When a group finds its fight lost (bots/pvp/PvpLost.cs).</summary>
         public PvpLostWeights Lost { get; set; } = new();
 

@@ -788,7 +788,9 @@ namespace DOL.GS
             //Error protection and log for Item Proc's
             Spell procSpell = null;
             Spell procSpell1 = null;
-            if (this is GamePlayer)
+            // An 8v8 bot stands in for a player, and its weapon is a player's weapon (PvpTemplateOutfitter.KeepMagic):
+            // its procs go off as a player's do. Any other bot's and a monster's do not, as before.
+            if (GameBot.UsesPlayerRules(this))
             {
                 SpellLine line = SkillBase.GetSpellLine(GlobalSpellsLines.Item_Effects);
                 if (line != null)

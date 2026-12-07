@@ -188,6 +188,9 @@ namespace DOL.GS
             // The player's alchemist stands beside it and goes with it (PvpPotionSeller). The group plays without one that fails.
             try { PvpPotionSeller.SpawnBeside(buffbot, player.Realm); }
             catch (Exception) { }
+            // And its recharger, which fills the charges of its pieces for nothing (PvpRecharger).
+            try { PvpRecharger.SpawnBeside(buffbot, player.Realm); }
+            catch (Exception) { }
             return spawned;
         }
 
@@ -259,6 +262,7 @@ namespace DOL.GS
             lock (Bots)
                 all = Bots.ToList();
             PvpPotionSeller.RemoveAll();
+            PvpRecharger.RemoveAll();
             return Remove(all);
         }
 
@@ -347,7 +351,10 @@ namespace DOL.GS
                 try
                 {
                     if (bot.IsPvpBuffbot)
+                    {
                         PvpPotionSeller.RemoveWith(bot);
+                        PvpRecharger.RemoveWith(bot);
+                    }
                     bot.Group?.RemoveMember(bot);
                     if (bot.ObjectState != GameObject.eObjectState.Deleted)
                     {

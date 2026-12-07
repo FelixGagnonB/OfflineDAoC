@@ -1,7 +1,7 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*); the short
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*, `v0.1.23` the section *Procs, charges and the Recharger since `v0.1.23`*); the short
 one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
 in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -558,6 +558,37 @@ From the owner's evening of 2026-12-06 as a Cleric; the roadmap (M13.81) has the
   from where it stands, so the Necromancer no longer keeps a caster's distance from enemy
   fighters: farther than 1,000 units from its servant it walks to it, and it gives a command
   only for a target its servant reaches.
+
+## Procs, charges and the Recharger since `v0.1.23`
+
+From 2026-12-07; the roadmap (M13.82) has what was read and counted. None of it has been seen in
+a client yet.
+
+- **A piece keeps its procs and its charges.** The 8v8 gear is drawn from the game's items and
+  then given your build's bonuses. Until now every proc and every charge was taken off on the
+  way; now the piece keeps them, an ablative among them. Which ones a character has is as its
+  pieces fell. Your own pieces change when you type `/8v8 ready` again.
+- **A bot's weapon procs.** The game looked a weapon's proc up for a player only; it does for an
+  8v8 bot now. Armour's procs always went off for anybody.
+- **Casters and healers wear two pieces that give power.** Their realm's level 50 stone (120
+  power, one charge) and its Twinkling Tiara (a fifth of their power, ten charges) where the
+  head takes it (Cleric, Healer, Shaman, Druid, Warden), else its Darkspire Arcane Cloak (30
+  power, ten charges). In a fight, under two fifths of its power, a bot discharges the one that
+  gives it the most of what it lacks.
+- **Fighters wear two pieces that give endurance, and carry an elixir.** Their realm's level 50
+  stone (all of their endurance, one charge), its Darkspire Mighty Belt (20, ten charges), and
+  the Alchemist's Elixir of Instant Endurance (40, ten charges). In a fight, under three tenths
+  of its endurance, a fighter discharges or drinks the one that gives it the most.
+- **The game's times hold for a bot as for you.** After a worn piece, no other for two minutes;
+  the elixir has its own three minutes; nothing while stunned or mesmerized. A worn piece's
+  charge lands at once in this game, also where its spell is listed with a cast.
+- **The Recharger.** It stands beside your Alchemist, comes and goes with your buffbot, and
+  fills every piece you wear or carry for nothing when you right-click it (or the one piece you
+  hand it). Not potions, as in the game. Your companions, and any bot of your realm, fill
+  their worn pieces when they stand within 600 units of it and are not in a fight.
+- **When a bot's pieces are full again.** A group that is wiped stands up at its start as newly
+  made bots: every charge full, a new elixir. A bot that is raised in a fight has what it had
+  left. Enemy groups have no Recharger.
 
 ## What has and has not been tried in a client
 

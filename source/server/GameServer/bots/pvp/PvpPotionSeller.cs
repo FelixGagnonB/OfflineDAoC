@@ -45,13 +45,14 @@ namespace DOL.GS
         /// Which of the places around the buffbot it takes, given the height of the ground at each (null: none
         /// there): the one most level with the buffbot, or -1 when none is level enough.
         /// </summary>
-        public static int LevelPlace(IReadOnlyList<float?> ground, float buffbotZ)
+        /// <param name="taken">A place somebody stands on already (the recharger asks with the alchemist's), or -1.</param>
+        public static int LevelPlace(IReadOnlyList<float?> ground, float buffbotZ, int taken = -1)
         {
             int best = -1;
             float least = LevelWithin;
             for (int place = 0; place < ground.Count; place++)
             {
-                if (ground[place] is { } z && Math.Abs(z - buffbotZ) <= least && (best < 0 || Math.Abs(z - buffbotZ) < least))
+                if (place != taken && ground[place] is { } z && Math.Abs(z - buffbotZ) <= least && (best < 0 || Math.Abs(z - buffbotZ) < least))
                     (best, least) = (place, Math.Abs(z - buffbotZ));
             }
             return best;
@@ -85,6 +86,33 @@ namespace DOL.GS
 
         private static readonly Dictionary<GameBot, PvpPotionSeller> Sellers = [];
 
+        /// <summary>Which of the places around its buffbot it stands on, or -1 for the buffbot's own spot.</summary>
+        public int Place { get; private init; } = -1;
+
+        /// <summary>The place the alchemist of a buffbot stands on, or -1: it has none, or it stands on the buffbot's spot.</summary>
+        public static int PlaceOf(GameBot buffbot)
+        {
+            lock (Sellers)
+                return buffbot != null && Sellers.TryGetValue(buffbot, out PvpPotionSeller seller) ? seller.Place : -1;
+        }
+
+        /// <summary>
+        /// Where one stands beside a buffbot: on level ground around it, on a place nobody has taken; where there is
+        /// none, on the buffbot's own spot, all but (<paramref name="onItsSpot"/> to its east).
+        /// </summary>
+        public static (int X, int Y, int Z, int Place) SpotBeside(GameBot buffbot, int taken = -1, int onItsSpot = OnItsSpot)
+        {
+            var nav = PathfindingProvider.Instance;
+            var places = Enumerable.Range(0, PlacesAround).Select(place => 2 * Math.PI * place / PlacesAround)
+                .Select(angle => (X: buffbot.X + (int)Math.Round(BesideTheBuffbot * Math.Cos(angle)), Y: buffbot.Y + (int)Math.Round(BesideTheBuffbot * Math.Sin(angle)))).ToList();
+            List<float?> ground = places.Select(place => buffbot.CurrentRegion.GetZone(place.X, place.Y) is { } zone
+                ? nav.GetFloorBeneath(zone, new Vector3(place.X, place.Y, buffbot.Z + 200), 400, nav.DefaultFilters)?.Z : null).ToList();
+            int level = LevelPlace(ground, buffbot.Z, taken);
+            return level >= 0
+                ? (places[level].X, places[level].Y, (int)Math.Round(ground[level].Value), level)
+                : (buffbot.X + onItsSpot, buffbot.Y, buffbot.Z, -1);
+        }
+
         /// <summary>Puts one beside a buffbot. Null when it could not be: the group plays without it.</summary>
         public static PvpPotionSeller SpawnBeside(GameBot buffbot, eRealm realm)
         {
@@ -109,15 +137,10 @@ namespace DOL.GS
 
             (ushort model, string equipment) = LooksFor(realm);
             // On level ground beside the buffbot; where there is none, on the buffbot's own spot.
-            var nav = PathfindingProvider.Instance;
-            var places = Enumerable.Range(0, PlacesAround).Select(place => 2 * Math.PI * place / PlacesAround)
-                .Select(angle => (X: buffbot.X + (int)Math.Round(BesideTheBuffbot * Math.Cos(angle)), Y: buffbot.Y + (int)Math.Round(BesideTheBuffbot * Math.Sin(angle)))).ToList();
-            List<float?> ground = places.Select(place => buffbot.CurrentRegion.GetZone(place.X, place.Y) is { } zone
-                ? nav.GetFloorBeneath(zone, new Vector3(place.X, place.Y, buffbot.Z + 200), 400, nav.DefaultFilters)?.Z : null).ToList();
-            int taken = LevelPlace(ground, buffbot.Z);
-            (int x, int y, float z) = taken >= 0 ? (places[taken].X, places[taken].Y, ground[taken].Value) : (buffbot.X + OnItsSpot, buffbot.Y, buffbot.Z);
+            (int x, int y, int z, int place) = SpotBeside(buffbot);
             var seller = new PvpPotionSeller
             {
+                Place = place,
                 Name = "Alchemist",
                 GuildName = "Potions",
                 Realm = realm,
@@ -126,7 +149,7 @@ namespace DOL.GS
                 Level = 50,
                 X = x,
                 Y = y,
-                Z = (int)Math.Round(z),
+                Z = z,
                 Heading = buffbot.Heading,
                 CurrentRegionID = buffbot.CurrentRegionID,
                 LoadedFromScript = true,

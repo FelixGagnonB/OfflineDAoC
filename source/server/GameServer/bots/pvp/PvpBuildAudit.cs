@@ -80,10 +80,12 @@ namespace DOL.GS
                 bot.GetAllAbilities().Cast<Ability>()
                     .Select(ability => ability.Level > 0 ? $"{ability.KeyName} {ability.Level}" : ability.KeyName)
                     .OrderBy(name => name).ToList(),
+                // (With what it carries in its pack: a fighter's elixir, PvpTemplateOutfitter.EnduranceElixir.)
                 (bot.Inventory?.EquippedItems ?? Enumerable.Empty<DbInventoryItem>())
+                    .Concat(bot.Inventory?.GetItemRange(eInventorySlot.FirstBackpack, eInventorySlot.LastBackpack) ?? Enumerable.Empty<DbInventoryItem>())
                     .OrderBy(item => item.SlotPosition)
                     .Select(item => $"{(eInventorySlot)item.SlotPosition}: {item.Name} ({(eObjectType)item.Object_Type}, level {item.Level}, quality {item.Quality}, dps/af {item.DPS_AF}, spd/abs {item.SPD_ABS}, model {item.Model}" +
-                                    $"{(item.Object_Type == (int)eObjectType.Shield ? $", size {item.Type_Damage}" : string.Empty)})")
+                                    $"{(item.Object_Type == (int)eObjectType.Shield ? $", size {item.Type_Damage}" : string.Empty)}{Magic(item)})")
                     .ToList(),
                 ResistProperties.ToDictionary(property => Name(property).Replace("Resist_", ""), property => bot.GetModified(property)),
                 (bot.PvpTemplate?.Totals ?? new Dictionary<eProperty, int>())
@@ -93,6 +95,22 @@ namespace DOL.GS
                 (bot.PvpTemplate?.Items ?? [])
                     .Select(item => $"{item.Slot} ({item.ImbuePoints}/{item.Capacity}): " +
                         string.Join(", ", item.Bonuses.Select(bonus => $"{Name(bonus.Property)} {bonus.Value}"))).ToList());
+        }
+
+        // The procs and the charges a piece kept (PvpTemplateOutfitter.KeepMagic), by the spell's name.
+        private static string Magic(DbInventoryItem item)
+        {
+            static string Of(int spell) => SkillBase.GetSpellByID(spell) is { } found ? $"{found.Name} [{found.SpellType}]" : $"spell {spell}";
+            string text = string.Empty;
+            if (item.ProcSpellID != 0)
+                text += $", proc {Of(item.ProcSpellID)}";
+            if (item.ProcSpellID1 != 0)
+                text += $", proc {Of(item.ProcSpellID1)}";
+            if (item.SpellID != 0)
+                text += $", charge {Of(item.SpellID)} x{item.Charges}";
+            if (item.SpellID1 != 0)
+                text += $", charge {Of(item.SpellID1)} x{item.Charges1}";
+            return text;
         }
 
         private static readonly eProperty[] ResistProperties =
