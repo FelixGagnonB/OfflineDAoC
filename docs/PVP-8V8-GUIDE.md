@@ -1,7 +1,7 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*, `v0.1.23` the section *Procs, charges and the Recharger since `v0.1.23`*); the short
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*, `v0.1.23` the section *Procs, charges and the Recharger since `v0.1.23`*; `v0.1.24` is three sentences under *Where they go*); the short
 one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
 in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -206,7 +206,12 @@ is what the owner plays; the command is for trying things.
   not back the way it came. One that does not add stands by a fight it comes on for 45 seconds
   for it to end, then turns back, or walks on round the fight, 4,500 units from its middle
   (round it since the evening of 2026-11-24, when one walked through the owner's group;
-  automated tests only). It has left you alone and your companions leave it alone. While
+  automated tests only). While it waits it stands no nearer to that fight than 4,000 units: a
+  fight that begins beside it, or comes to it, has it step back to 5,000 from the fight's
+  middle first. And a group that walks behind another (a pack, a group that stays near others)
+  does not follow it into a fight it has left alone: it stands off the same way until that
+  fight is over (both since `v0.1.24`, 2026-12-07; bot evenings only). It has left you alone and your
+  companions leave it alone. While
   you are in a fight, clicking one of its members or tabbing to it does nothing: it comes in
   only when you hit one of them, or call your group on one (`/8v8 call assist`,
   `/8v8 call control`). Out of a fight your target is still how you pick the group yours takes

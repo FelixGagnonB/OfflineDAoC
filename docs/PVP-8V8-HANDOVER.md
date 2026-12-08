@@ -1,7 +1,7 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.22` (and on 2026-12-07 for what `v0.1.23` changed). The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.22` (and on 2026-12-07 for what `v0.1.23` and `v0.1.24` changed). The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +11,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.23` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.24` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -58,7 +58,8 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.20` | The Reaver, Necromancer, Spiritmaster and Animist bots have a race their class can be; every 8v8 bot has spent the 30 creation points. | `scrim-20261206-085736` |
 | `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. | `scrim-20261206-163537` |
 | `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. | `scrim-20261207-095124` |
-| `v0.1.23` | A piece of the 8v8 gear keeps its procs and its charges; casters and healers wear two pieces that give power and discharge them, fighters two that give endurance and an elixir; a free Recharger beside your Alchemist, which your companions use too. **Installed now.** | (made by the next install) |
+| `v0.1.23` | A piece of the 8v8 gear keeps its procs and its charges; casters and healers wear two pieces that give power and discharge them, fighters two that give endurance and an elixir; a free Recharger beside your Alchemist, which your companions use too. | `scrim-20261207-195157` |
+| `v0.1.24` | A group that waits for a fight to end stands 5,000 units off it and no longer in sight of it; a group that walks behind another does not follow it into a fight it has left alone; a group that goes to rest takes no place beside such a fight. **Installed now.** | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -79,7 +80,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (4,019 at `v0.1.23`), installs the build on the copy for trying
+It builds, runs the unit tests (4,021 at `v0.1.24`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -314,6 +315,11 @@ automated tests and by fights and evenings of bots on the copy for trying things
   group of casters falling back sooner; the Mentalist's stun, heals, charm and damage over time;
   the Light Eldritch's area mez; instant debuffs. On the copy for trying things you saw an
   Eldritch or Enchanter debuff a fighter before its nuke.
+- **`v0.1.24`, installed 2026-12-07 at 19:51 and not yet played:** everything in it (M13.83). Counted in
+  recordings of bots only (five evenings): how near a group that is in no fight stood to a fight, and the
+  groups that stepped back from one. Not seen in any of them, so read in the code and its unit test only: a
+  group that walks behind another standing off the fight that one is in. To look for in your evenings: an
+  enemy group standing in sight of your fight, and "steps back from the fight it waits by" in the recording.
 - **`v0.1.23`, installed 2026-12-07 at 09:51 and not yet played:** everything in it (M13.82). Counted in
   recordings of bots only: the pieces each build wears, what was discharged and drunk and for how much, the
   game's two minutes between two pieces, a weapon's procs. Not tried at all, since it takes a client: speaking
