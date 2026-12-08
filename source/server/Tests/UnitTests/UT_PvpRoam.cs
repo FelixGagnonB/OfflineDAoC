@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DOL.GS;
 using NUnit.Framework;
@@ -283,6 +284,53 @@ namespace DOL.UnitTests
             Assert.That(PvpRoam.WaitsOutAFight(true, 8, false), Is.False, "another enemy team has come for it");
             Assert.That(PvpRoam.WaitsOutAFight(false, 0, false), Is.False, "nothing near: it walks its route");
             Assert.That(PvpRoam.WaitsOutAFight(true, 0, true), Is.False, "the player goes where the player likes");
+        }
+
+        [Test]
+        public void AGroupThatWalksBehindAnotherDoesNotFollowItIntoAFightItLeftAlone()
+        {
+            // The owner, 2026-12-07, of a group that stays near others and was in its host's fight where nobody adds:
+            // "That 2 groups thing, sounds like a bug."
+            Assert.That(PvpRoam.WalksOnPastAFight(gaveUpWaiting: false, walksBehindAnother: true, thatOneIsInTheFight: false), Is.True,
+                "the one it walks behind walks on past a fight: so does it");
+            Assert.That(PvpRoam.WalksOnPastAFight(false, true, true), Is.False, "the one it walks behind is in that fight: it stands by it");
+            Assert.That(PvpRoam.WalksOnPastAFight(true, true, true), Is.False, "for as long as it lasts");
+            Assert.That(PvpRoam.WalksOnPastAFight(true, false, false), Is.True, "a group alone that has given up waiting goes on, as before");
+            Assert.That(PvpRoam.WalksOnPastAFight(false, false, false), Is.False, "and waits until then, as before");
+            // So it waits (WaitsOutAFight), where before a group with somebody to walk behind never did.
+            Assert.That(PvpRoam.WaitsOutAFight(true, 0, PvpRoam.WalksOnPastAFight(false, true, true)), Is.True);
+        }
+
+        [Test]
+        public void AGroupThatWaitsOutAFightStepsBackFromIt()
+        {
+            static double Away((int X, int Y) a, (double X, double Y) b) => System.Math.Sqrt(System.Math.Pow(a.X - b.X, 2) + System.Math.Pow(a.Y - b.Y, 2));
+            // The owner, 2026-12-07: "Aren't group suppose to walk XXX units away from a fight, from one of the rules we appied ?"
+            // Where its draw fell, 9,000 from the fight, it stands; and anywhere a road may pass a fight.
+            Assert.That(PvpRoam.StandOffPlaces((9_000, 0), [(0, 0)], true), Is.Empty);
+            Assert.That(PvpRoam.StandOffPlaces((PvpRoam.PassesAFightAt, 0), [(0, 0)], true), Is.Empty);
+            Assert.That(PvpRoam.StandOffPlaces((2_000, 0), [], true), Is.Empty, "no fight left alone");
+            // The 8v8 zone, 2026-12-07: a strong group stood 2,200 from the owner's group in its fight. It goes straight away from it first.
+            (double X, double Y) fight = (434_129, 387_244);
+            List<(int X, int Y)> places = PvpRoam.StandOffPlaces((436_138, 386_347), [fight], true);
+            Assert.That(places, Has.Count.EqualTo(5));
+            foreach ((int X, int Y) place in places)
+                Assert.That(Away(place, fight), Is.EqualTo(PvpRoam.StandsOffAFightAt).Within(2));
+            Assert.That(Away(places[0], (436_138, 386_347)), Is.EqualTo(PvpRoam.StandsOffAFightAt - Away((436_138, 386_347), fight)).Within(2), "on the line from the fight through it");
+            Assert.That(places.Skip(1).Select(place => Away(place, (436_138, 386_347))), Is.All.GreaterThan(Away(places[0], (436_138, 386_347))), "then round to either side");
+            Assert.That(PvpRoam.StandOffPlaces((436_138, 386_347), [fight], false)[1], Is.EqualTo(places[2]), "the other side first");
+            // A group that walks behind another, 600 from its host in the fight (Collory, 2026-12-07): the same.
+            Assert.That(Away(PvpRoam.StandOffPlaces((600, 0), [(0, 0)], true)[0], (0, 0)), Is.EqualTo(PvpRoam.StandsOffAFightAt).Within(2));
+            Assert.That(PvpRoam.StandOffPlaces((0, 0), [(0, 0)], true), Is.Not.Empty, "in the middle of it: any way out");
+            // Never to a place beside another fight it has left alone.
+            (double X, double Y) second = (PvpRoam.StandsOffAFightAt, 0);
+            List<(int X, int Y)> between = PvpRoam.StandOffPlaces((1_000, 0), [(0, 0), second], true);
+            Assert.That(between, Is.Not.Empty);
+            foreach ((int X, int Y) place in between)
+                Assert.That(Away(place, second), Is.GreaterThanOrEqualTo(PvpRoam.PassesAFightAt));
+            Assert.That(between, Has.None.EqualTo((PvpRoam.StandsOffAFightAt, 0)), "straight away from the first is the middle of the second");
+            // The nearest fight is the one it steps back from.
+            Assert.That(Away(PvpRoam.StandOffPlaces((1_000, 0), [(20_000, 0), (0, 0)], true)[0], (0, 0)), Is.EqualTo(PvpRoam.StandsOffAFightAt).Within(2));
         }
 
         [Test]

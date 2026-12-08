@@ -36,9 +36,14 @@ later the same day ("We already worked on the style ... when we added the valewa
 
 Done 2026-12-07 and on the play install as `v0.1.23`: **M13.82** (a template piece keeps its procs and
 charges; power pieces for casters and healers, endurance pieces and an elixir for fighters, discharged
-by the bots; a free recharger beside the alchemist, which bots use too). Not seen in a client yet. Left
-open from that day, for the owner's next bug: a group that stays near others walks into its host's
-fight (under M13.82, "Seen in the second evening").
+by the bots; a free recharger beside the alchemist, which bots use too). Not seen in a client yet.
+
+Done the same day and on the play install as `v0.1.24`: **M13.83**, the two things the owner brought
+from that day's evening. A group
+that waits out a fight it has left alone stands off it, and one that walks behind another does not
+follow it into such a fight (the Collory bug of M13.82). The owner's Hero that ran about asleep was
+under Speed of Sound: found, explained, and left as it is on the owner's word, as is the bad group
+that jumps a group fresh from its fight in the 8v8 zone. Not seen in a client yet.
 
 Done the day before and on the play install as `v0.1.22`: **M13.81**, from the owner's evening as a
 Cleric (the shield fighter that stood beside its ward, Extend, casters out of power, the
@@ -4408,6 +4413,75 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.83** (S) A group that waits out a fight stands off it; one that walks behind another does not follow it
+  into a fight it has left alone (2026-12-07; branch `eight-zone-every-kind-lets-rest`; `v0.1.24`). On the play
+  install since 2026-12-07 19:51 (backup `scrim-20261207-195157`, which puts `v0.1.23` back) and released, on
+  the owner's "you can depoy on play install and push/merge/create release on github". *Automated only: unit
+  tests (4,021) and five evenings of bots of fifteen minutes on the scrim copy (`scrim_test.py`: passed each
+  time), with the owner's client off and the play server closed. Nobody
+  has seen it in a client, and no evening had a group walking behind a host that was in a fight it had left
+  alone: that half is read in the code and its unit test only.* The owner, after the evening of
+  `20261207-101530` (a Hero, Hibernia, six fights in Breifine, the 8v8 zone that day): "I think I found 2 bugs:
+  In the lastest recording log (I think the last fight from it), I was stuck to an enemy trying to swing and I
+  couldn't. At some point, I read the combat log and it said that I couldn't attack because I was mez. I was
+  running around and still trying to attack. At some point, I stopped moving and had the mez animation going
+  over my head. I don't know if it's server lag, client lag or a bug"; and "In the 8v8 zone, there are some
+  "bad" groups that gets too close to a fight, due to their behavior outside of 8v8 only zone."
+  - **The mez: Speed of Sound, found and not changed.** It was the fifth fight, not the last (in the last the
+    Hero was asleep for two seconds, once). The group's Bard pressed Speed of Sound at 1,258.4 s (thirty
+    seconds, so until 1,288.4 s). The Hero was stunned by a Slam at 1,265.3 s and walked 220 to 390 units a second
+    in the last four seconds of it; a Sorcerer's mez landed at 1,275.6 s and the recording has it asleep until
+    1,291 s, moving 170 to 380 units a second from 1,278 s to 1,288 s, standing from 1,290 s, and striking nobody
+    from 1,260.3 s to 1,292.6 s. So: no lag. The server lets a living that is stunned or asleep keep its legs while Speed of Sound
+    is on it, and nothing else: it cannot swing or cast, and the client shows no sleep on a character that
+    moves. Three places say so (`MaxSpeedCalculator.CalcValue`, `PlayerPositionUpdateHandler`,
+    `MovementComponent.IsTurningDisabled`), all there since the first commit of this source, before any 8v8
+    work. Whether the game of 2003 did the same was looked for in two searches of the web and not found. In that
+    evening the bots pressed it 53 times. The owner, told: "Ah, I was not aware. Searching the web seems to
+    confirm the behavior. "That behavior is working exactly as intended for 1.65 (and standard DOL-based
+    emulators like OfflineDAoC)." So leave it as is, nothing to change/modify/fix." **Closed: nothing to fix.**
+  - **The groups, read in that recording.** Three things, none of them a group that joined a fight (no team in
+    Breifine was in a fight with two groups in any second of it). (1) The third fight: the Children of the Frost
+    Giant, a bad group, came on the owner's fight with The Tintagel Guard at 561 s, waited 9,000 units off, and
+    picked the owner's group in the second that fight ended (647 s), while two strong groups said "leaves QQ to
+    rest after its fight"; it was on the owner's group 25 seconds later, whose lowest member had 1% of its
+    health, and wiped it, eight to none. That is the rule of M13.15 ("a bad or a casual group takes it as it
+    finds it"), on the owner's "Could be a mix of 1 and 2, based on what kind of group is waiting": not
+    changed, and the owner, asked whether these kinds should leave a group to rest too: "That's fine as is, they
+    are bad/casual, just like it was back in the days with real humans." **Stays as it is.** (2) In that third fight the Bifrost Breakers, a strong group of the same
+    realm, stood 1,800 to 2,150 units from its middle for 45 seconds: their road led to the owner's group, the fight
+    began beside them, and a group waits where its draw falls. (3) The Collory bug of M13.82: a group with
+    somebody to walk behind never waited by a fight and was sent to within 600 units of its host, fight or no
+    fight.
+  - **Changed** (`PvpRoam.cs`). A group that waits out a fight it has left alone, and is nearer than 4,000 units
+    to its middle, steps back to 5,000 from it: straight away first, then a twelfth and a sixth of the way round
+    to either side, to a place it can walk to without a long way round, and never beside another fight it has
+    left alone (`StandOffPlaces`, `StandsOffAFightAt`, `StandOffFor`; "steps back from the fight it waits by" in
+    the recording, `standoff`). A group that walks behind another (a pack, a group that stays near others)
+    stands by a fight it has left alone while the one it walks behind is in it, for as long as it lasts, and
+    steps back the same way (`WalksOnPastAFight`). And a group that walks off its road to rest takes no place
+    within 4,000 units of such a fight, and gives its place up when such a fight begins beside it (`PickHide`,
+    `IsByAFight`). Nothing else is touched: who joins, who picks whom, and a group that walks on round a fight
+    after 45 seconds, 4,500 from it, are as they were.
+  - **Counted** in the zones where nobody adds, a group that is in no fight within 2,500 units of the middle of
+    a fight, in team-seconds: before, in four evenings of eight minutes (`20261207-111251` to `-141632`), 148 in
+    2,106 seconds of fights (and 32 team-samples of a fight with two groups, the Collory evening); in the
+    owner's evening 59 in 8,106. After, in evenings of fifteen minutes: 3 in 1,840 (`20261207-151053`), 4 in
+    2,200 (`-152826`), 9 in 2,681 (`-154602`), 31 in 1,482 (`-160432`) and none in 2,195 (`-162230`, the build as it stands); no fight with two groups in
+    any. Each evening found something, and each is in the build that followed it: a group that came on a fight
+    3,200 off walked on to 2,250 before it turned (it stops first now); one that stood 3,950 from a fight
+    stepped back six times in forty seconds (the place was 4,500 from the fight; 5,000 now); two groups walked
+    off their road to rest to within 3,000 of a fight (the resting place, above); and a group that stood
+    scattered, 3,150 from a fight, gathered on its driver first, who was 2,700 nearer to it (each member walks
+    to the place by itself now). A group still gives way a second and a third time when the fight comes after
+    it (nine steps back by four groups in the last evening). Two fights within 4,500 units of each other are as
+    often there as before (1.0% of the team-samples in a fight in these five evenings, 1.4% in the seventeen
+    before): that is how fights begin, not where a group waits. Seen as meant: the Cursed Forest Stalkers, a strong group in Breifine, came
+    on a fight that began 1,575 units from them, turned at once, were 4,400 off nine seconds later and stood
+    there (`-152826`, 438 s); the Red Branch Irregulars the same from 937 units (`-154602`, 591 s).
+  - **The play install:** the owner, asked first: "Not yet."; later that day, the word above.
+  - **Open, from M13.82:** a group that stays near others is put in a clean zone when every host of its realm
+    is in one.
 - [x] **M13.82** (S) A template piece keeps its procs and its charges; a caster wears power pieces and a fighter
   endurance pieces, and discharges them
   (2026-12-07; branch `template-gear-keeps-procs-and-charges`; `v0.1.23`). On the play install since
@@ -4546,7 +4620,7 @@ kept; a way for a dead player to tell the group "just die".
     caster for endurance. Fighters in combat with under a fifth of their endurance: 4.1% of 5,357 samples; in
     the five evenings before 2.8%, 6.9%, 12.0%, 10.4% and 6.5%. One evening: it is within what was there
     before, and says nothing yet.
-  - **Seen in the second evening, not of this change; not fixed here.** In Collory, where nobody adds, the Dun
+  - **Seen in the second evening, not of this change; not fixed here (fixed in M13.83).** In Collory, where nobody adds, the Dun
     Bolg Wardens fought two groups from 450 s to its end (32 team-samples; none in the eleven evenings before).
     The owner, told: "That 2 groups thing, sounds like a bug. Aren't group suppose to walk XXX units away from a
     fight, from one of the rules we appied ?", and then: "Let's work on it with the other bug I found." Read in

@@ -111,6 +111,9 @@ namespace DOL.GS
         /// <summary>When it gave up waiting by a fight, and on which side it goes round that fight (PvpRoam.AroundAFight; 0: not chosen yet).</summary>
         public long GaveUpAt;
         public int AroundSide;
+        /// <summary>The place it steps back to from a fight it waits out and stands too near to (PvpRoam.StandOffPlaces); null when it stands where it is. And when it last looked for one.</summary>
+        public System.Numerics.Vector3? StandOff;
+        public long StandOffLookedAt;
         /// <summary>On the head of a pack: the team of the pack that the others walk behind now (the head itself, until it is down).</summary>
         public PvpRoamTeam PackLead;
         /// <summary>It has had its rest since its last fight.</summary>
@@ -1009,6 +1012,64 @@ namespace DOL.GS
             return ((int)(fight.X + acrossX * side * GoesRoundAFightAt), (int)(fight.Y + acrossY * side * GoesRoundAFightAt));
         }
 
+        /// <summary>
+        /// Where a group that waits out a fight it has left alone steps back to, in the order it
+        /// tries them; none when it stands far enough from every such fight. It waits where its
+        /// draw fell, and that is some 9,000 units off when it walks up to a fight; but a fight
+        /// that begins beside it, or comes to it, had it standing in sight of it, and a group
+        /// that walks behind another was 1,800 to 3,500 behind one that was in the fight. Nearer
+        /// than <see cref="PassesAFightAt"/> to the middle of the nearest of them, it goes to
+        /// <see cref="StandsOffAFightAt"/> from that middle: straight away from it first, then a
+        /// twelfth and a sixth of the way round to either side (water, a wall), and never to a
+        /// place that is too near to another fight it has left alone. (Farther than it goes
+        /// round one, <see cref="GoesRoundAFightAt"/>: its middle comes to rest some 500 short
+        /// of the place its first member walks to, and in the first evening with 4,500 a group
+        /// stood 3,950 from a fight and stepped back six times in forty seconds.) The owner,
+        /// 2026-12-07, of a group in Collory that was in a fight it had left alone: "Aren't group
+        /// suppose to walk XXX units away from a fight, from one of the rules we appied ?"; and
+        /// in the 8v8 zone that day a strong group stood 1,800 to 2,150 units from the owner's
+        /// fight for 45 seconds.
+        /// </summary>
+        public const int StandsOffAFightAt = 5_000;
+
+        /// <summary>See <see cref="StandsOffAFightAt"/>.</summary>
+        public static List<(int X, int Y)> StandOffPlaces((double X, double Y) at, IReadOnlyCollection<(double X, double Y)> fights, bool leftFirst)
+        {
+            static double Away((double X, double Y) a, (double X, double Y) b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
+            var places = new List<(int X, int Y)>();
+            if (fights.Count == 0)
+                return places;
+            (double X, double Y) fight = fights.OrderBy(one => Away(at, one)).First();
+            double from = Away(at, fight);
+            if (from >= PassesAFightAt)
+                return places;
+            // (In the middle of it there is no way that leads away: any.)
+            double angle = from < 1 ? 0 : Math.Atan2(at.Y - fight.Y, at.X - fight.X);
+            int first = leftFirst ? 1 : -1;
+            foreach (int turn in new[] { 0, first, -first, 2 * first, -2 * first })
+            {
+                double toward = angle + turn * Math.PI / 6;
+                (double X, double Y) place = (fight.X + Math.Cos(toward) * StandsOffAFightAt, fight.Y + Math.Sin(toward) * StandsOffAFightAt);
+                if (fights.All(one => Away(place, one) >= PassesAFightAt))
+                    places.Add(((int)Math.Round(place.X), (int)Math.Round(place.Y)));
+            }
+            return places;
+        }
+
+        /// <summary>
+        /// Whether a guild that goes from point to point walks on with a fight it has left alone
+        /// near it, and does not stand by it: one that has given up waiting, and one that walks
+        /// behind another group, which goes where that one goes. But not into that fight: while
+        /// the group it walks behind is in it, it stands by it for as long as it lasts. In
+        /// Collory, where nobody adds, on 2026-12-07 a group that stays near others drew "leaves
+        /// them to it" 9,000 units from its host's fight and walked on to within 600 of its host:
+        /// six of its eight stood 100 to 900 units from the enemy for twenty seconds, an area
+        /// root took one of them, and from then it was two groups on one. The owner: "That 2
+        /// groups thing, sounds like a bug."
+        /// </summary>
+        public static bool WalksOnPastAFight(bool gaveUpWaiting, bool walksBehindAnother, bool thatOneIsInTheFight) =>
+            !thatOneIsInTheFight && (gaveUpWaiting || walksBehindAnother);
+
         /// <summary>A group that stays near others comes no nearer to them than this: it trails, it does not stand in them.</summary>
         public const int TrailsBehind = 1_800;
 
@@ -1288,7 +1349,11 @@ namespace DOL.GS
             return places;
         }
 
-        /// <summary>A place off its road that the team can walk to without a long way round; null when the ground has none.</summary>
+        /// <summary>
+        /// A place off its road that the team can walk to without a long way round; null when the ground has none. Not a
+        /// place beside a fight it has left alone: in an evening of bots, 2026-12-07, a group walked off its road to rest to
+        /// a place 3,000 units from such a fight.
+        /// </summary>
         private static System.Numerics.Vector3? PickHide(PvpRoamTeam team, PvpRealWeights real)
         {
             if (real.RestsOffTheRoadBy is not { Length: > 0 } distances || team.Team.Route is not { Length: > 0 } route ||
@@ -1300,15 +1365,68 @@ namespace DOL.GS
             var from = new System.Numerics.Vector3((float)x, (float)y, first.Z);
             if (nav.GetFloorBeneath(first.CurrentZone, new System.Numerics.Vector3((float)x, (float)y, 20_000), 20_000, nav.DefaultFilters) is { } here && here.Z < 19_999)
                 from = here;
+            List<(double X, double Y)> fights = FightsLeftAlone(team);
             foreach ((int X, int Y) place in HidePlaces((x, y), (next.X, next.Y), distances, Random.Shared.Next(2) == 0))
+            {
+                Zone zone = region.GetZone(place.X, place.Y);
+                if (zone == null || zone != first.CurrentZone || IsByAFight(place.X, place.Y, fights) ||
+                    nav.GetFloorBeneath(zone, new System.Numerics.Vector3(place.X, place.Y, 20_000), 20_000, nav.DefaultFilters) is not { } floor || floor.Z >= 19_999)
+                    continue;
+                (bool arrives, int length) = PvpArena.Walk(zone, from, floor);
+                if (arrives && length <= 1.8 * System.Numerics.Vector3.Distance(from, floor))
+                    return floor;
+            }
+            return null;
+        }
+
+        /// <summary>The middle of each fight near a team that it has left alone (its draw for a group in it was "leaves them to it").</summary>
+        private static List<(double X, double Y)> FightsLeftAlone(PvpRoamTeam team) =>
+            team.Draws.Where(draw => !draw.Value && draw.Key.Alive > 0 && Near(team, draw.Key, 12_000))
+                .Select(draw => MiddleOf(draw.Key.Fighting.Where(other => other.Alive > 0).Append(draw.Key).Select(other => other.Centre()))).ToList();
+
+        /// <summary>Whether a place is nearer to one of those fights than a road may pass it (<see cref="PassesAFightAt"/>).</summary>
+        private static bool IsByAFight(double x, double y, List<(double X, double Y)> fights) =>
+            fights.Any(fight => Math.Sqrt(Math.Pow(x - fight.X, 2) + Math.Pow(y - fight.Y, 2)) < PassesAFightAt);
+
+        /// <summary>
+        /// The place a team that waits out a fight steps back to (<see cref="StandOffPlaces"/>); null when it stands far
+        /// enough from every fight it has left alone, or the ground has no place it can walk to without a long way round.
+        /// The place is kept while it is off those fights, and looked for again every fifth second at the most.
+        /// </summary>
+        private static System.Numerics.Vector3? StandOffFor(PvpRoamTeam team, long now)
+        {
+            (double x, double y) = team.Centre();
+            List<(double X, double Y)> fights = FightsLeftAlone(team);
+            List<(int X, int Y)> places = StandOffPlaces((x, y), fights, Random.Shared.Next(2) == 0);
+            if (places.Count == 0)
+                return team.StandOff = null;
+            if (team.StandOff is { } chosen && !IsByAFight(chosen.X, chosen.Y, fights))
+                return chosen;
+            team.StandOff = null;
+            if (now - team.StandOffLookedAt < 5_000 || WorldMgr.GetRegion(team.Map.Region) is not { } region ||
+                team.Team.Bots.FirstOrDefault(bot => bot.IsAlive) is not { } first)
+                return null;
+            team.StandOffLookedAt = now;
+            var nav = PathfindingProvider.Instance;
+            var from = new System.Numerics.Vector3((float)x, (float)y, first.Z);
+            if (nav.GetFloorBeneath(first.CurrentZone, new System.Numerics.Vector3((float)x, (float)y, 20_000), 20_000, nav.DefaultFilters) is { } here && here.Z < 19_999)
+                from = here;
+            foreach ((int X, int Y) place in places)
             {
                 Zone zone = region.GetZone(place.X, place.Y);
                 if (zone == null || zone != first.CurrentZone ||
                     nav.GetFloorBeneath(zone, new System.Numerics.Vector3(place.X, place.Y, 20_000), 20_000, nav.DefaultFilters) is not { } floor || floor.Z >= 19_999)
                     continue;
                 (bool arrives, int length) = PvpArena.Walk(zone, from, floor);
-                if (arrives && length <= 1.8 * System.Numerics.Vector3.Distance(from, floor))
-                    return floor;
+                if (!arrives || length > 1.8 * System.Numerics.Vector3.Distance(from, floor))
+                    continue;
+                (double X, double Y) nearest = fights.OrderBy(fight => Math.Pow(fight.X - x, 2) + Math.Pow(fight.Y - y, 2)).First();
+                int off = (int)Math.Sqrt(Math.Pow(nearest.X - x, 2) + Math.Pow(nearest.Y - y, 2));
+                Say($"{team.Name} steps back from the fight it waits by ({off:N0} from it)", new { what = "standoff", team = team.Name, from = off, to = new[] { place.X, place.Y } });
+                // (It stops first: a member that is walking is given a new way only in one second of four, and in the first
+                // evening with this, 2026-12-07, a group that came on a fight 3,200 off walked on to 2,250 before it turned.)
+                team.Team.Halt();
+                return team.StandOff = floor;
             }
             return null;
         }
@@ -2850,7 +2968,9 @@ namespace DOL.GS
                 {
                     (double cx, double cy) = team.Centre();
                     bool there = Math.Sqrt(Math.Pow(cx - place.X, 2) + Math.Pow(cy - place.Y, 2)) < 700;
-                    if (there || now - team.HideSince > 45_000)
+                    // (A place that a fight it has left alone has begun beside, or come near to, is given up: in an evening of
+                    // bots, 2026-12-07, a group walked on to its place for half a minute and sat down 3,000 units from one.)
+                    if (there || now - team.HideSince > 45_000 || !there && IsByAFight(place.X, place.Y, FightsLeftAlone(team)))
                     {
                         team.Hide = null;
                         team.Team.Squad.RestAsATeam(real.TeamRestsAtMostSeconds);
@@ -2943,8 +3063,13 @@ namespace DOL.GS
                 bool back = TurnsAway(team);
                 Say($"{team.Name} {(back ? "turns away" : "walks on, round the fight")}", new { what = "turn", team = team.Name, turned = back, driven = true });
             }
-            bool waits = WaitsOutAFight(leftAFightNear, enemies.Count, wheel != null || team.Entry != null && (team.GaveUpWaiting || LeadOf(team, teams) != null));
-            if (waits && team.Waiting && team.Entry != null && GivesUpWaiting((now - team.WaitingSince) / 1000.0))
+            // (One that walks behind another goes where that goes, but not into a fight it has left alone: while the one it walks
+            // behind is in that fight it stands by it, and does not give up waiting. WalksOnPastAFight.)
+            PvpRoamTeam walksBehind = LeadOf(team, teams);
+            bool itsLeadIsInIt = walksBehind != null && walksBehind.Fighting.Any(enemy => enemy.Alive > 0 && team.Draws.TryGetValue(enemy, out bool joined) && !joined);
+            bool waits = WaitsOutAFight(leftAFightNear, enemies.Count,
+                wheel != null || team.Entry != null && WalksOnPastAFight(team.GaveUpWaiting, walksBehind != null, itsLeadIsInIt));
+            if (waits && team.Waiting && team.Entry != null && !itsLeadIsInIt && GivesUpWaiting((now - team.WaitingSince) / 1000.0))
             {
                 (team.GaveUpWaiting, team.GaveUpAt, team.AroundSide, waits) = (true, now, 0, false);
                 bool turned = TurnsAway(team);
@@ -2959,6 +3084,8 @@ namespace DOL.GS
                     Say($"{team.Name} waits where it is", new { what = "wait", team = team.Name });
                 }
             }
+            if (!waits)
+                team.StandOff = null;
             // A companion at the wheel (PvpDriver) stays by its player when that is down, stands for it when it has fallen
             // behind, does not set off before the buffs are on, and says when it moves out and when it rests.
             bool holds = false;
@@ -3019,6 +3146,12 @@ namespace DOL.GS
                 team.Team.GatherAt(together, PvpWeights.Current.Position.RestWithin);   // it sits down together
             else if (resting)
                 team.Team.Halt();
+            // It waits where it is; nearer to that fight than a road may pass it, it steps back first (StandOffPlaces).
+            // (Each member by itself, not behind its driver as on the road: a group that stands scattered would gather on its
+            // driver first, wherever that is. In an evening of bots, 2026-12-07, a group 3,150 from a fight had its driver
+            // 2,700 nearer to it than the rest, casting; seven ran to it, and the group stood 1,650 from the fight.)
+            else if (waits && StandOffFor(team, now) is { } back)
+                team.Team.GatherAt(back, 400);
             else if (waits)
                 team.Team.Halt();
             else if (team.State != "Buffing")
