@@ -109,7 +109,13 @@ namespace DOL.GS
             bot.SetPvpRealmLevel(realmLevel);
             double angle = Math.PI * 2 * index / count;
             var desired = new Vector3(centre.X + (float)Math.Cos(angle) * radius, centre.Y + (float)Math.Sin(angle) * radius, centre.Z);
-            Vector3 spot = nav.GetMoveAlongSurface(zone, centre, desired, nav.DefaultFilters) ?? centre;
+            // Each on the ground of its own spot, not at the height of the group's middle: on a slope a member
+            // 140 units up the hill stood under the ground, farther from the mesh than a path's start is looked
+            // for (64 units up or down), and never moved; its driver waited for it. Two groups of the bot evening
+            // of 2026-12-11 stood 570 and 750 seconds at a start on a hillside in Jamtland for that, each with
+            // its seventh member on its spot of the ring from its first second to the last.
+            Vector3 spot = AutonomousNavigationSurface.MoveAlongGround(nav, zone, centre, desired)
+                ?? nav.GetMoveAlongSurface(zone, centre, desired, nav.DefaultFilters) ?? centre;
             bot.X = (int)Math.Round(spot.X);
             bot.Y = (int)Math.Round(spot.Y);
             bot.Z = (int)Math.Round(spot.Z);

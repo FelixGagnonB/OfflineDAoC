@@ -855,10 +855,12 @@ namespace DOL.GS
 
                 PvpEnduranceBuff.Keep(_a.Squad?.Allies, GameLoop.GameLoopTime);
                 PvpEnduranceBuff.Keep(_b.Squad?.Allies, GameLoop.GameLoopTime);
-                _a.Squad?.Decide(_b.Bots);
-                _b.Squad?.Decide(SideA);
-                _a.Engage(_b.Bots);
-                _b.Engage(SideA);
+                // (Of a Necromancer that is a shade, its servant: PvpShade.)
+                List<GameLiving> sideA = PvpShade.Bodies(SideA), sideB = PvpShade.Bodies(_b.Bots);
+                _a.Squad?.Decide(sideB);
+                _b.Squad?.Decide(sideA);
+                _a.Engage(sideB);
+                _b.Engage(sideA);
                 if (_contactTick == 0 && (_a.Bots.Concat(_b.Bots).Any(bot => bot.InCombat) || _leader?.InCombat == true))
                 {
                     _contactTick = now;
@@ -870,10 +872,10 @@ namespace DOL.GS
                     _phase = Phase.Fighting;
                 }
                 if (_leader == null || _botDrives)
-                    _a.March(_b.Bots, _b.Home, _arena, _roam, _contactTick);
+                    _a.March(sideB, _b.Home, _arena, _roam, _contactTick);
                 else
-                    _a.TravelWithLeader(_b.Bots);
-                _b.March(SideA, _a.Home, _arena, _roam, _contactTick);
+                    _a.TravelWithLeader(sideB);
+                _b.March(sideA, _a.Home, _arena, _roam, _contactTick);
                 _a.Squad?.ClearPets();
                 _b.Squad?.ClearPets();
                 _a.Squad?.StandOff();

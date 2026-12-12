@@ -1,6 +1,7 @@
 # 8v8 v0.1: commands and how-to
 
-For the game you play (`D:\OfflineDAoC`), as of `v0.1.24` (2026-12-07). The long version of
+For the game you play (`D:\OfflineDAoC`), as of `v0.1.25` (2026-12-12); what that version brought
+is marked "2026-12-11" below, the day it was built. The long version of
 everything here is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md); building, installing and undoing are
 in [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md); every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -42,10 +43,11 @@ Everybody started at realm rank 1 level 1. Ranks only move while you are in the 
 |---|---|
 | `/8v8 ready` | Lists your realm's builds. `/8v8 ready <build> confirm` makes this character level 50 with that build. |
 | `/8v8 guild` | Says what guild you have. `/8v8 guild <name>` forms one, free, wherever you stand (letters and spaces, 30 at most). |
-| `/8v8 guild emblem` | Opens the game's emblem window, wherever you stand and at no cost: your guild's emblem goes on your cloak and shields and on your companions'. Pick again whenever you like. |
+| `/8v8 guild emblem` | Opens the game's emblem window, wherever you stand and at no cost: your guild's emblem goes on your cloak and shields and on your companions'. Pick again whenever you like. Any of your characters in the guild may (2026-12-11), and one that joins wears the emblem at once. |
 | `/8v8 guild join <name>` | This character joins the guild another of your characters formed, and plays with its companions. |
 | `/8v8 lineup` | Opens the window of your seven companions and the bench: change a place, take a ready-made group, or bring the new group in. `/8v8 guild lineup` opens it too; `/8v8 guild lineup <name>` still sets a ready-made group by its name. |
 | `/8v8 evening` | Begins your evening when none is running. It begins by itself when you log in and runs until you log out, so you seldom need this. |
+| `/8v8 evening <zone>` | Ends your evening and begins a new one with that zone as its 8v8 zone (2026-12-11). The zone must be one of your 8v8 zones; a wrong word lists them. Not in a fight. The evenings that begin by themselves keep drawing a zone. |
 | `/8v8 who` | Each zone of the evening: how many groups every realm has in it, and of what kinds. |
 | `/8v8 go <zone>` | You and your group port to your realm's start in a zone of the evening, from anywhere (the capital too). Not in a fight. |
 | `/8v8 rivals` | The enemy guilds you have wiped or been wiped by, and how often. |
@@ -74,7 +76,7 @@ Put the ones you use on quickbar buttons with `/macro <name> /8v8 call <word>`.
 | `/8v8 call regroup` | Everybody comes back to you and fights from there. Also `back`. | 12 s |
 | `/8v8 call hold` | The group stands where it is and lets them come. Also `wait`. | 12 s |
 | `/8v8 call retreat` | Everybody drops everything and runs with you, sprinting. Also `run`, `follow`. | 30 s; call again to keep running |
-| `/8v8 call rest` | After a fight: cures, buffs, then sitting until full. Also `sit`, `buff`. | 2 minutes, or until you move or are attacked |
+| `/8v8 call rest` | After a fight: cures, buffs, then sitting until full. Also `sit`, `buff`. | until everybody is full, you included while you sit or cast; 5 minutes at most, or until another call, a fight, or you walk 1,500 units away |
 | `/8v8 call die` | You are dead and the fight is lost: the group gives it up and stands up at its start. Also `wipe`, `giveup`. | at once |
 | `/8v8 drive [on\|off]` | Who drives your group: one of your companions (see below), or you. Alone it says which. Kept from one login to the next. | until you change it |
 | `/8v8 call abilities` | Each companion says in group chat which of its active realm abilities are up, which are down and for how long ("up: Purge | down: Group Purge 12:40"). Also `ra`, `timers`, `cd`. | at once |
@@ -102,6 +104,11 @@ Repeating a call only renews it. A retreat is ended by any other call.
   wheel also rests after a fight for a timer that is half run, hurt or not, and on the road
   it stops where it is when only five minutes of one are left. When you drive, the companion
   says "My timers run out soon: a rest, and I cast them again.": the rest is yours to call.
+- **A rest waits for you** (2026-12-11). While you are not full and sit, the rest goes on, with
+  a companion at the wheel too: "We are ready. Sit until you are; stand up when you want to go."
+  You have ten seconds to sit down, and standing up to cast a buff does not end it. Stand up
+  and stay up, and the group goes. How fast your companions fill up is a setting
+  (`RestRegainsPercentPerSecond`; in the game you play they are full in twenty seconds).
 - **Who died.** When somebody of your realm dies or kills in your frontier, the system window
   says who, by whom and where: "Arngenmund was just killed by Jade in Agramon."
 - **After you stand up at your start.** Your group is whole (health, power, endurance) while
@@ -304,11 +311,16 @@ start there; `/8v8 who` lists it as "8v8 only".
 
 - A third of each realm's guilds are in it, six at the most, of every kind, each by itself: no
   packs. With twelve groups a realm that is four, yours among them when you are there.
-- Nobody joins a fight that is on. A group that comes on one waits, or walks round it.
-- A group picks one enemy group, and that one is then nobody else's: two do not start on one.
-- After a fight, the decent, strong and elite groups leave the winner alone until it is whole
-  again (two minutes at the most), and start nothing hurt themselves. A bad or a casual group
-  attacks as it finds you.
+- Nobody joins a fight that is on. A group that comes on one walks on at once: round it, back
+  the way it came, or along its road (2026-12-11; before, it stood and waited for the fight to end).
+- A group knows of a fight or of another group only when one of its members sees it, within
+  6,500 units and not through a hill, or saw it in the last twenty seconds (2026-12-11).
+- Of two groups that want the same enemy group, the nearer has it.
+- A group that saw you fight, or sees you at rest, may leave you alone until you are whole
+  again (two minutes at the most). It is a roll for its kind: an elite group leaves you 95
+  times in a hundred, a strong one 90, a decent one 80, a hunter 50, an adder 25, a clingy
+  group 20, a bad one 10 (2026-12-11; before, decent, strong and elite groups always did and
+  the others never).
 - You are held to none of it by the game: your companions go for what you attack or call.
 - With a companion at the wheel (`/8v8 drive on`), click an enemy within 6,500 units and the group
   turns and goes for that group, whether your companions have seen it or not (since `v0.1.14`).

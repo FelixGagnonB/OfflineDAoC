@@ -1,7 +1,7 @@
 # 8v8: how to play it
 
 You and seven companion bots against groups of eight. Everything is typed as `/8v8 ...` or picked
-in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*, `v0.1.23` the section *Procs, charges and the Recharger since `v0.1.23`*; `v0.1.24` is three sentences under *Where they go*); the short
+in a window. This is the long player's guide, gone through on 2026-12-06 for `v0.1.19` (`v0.1.20`, of the same day, changed the bots' races and attributes only; `v0.1.21` added Quickcast and "When a fight is lost", both under Realm abilities; `v0.1.22` is the section *What the bots do since `v0.1.22`*, `v0.1.23` the section *Procs, charges and the Recharger since `v0.1.23`*; `v0.1.24` is three sentences under *Where they go*; `v0.1.25` is the section *What the bots do since `v0.1.25`*); the short
 one is [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md), the plan and what is still unfinished are
 in [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md), and every other page is listed in
 [START-HERE.md](START-HERE.md).
@@ -210,7 +210,9 @@ is what the owner plays; the command is for trying things.
   fight that begins beside it, or comes to it, has it step back to 5,000 from the fight's
   middle first. And a group that walks behind another (a pack, a group that stays near others)
   does not follow it into a fight it has left alone: it stands off the same way until that
-  fight is over (both since `v0.1.24`, 2026-12-07; bot evenings only). It has left you alone and your
+  fight is over (both since `v0.1.24`, 2026-12-07; bot evenings only). **Since `v0.1.25` it does not stand by
+  a fight at all:** it walks on at once, round the fight, back
+  the way it came, or on along its road when the fight is off it. It has left you alone and your
   companions leave it alone. While
   you are in a fight, clicking one of its members or tabbing to it does nothing: it comes in
   only when you hit one of them, or call your group on one (`/8v8 call assist`,
@@ -594,6 +596,47 @@ a client yet.
 - **When a bot's pieces are full again.** A group that is wiped stands up at its start as newly
   made bots: every charge full, a new elixir. A bot that is raised in a fight has what it had
   left. Enemy groups have no Recharger.
+
+## What the bots do since `v0.1.25`
+
+Built on 2026-12-11 and 12 from your evenings of 4 to 12 December; the roadmap (M13.84, M13.85,
+M13.86) has the counts and your words. Tested by unit tests and by evenings and matches of bots; what you have and have
+not said about each is in the handover page.
+
+- **Nobody aims at a Necromancer's shade.** Nothing can strike it. A shaded Necromancer now
+  counts as its servant for everything a group chooses: the kill target, a mez, an interrupt.
+  A servant that is put to sleep is woken by its group's Sorcerer, Minstrel or healer, as any
+  sleeper is.
+- **With you at the wheel your seven keep up.** Their places are set two seconds ahead of you
+  while you move, and they go at the speed that brings them there. They used to run in bursts
+  and trail.
+- **In the 8v8 zones a group roams by sight.** It knows of a fight or a group only when one of
+  its members sees it or saw it in the last twenty seconds, never stands waiting by a fight, and
+  leaves a resting group alone by a roll for its kind (the quickstart page has the numbers).
+- **A rest.** A resting bot regains what a sitting player does, unless the settings file gives
+  it a pace (yours does: 5% a second). Its healers heal and raise before they sit. A team of
+  bots rests two and a half minutes at the most. Your rest waits for you while you sit or cast.
+- **A companion does not walk to your side in a fight,** or while a companion drives. Healers
+  and casters that fall back from a bunch are set 400 units apart.
+- **A group that finds no way on turns.** One that has not got 300 units in 25 seconds on its
+  road, with nothing to stand for, makes for the nearest other point of its zone.
+- **A group's plan follows from who is in it** (`Plan` in the settings; `Enabled` false switches
+  all of it off). When two or more members nuke with the same kind of damage and one can lower
+  the resistance to it, that one debuffs the kill target and the others nuke under the debuff.
+  The mezzer of a group of casters nukes the kill target between its mezzes; a second Sorcerer
+  nukes and leaves the mez to the first. Fighters' groups put a constitution debuff on the kill
+  target. The group counts you as a nuker when you play one.
+- **A called target the group can reach.** A group counts who would attack its call and who of
+  them can reach each enemy now; an enemy that under half of them can reach is seldom called.
+  Your own `/8v8 call assist` stands as it did.
+- **Builds.** The Body Sorcerer (`sorcerer-body`) has 45 Body, 29 Matter, 6 Mind, for Mind Flay:
+  a character made before needs `/8v8 ready sorcerer-body confirm` again. New: an Earth
+  Theurgist (`theurgist-earth`: 45 Earth, 29 Wind, 6 Cold), which has fought no match yet.
+- **A slow that stayed after its root** (your Eldritch that only walked) is taken off: the
+  cause is closed where it was read in the code, and once a second any such slow that no spell
+  holds is removed and written to the recording as `stale`.
+- **`/8v8 evening <zone>`** and the emblem for every character of your guild: see the quickstart
+  page.
 
 ## What has and has not been tried in a client
 

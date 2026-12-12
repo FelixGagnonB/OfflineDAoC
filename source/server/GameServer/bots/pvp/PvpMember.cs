@@ -10,6 +10,8 @@ namespace DOL.GS
     {
         public static eCharacterClass ClassOf(GameLiving living) => living switch
         {
+            // A Necromancer's servant is the Necromancer to whoever fights it (PvpShade).
+            NecromancerPet servant when PvpShade.MemberOf(servant) is { } master && master != servant => ClassOf(master),
             GameBot { PvpBuild: { } build } => build.Class,
             // A real player is a GamePlayer, which is not an IGamePlayer (that is the bots' interface).
             GamePlayer { CharacterClass: { } played } => (eCharacterClass)played.ID,
@@ -20,6 +22,7 @@ namespace DOL.GS
         /// <summary>A bot's build, or the build a player was made ready as; null for a player that was not.</summary>
         private static PvpBuild KnownBuildOf(GameLiving living) => living switch
         {
+            NecromancerPet servant when PvpShade.MemberOf(servant) is { } master && master != servant => KnownBuildOf(master),
             GameBot { PvpBuild: { } build } => build,
             GamePlayer player => PvpBuildCatalog.Find(player.TempProperties?.GetProperty<string>(PvpPlayerReady.BuildProperty)),
             _ => null,

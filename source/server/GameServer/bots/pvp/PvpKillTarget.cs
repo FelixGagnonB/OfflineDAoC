@@ -9,8 +9,10 @@ namespace DOL.GS
     /// <param name="PetsOnOurBackline">How many of its pets are in melee on the group's healers and casters.</param>
     /// <param name="StaleSeconds">For the target being killed: how long it has been the target, beyond the grace time, without its health coming down.</param>
     /// <param name="Abandoned">It was the target a moment ago and was given up alive.</param>
+    /// <param name="Attackers">How many of the group would attack a called target: everyone but its healers and its shield fighter. 0: not counted.</param>
+    /// <param name="InReach">How many of them can attack this enemy now (<see cref="PvpKillTarget.CanAttack"/>).</param>
     public readonly record struct PvpTargetView(int Id, PvpBuffArchetype Archetype, int HealthPercent, bool Mezzed, int Distance, int FromItsHealers = 0,
-        int PetsOnOurBackline = 0, int StaleSeconds = 0, bool Abandoned = false);
+        int PetsOnOurBackline = 0, int StaleSeconds = 0, bool Abandoned = false, int Attackers = 0, int InReach = 0);
 
     /// <summary>
     /// What the choice of a kill target weighs. None of it is a rule (the owner, 2026-11-18:
@@ -91,6 +93,29 @@ namespace DOL.GS
         public int CollapseOnCallSeconds { get; set; } = 0;
 
         public bool Collapses(long now, long calledAt) => CollapseOnCallSeconds > 0 && now - calledAt < CollapseOnCallSeconds * 1_000L;
+        /// <summary>
+        /// For a target that under half of the group's attackers can attack, by how far it falls short of that half:
+        /// all of it when none can. The owner, 2026-12-11, of an evening's fight their caster group lost to a Midgard
+        /// group: "There's no [point] in calling a target that is unreachable. They need to switch to a target they
+        /// can reach / attack. In a caster group, like my albion group, casters also need to be able to attack it".
+        /// Counted in that fight (703 seconds, four casters and a Minstrel): the call stood within spell range of at
+        /// least two of the four casters for 57% of the time and of none for 23%; a Healer called for 110 seconds was
+        /// in range of none for 58% of them, a Runemaster called for 82 seconds for 42%. For 245 of the seconds under
+        /// half the casters reached the call while at least half reached another enemy that was awake (the Warrior
+        /// 104 seconds, a Healer 83, a Runemaster 30, the Spiritmaster 19).
+        ///
+        /// Half, not all: a group of fighters with two casters still runs at a healer that its casters do not reach,
+        /// as it did. 300 is more than a healer is worth over a fighter. 0: off.
+        /// </summary>
+        public int OutOfReach { get; set; } = -300;
+        /// <summary>
+        /// How far a member that does not fight in melee attacks from: the range of a damage spell. Counted from where
+        /// it stands, and a nearsighted one as if it saw: what it cannot reach then is everybody, and the call would
+        /// change with every nearsight that lands and every cure.
+        /// </summary>
+        public int CasterReach { get; set; } = 1_500;
+        /// <summary>This much farther for the target being killed already: one step back by it, or by a caster, is not a new call.</summary>
+        public int ReachKept { get; set; } = 200;
         /// <summary>The current target is kept unless another scores this much higher.</summary>
         public int SwitchMargin { get; set; } = 60;
         /// <summary>Enemies farther than this from the damage dealers are not called.</summary>
@@ -123,8 +148,24 @@ namespace DOL.GS
                 + (int)(weights.PerHundredUnitsFromItsHealers * Math.Min(enemy.FromItsHealers, ExposureCap) / 100.0)
                 + weights.PerPetOnOurBackline * Math.Min(enemy.PetsOnOurBackline, PetCap)
                 + (int)(weights.PerStaleSecond * enemy.StaleSeconds)
-                + (enemy.Abandoned ? weights.RecentlyAbandoned : 0);
+                + (enemy.Abandoned ? weights.RecentlyAbandoned : 0)
+                + (int)(weights.OutOfReach * ShortOfHalf(enemy.Attackers, enemy.InReach));
         }
+
+        /// <summary>
+        /// Whether one member of the group can attack an enemy now. A fighter runs to it, so it can wherever its
+        /// order lets it go (under Extend it keeps to its healers and casters: PvpOrders.ExtendFighterTakes). Anyone
+        /// else attacks from where it stands, as far as a spell carries (<see cref="PvpKillWeights.CasterReach"/>).
+        /// </summary>
+        public static bool CanAttack(bool fighter, bool fighterMayGo, int distance, bool isTheTargetNow, PvpKillWeights weights = null)
+        {
+            weights ??= Defaults;
+            return fighter ? fighterMayGo : distance <= weights.CasterReach + (isTheTargetNow ? weights.ReachKept : 0);
+        }
+
+        /// <summary>By how far those who can attack an enemy fall short of half the group's attackers: 0 with half or more, 1 with none.</summary>
+        public static double ShortOfHalf(int attackers, int inReach) =>
+            attackers <= 0 ? 0 : Math.Clamp((attackers / 2.0 - inReach) / (attackers / 2.0), 0, 1);
 
         /// <summary>
         /// How long a target has gone stale: the seconds it has been the target beyond the grace

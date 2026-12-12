@@ -76,6 +76,45 @@ public sealed class MultiplicativePropertiesHybrid : IMultiplicativeProperties
         }
     }
 
+    /// <summary>The spells that hold a value of a property, and the value of each (bots/pvp/PvpStaleSlow).</summary>
+    public List<(int SpellId, double Value)> SpellValues(int index)
+    {
+        List<(int, double)> values = [];
+
+        lock (_lock)
+        {
+            if (_properties.TryGetValue(index, out PropertyEntry entry))
+            {
+                foreach (KeyValuePair<EffectKey, double> pair in entry.Values)
+                {
+                    if (pair.Key.TryGetSpell(out int spellId))
+                        values.Add((spellId, pair.Value));
+                }
+            }
+        }
+
+        return values;
+    }
+
+    /// <summary>Takes off the value a spell holds of a property; false when it held none.</summary>
+    public bool RemoveSpell(int index, int spellId)
+    {
+        EffectKey key = new(EffectKeyType.Spell, spellId);
+
+        lock (_lock)
+        {
+            if (!_properties.TryGetValue(index, out PropertyEntry entry) || !entry.Values.Remove(key))
+                return false;
+
+            if (entry.Values.Count == 0)
+                _properties.Remove(index);
+            else
+                entry.CalculateCachedValue();
+
+            return true;
+        }
+    }
+
     public double Get(int index)
     {
         lock (_lock)
@@ -128,6 +167,12 @@ public sealed class MultiplicativePropertiesHybrid : IMultiplicativeProperties
         {
             Tag = tag;
             Id = id;
+        }
+
+        public bool TryGetSpell(out int spellId)
+        {
+            spellId = Id;
+            return Tag == EffectKeyType.Spell;
         }
 
         public bool Equals(EffectKey other)

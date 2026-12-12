@@ -1,5 +1,14 @@
 # 8v8 playbook: how the bots are meant to fight
 
+*Last changed 2026-11-19, and not gone through line by line since: read on 2026-12-12 only to say
+so. The frame (no hard rules, a fight is read, a group is under an order, each role leans) is still
+how the bots work. What was built after that day is not in this page: the calls and who drives
+(roadmap M9, M13), the kinds of guild and the levels of play (M11, M12), a fight that is found
+lost and Quickcast (M13.80), the shield fighter and Extend (M13.81), and a group's plan from who is
+in it (M13.85: the debuff for the group's own damage, nukes under it, a mezzer that nukes). The
+"what is built today" lines below are of 2026-11-19. The four questions of section 10 have no
+answer written under them; the owner spoke of spread heals in the roadmap (M6, 2026-11-17).*
+
 **This is not a rulebook.** The owner, 2026-11-18: "The name of the game is how to react to what
 is going on. There are no hard rules, only soft rules, and any soft rule could overrule any other
 based on the current situation." Should a Bard always run in to stop the Sorcerer on contact?

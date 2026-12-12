@@ -93,13 +93,19 @@ namespace DOL.GS
                 L(Specs.Flexible, 50), L(Specs.Soulrending, 40), L(Specs.Shields, 32), L(Specs.Parry, 26)),
             Melee("reaver-soul", eCharacterClass.Reaver, eSpecType.OneHandAndShield, eObjectType.Flexible, eObjectType.GenericItem, false,
                 L(Specs.Soulrending, 50), L(Specs.Flexible, 44), L(Specs.Shields, 30), L(Specs.Parry, 18)),
+            // (Body 45 since 2026-12-11: at 44 it was one level short of Mind Flay, 209 for 29 power where the lifedrain
+            // of the base line does 179 for 33; nothing of its Matter line sits between 29 and 30.)
             // It kills with the casters (its part, and its leanings in PvpWeights.BuildLean): played as the class's
             // controller it cast a mez of the fourth level 94 times in three bot fights, half of them resisted, and did
             // 947 damage in all, where the other casters of its group did 13,000 to 36,000 (2026-12-04).
             new PvpBuild("sorcerer-body", eCharacterClass.Sorcerer, eSpecType.BodySorc, eObjectType.Staff, eObjectType.GenericItem, false,
-                L(Specs.Body_Magic, 44), L(Specs.Matter_Magic, 30), L(Specs.Mind_Magic, 4)) { Role = PvpRole.Assist },
+                L(Specs.Body_Magic, 45), L(Specs.Matter_Magic, 29), L(Specs.Mind_Magic, 6)) { Role = PvpRole.Assist },
             Caster("theurgist-ice", eCharacterClass.Theurgist, eSpecType.IceTheur,
                 L(Specs.Cold_Magic, 44), L(Specs.Earth_Magic, 28), L(Specs.Wind_Magic, 12)),
+            // Earth: its elementals stand a minute where an air sprite stands twenty seconds, at the same power
+            // (2026-12-11, for the owner's caster group, which stood out of power).  *Tried in bot fights only.*
+            Caster("theurgist-earth", eCharacterClass.Theurgist, eSpecType.EarthTheur,
+                L(Specs.Earth_Magic, 45), L(Specs.Wind_Magic, 29), L(Specs.Cold_Magic, 6)),
             Melee("paladin-2h", eCharacterClass.Paladin, eSpecType.TwoHandHybrid, eObjectType.SlashingWeapon, eObjectType.TwoHandedWeapon, true,
                 L(Specs.Chants, 40), L(Specs.Two_Handed, 50), L(Specs.Parry, 34), L(Specs.Shields, 23)),
             Melee("armsman-slash", eCharacterClass.Armsman, eSpecType.OneHandAndShield, eObjectType.SlashingWeapon, eObjectType.GenericItem, false,

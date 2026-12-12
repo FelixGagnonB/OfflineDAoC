@@ -29,11 +29,19 @@ plan and the progress tracker: read it before bot work, and tick its steps as th
 The 8v8 code lives in `source/server/GameServer/bots/pvp`. For that work the gameplay rules below
 (earned armor, economy, selling) do not apply; the data, deployment and honesty rules do.
 
-The 8v8 work is released as source-only tags `v0.1.x` (the newest is `v0.1.24`, 2026-12-07) and
+The 8v8 work is released as source-only tags `v0.1.x` (the newest is `v0.1.25`, 2026-12-12) and
 installed on the owner's game in `D:\OfflineDAoC`; `D:\OfflineDAoC-scrim` is the copy for trying
 builds. [docs/PVP-8V8-HANDOVER.md](docs/PVP-8V8-HANDOVER.md) has the commands for all of it.
 
-How the owner wants 8v8 work done (said between 2026-11-16 and 2026-12-05; the roadmap has the
+What is unfinished is one list: *What is open*, at the top of the roadmap. Start there.
+
+The settings of the 8v8 (`pvp-weights.json`) are listed in
+[docs/PVP-8V8-SETTINGS.md](docs/PVP-8V8-SETTINGS.md), which `source/tools/pvp_weights_doc.py`
+writes from the code: run it after changing `PvpWeights` or a class it holds, and write a `///`
+note above every new setting, since the note is what the page shows. Every other settings file
+and table is in [docs/SETTINGS-FILES.md](docs/SETTINGS-FILES.md).
+
+How the owner wants 8v8 work done (said between 2026-11-16 and 2026-12-12; the roadmap has the
 words and the dates):
 
 - **The order of a fix:** switch to `main`, pull, new branch, build and unit-test, try it on the
@@ -46,12 +54,17 @@ words and the dates):
 - **Stay true to the game.** Game mechanics stay as DAoC has them; only the bots' choices are
   shaped. Read the handler and count in a recording before building a rule on a mechanic.
 - **Soft rules, no radar.** The playbook is leanings, not hard rules. The player's group knows of
-  enemies only by sight, realm chat and death lines.
+  enemies only by sight, realm chat and death lines. Since 2026-12-11 the same holds for every
+  group of bots in the 8v8 zones: a rule may use only what one of the group's members sees, and
+  no rule makes a group stand and wait.
 - **Judge by effects.** Count hits, casts and positions in recordings, not decision records or
   win rates; in a recording a spell that "missed" includes arrivals on an immune target.
 - **The bar** is no plainly dumb play and no death within seconds of contact; deaths and wipes
   are expected. Weight tuning, levels and realm balance are parked (2026-11-22): the bots are
   strong enough and should feel human, not exact.
+- **The owner's settings file is the owner's.** `pvp-weights.json` on the play install holds
+  values the owner set by hand (the rest's pace, 2026-12-12). Do not change it, or a built-in
+  value it overrides, without asking.
 - **The owner's own experience** is as a healer (Druid, Cleric, Healer). Their healing guidance is
   first-hand; treat the rest as from memory, and show a fix before running batches on it.
 
@@ -140,8 +153,11 @@ In a playable folder:
   `..\godot\project.godot` exists beside it (`MainForm.IsNewClientFolder`). Both launchers read
   the same `runtime/account.txt` (`PortableCredentials`), so either client logs in to the same
   account.
-- **Server settings:** Offline-specific settings are in the database tables
-  `offline_population_settings` and `offline_local_options`, and in `runtime/server/bot-goals.json`.
+- **Server settings:** every file and table that holds a setting is listed, key by key, in
+  [docs/SETTINGS-FILES.md](docs/SETTINGS-FILES.md). The server reads its switches from the
+  `ServerProperty` table and from `runtime/server/bot-goals.json`; the tables
+  `offline_population_settings` and `offline_local_options` are written by the launcher and the
+  release tools and read by no server code (checked 2026-12-12).
 
 The owner may customize their fork's rules. These are safety defaults, not a ban on changes the
 owner asks for.

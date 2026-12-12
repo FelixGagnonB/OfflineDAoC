@@ -89,6 +89,10 @@ namespace DOL.GS
         /// before the session, and does not march on the enemy by itself. Where the group goes
         /// is the player's choice.
         /// </summary>
+        // Where the player was when its companions' places were last set, and when (PvpFormation.LeadOf).
+        private Vector2 _leaderWas;
+        private long _leaderWasAt;
+
         public void TravelWithLeader(IReadOnlyList<GameLiving> enemies)
         {
             // The enemy is in sight: the companions leave the clump they travel in and take their
@@ -105,14 +109,27 @@ namespace DOL.GS
             List<GameLiving> seen = enemies.Where(enemy => enemy.IsAlive &&
                 (Leader.IsWithinRadius(enemy, PvpFormation.FormRange) && (!overGround || PvpSight.Clear(Leader, enemy)) ||
                  Bots.Any(bot => bot.IsAlive && PvpSight.Sees(bot, enemy, PvpFormation.FormRange, PvpWeights.Of(bot))))).ToList();
+            // The places are set ahead of a player that moves (PvpFormation.LeadOf).
+            long tick = GameLoop.GameLoopTime;
+            (float X, float Y) lead = _leaderWasAt == 0 ? (0, 0)
+                : PvpFormation.LeadOf(Leader.X - _leaderWas.X, Leader.Y - _leaderWas.Y, (tick - _leaderWasAt) / 1000.0);
+            (_leaderWas, _leaderWasAt) = (new Vector2(Leader.X, Leader.Y), tick);
+            bool leaderMoves = lead != (0, 0);
             Dictionary<GameBot, Vector3> places = seen.Count == 0 ? null : LeaderPlaces(Bots.Where(bot => bot.IsAlive).ToList(),
-                new Vector3((float)seen.Average(enemy => enemy.X), (float)seen.Average(enemy => enemy.Y), (float)seen.Average(enemy => enemy.Z)));
+                new Vector3((float)seen.Average(enemy => enemy.X), (float)seen.Average(enemy => enemy.Y), (float)seen.Average(enemy => enemy.Z)), lead);
+            // Once the fight has started, a member within reach of the enemy is the brain's alone, as on the march
+            // (March). Before it, a member the enemy has not come into sight of takes its place like the others:
+            // a companion gets a target within SightRange and was left alone within EngageRange, and between the
+            // two it had neither a target nor a place. The owner's evening of 2026-12-10 (18:19 UTC, 634 to 655 s):
+            // four of its seven stood 3,276 to 3,390 units from the enemy for twenty seconds, and its call to push
+            // moved nobody ("I can use the push or engage, they don't move").
+            bool fightIsOn = Squad?.FightStarted == true;
             foreach (GameBot bot in Bots)
             {
                 if (bot.Brain is BotBrain own)
                     own.PvpSpreadOut = places != null;
                 if (!bot.IsAlive || bot.Brain is not BotBrain brain || bot.IsCasting || bot.IsIncapacitated || bot.InCombat || brain.HasAggro ||
-                    enemies.Any(enemy => enemy.IsAlive && bot.IsWithinRadius(enemy, EngageRange)))
+                    fightIsOn && enemies.Any(enemy => enemy.IsAlive && bot.IsWithinRadius(enemy, EngageRange)))
                     continue;
                 if (places != null)
                 {
@@ -122,10 +139,11 @@ namespace DOL.GS
                         bot.StopFollowing();
                     if (brain.FSM.GetCurrentState()?.StateType == eFSMStateType.FOLLOW)
                         brain.FSM.SetCurrentState(eFSMStateType.IDLE);
-                    // The player moves, and its places with it: a new order every other second.
+                    // The player moves, and its places with it: a new order every second while it does, and
+                    // every other second to a place that stands still.
                     if (!bot.IsWithinRadius(new Point3D((int)place.X, (int)place.Y, (int)place.Z), 120) &&
-                        !(bot.IsMoving && GameLoop.GameLoopTime % 2_000 >= 1_000))
-                        bot.PathTo(place, bot.MaxSpeed);
+                        (leaderMoves || !(bot.IsMoving && GameLoop.GameLoopTime % 2_000 >= 1_000)))
+                        bot.PathTo(place, PvpFormation.PaceToAPlace(Vector3.Distance(new Vector3(bot.X, bot.Y, place.Z), place), leaderMoves, bot.MaxSpeed));
                     continue;
                 }
                 if (!bot.IsWithinRadius(Leader, BotManager.MAX_FOLLOW_DISTANCE))
@@ -510,7 +528,8 @@ namespace DOL.GS
         }
 
         /// <summary>Everybody stops where it is (a team of a roam waiting out a fight it has left alone).</summary>
-        public void Halt()
+        /// <param name="comeInTo">A group that rests: a member farther than <paramref name="fromBeyond"/> from this place keeps coming to it (PvpPositionWeights.RestComesInFromBeyond).</param>
+        public void Halt(Vector3? comeInTo = null, int fromBeyond = 0)
         {
             foreach (GameBot bot in Bots)
             {
@@ -518,6 +537,14 @@ namespace DOL.GS
                     continue;
                 if (bot.FollowTarget != null)
                     bot.StopFollowing();
+                if (comeInTo is { } place && fromBeyond > 0 && !bot.IsIncapacitated &&
+                    !bot.IsWithinRadius(new Point3D((int)place.X, (int)place.Y, (int)place.Z), fromBeyond))
+                {
+                    // (Repeated every few seconds, as in GatherAt.)
+                    if (!bot.IsMoving || GameLoop.GameLoopTime % 4_000 < 1_000)
+                        bot.PathTo(place, bot.MaxSpeed);
+                    continue;
+                }
                 if (bot.IsMoving)
                 {
                     bot.StopMovingOnPath();
@@ -532,13 +559,16 @@ namespace DOL.GS
         /// player's row has the player in its middle; the fighters' row is a row's depth nearer
         /// the enemy than the others'.
         /// </summary>
-        public Dictionary<GameBot, Vector3> LeaderPlaces(List<GameBot> members, Vector3 enemyCentre)
+        /// <param name="lead">How far ahead of a moving player the places are set (PvpFormation.LeadOf).</param>
+        public Dictionary<GameBot, Vector3> LeaderPlaces(List<GameBot> members, Vector3 enemyCentre, (float X, float Y) lead = default)
         {
             var centre = new Vector2(Leader.X, Leader.Y);
             Vector2 toward = new Vector2(enemyCentre.X, enemyCentre.Y) - centre;
             if (toward.LengthSquared() < 1 || members.Count == 0)
                 return null;
             toward = Vector2.Normalize(toward);
+            // The rows face the enemy from where the player is; they are set down where it will be.
+            centre += new Vector2(lead.X, lead.Y);
             var across = new Vector2(-toward.Y, toward.X);
             bool leaderFights = PvpMember.IsFighter(Leader);
             var nav = PathfindingProvider.Instance;

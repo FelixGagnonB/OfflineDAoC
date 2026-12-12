@@ -9,6 +9,23 @@ namespace DOL.GS
         public const int QuietMilliseconds = 2000;
         public const int TickMilliseconds = 1000;
 
+        /// <summary>
+        /// An 8v8 bot that rests as a player sits (GameBot.RestsAsAPlayerSits): the game's interval for health and
+        /// power out of combat and sitting, three seconds, where a standing player has six.
+        /// </summary>
+        public static int SittingTickMilliseconds => ClassicRestRegeneration.HealthAndPowerInterval(true, false);
+
+        /// <summary>When the first tick of such a rest falls: at once, but no sooner than one interval after its last.</summary>
+        public static int FirstSittingTickIn(long millisecondsSinceItsLastRestTick) =>
+            (int)Math.Clamp(SittingTickMilliseconds - millisecondsSinceItsLastRestTick, 1, SittingTickMilliseconds);
+
+        /// <summary>
+        /// What sitting adds to the endurance a bot regains a tick: a bot never sits for the client, so the game's
+        /// rule gives it a standing player's point; a sitting player has four.
+        /// </summary>
+        public static int SittingEnduranceBonus(bool inCombat, bool moving) =>
+            ClassicRestRegeneration.BaseEndurancePerTick(true, false, false) - ClassicRestRegeneration.BaseEndurancePerTick(false, inCombat, moving);
+
         // A companion already beside its stationary player need not finish tiny
         // formation corrections before recovering. Combat/cast/order gates are
         // still checked independently by the caller.

@@ -60,10 +60,23 @@ namespace DOL.GS
             : !isItsGuildmaster ? "Only the guildmaster picks the guild's emblem."
             : null;
 
+        /// <summary>
+        /// Who picks a guild's emblem: its guildmaster, and any character in a guild that keeps a roster of
+        /// companions, which is a guild formed with <c>/8v8 guild</c> and so the player's own. A second character
+        /// comes into it with <c>/8v8 guild join</c> at the lowest rank. The owner, 2026-12-11, with a new Albion
+        /// and a new Hibernian character that had joined that way: "I had no embleem on my armor, so I tried to
+        /// run /8v8 guild emblem but it said only guildmaster can use emblem".
+        /// </summary>
+        public static bool PicksTheEmblem(bool isItsGuildmaster, bool theGuildKeepsCompanions) => isItsGuildmaster || theGuildKeepsCompanions;
+
+        private static bool MayPick(GamePlayer player) =>
+            player?.Guild is { } guild && PicksTheEmblem(guild.HasRank(player, Guild.eRank.Leader),
+                PvpRoster.Load(System.AppContext.BaseDirectory, PvpRoster.OwnerKey(player.InternalID, guild.Name)).Count > 0);
+
         /// <summary><c>/8v8 guild emblem</c>: opens the game's emblem window. What the player is told.</summary>
         public static string Ask(GamePlayer player)
         {
-            if (CannotAsk(player.Guild != null, player.Guild?.HasRank(player, Guild.eRank.Leader) == true) is { } why)
+            if (CannotAsk(player.Guild != null, MayPick(player)) is { } why)
                 return why;
             player.TempProperties.SetProperty(AskedProperty, true);
             player.Out.SendEmblemDialogue();
@@ -77,7 +90,7 @@ namespace DOL.GS
                 return false;
             player.TempProperties.RemoveProperty(AskedProperty);
             void Say(string text) => player.Out.SendMessage("[8v8] " + text, eChatType.CT_Important, eChatLoc.CL_SystemWindow);
-            if (player.Guild is not { } guild || !guild.HasRank(player, Guild.eRank.Leader))
+            if (player.Guild is not { } guild || !MayPick(player))
                 return true;
             if (emblem == 0)
             {

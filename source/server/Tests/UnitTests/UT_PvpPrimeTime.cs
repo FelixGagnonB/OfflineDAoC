@@ -173,7 +173,32 @@ namespace DOL.UnitTests
             Assert.That(PvpRoam.StartsBesideAFight(aBusyGroupIsNearUs: false, aBusyGroupIsNearIt: true), Is.True);
             Assert.That(PvpRoam.StartsBesideAFight(true, false), Is.True);
             Assert.That(PvpRoam.StartsBesideAFight(false, false), Is.False);
-            Assert.That(PvpRoam.OneFightWithin, Is.GreaterThanOrEqualTo(PvpRoam.GoesRoundAFightAt), "as far off as a group goes round a fight");
+            Assert.That(PvpRoam.OneFightWithin, Is.GreaterThanOrEqualTo(2_200), "those two fights were up to 2,200 units apart");
+            Assert.That(PvpRoam.OneFightWithin, Is.LessThan(PvpRoam.PassesAFightAt), "a group farther from a fight than a road may pass it is a group like any other");
+            // By sight (the owner, 2026-12-11): a group knows another is resting when it sees it at rest, or saw its fight.
+            Assert.That(PvpRoam.KnowsItRests(itIsGettingOverAFight: true, secondsSinceItSawItFight: null, seesItAtRest: false, leftForSeconds: 120), Is.False,
+                "\"I have no idea if they are resting or not, especially if they are moving\"");
+            Assert.That(PvpRoam.KnowsItRests(true, 30, false, 120), Is.True, "it reached the fight as it ended and sees the winner walk away");
+            Assert.That(PvpRoam.KnowsItRests(true, 200, false, 120), Is.False);
+            Assert.That(PvpRoam.KnowsItRests(false, 30, false, 120), Is.False, "whole again");
+            Assert.That(PvpRoam.KnowsItRests(false, null, true, 120), Is.True, "\"It's a different story if they are sitting down\"");
+            // Whether it then leaves it to rest is weighed by its kind.
+            Assert.That(PvpRoam.LetsRestPercent(PvpTeamKind.Elite), Is.GreaterThan(PvpRoam.LetsRestPercent(PvpTeamKind.Decent)));
+            Assert.That(PvpRoam.LetsRestPercent(PvpTeamKind.Decent), Is.GreaterThan(50));
+            Assert.That(PvpRoam.LetsRestPercent(PvpTeamKind.Adder), Is.LessThan(50));
+            Assert.That(PvpRoam.LetsRestPercent(PvpTeamKind.Bad), Is.LessThan(PvpRoam.LetsRestPercent(PvpTeamKind.Clingy)));
+            Assert.That(PvpRoam.LetsRestPercent(null), Is.EqualTo(100), "the player's group with a companion at the wheel");
+            Assert.That(PvpRoam.LeavesItToRest(true, 80, 79), Is.True);
+            Assert.That(PvpRoam.LeavesItToRest(true, 80, 80), Is.False);
+            Assert.That(PvpRoam.LeavesItToRest(false, 100, 0), Is.False, "a group it does not know to be resting is a group like any other");
+            // Of two that go for one group the nearer has it; and a group leaves its pick for one that is clearly nearer.
+            Assert.That(PvpRoam.PickedFirst(theirsFromIt: 3_000, oursFromIt: 700), Is.False, "the owner's group 714 units from a group that a third had picked from afar");
+            Assert.That(PvpRoam.PickedFirst(700, 3_000), Is.True);
+            Assert.That(PvpRoam.KeepsItsPick(hasAPick: true, fightsItsPick: false, itsPickIsAway: 6_000, theOtherIsAway: 700), Is.False);
+            Assert.That(PvpRoam.KeepsItsPick(true, false, 3_000, 2_800), Is.True, "not for a few steps");
+            Assert.That(PvpRoam.KeepsItsPick(true, true, 6_000, 700), Is.True, "it is fighting its pick");
+            Assert.That(PvpRoam.KeepsItsPick(false, false, 0, 700), Is.False);
+            Assert.That(PvpRoam.BotsSeeWithin, Is.LessThan(9_000), "not every group near it: the ones it sees");
         }
 
         [Test]
@@ -248,6 +273,44 @@ namespace DOL.UnitTests
             Assert.That(PvpGuildEmblem.CannotAsk(hasAGuild: true, isItsGuildmaster: true), Is.Null);
             Assert.That(PvpGuildEmblem.CannotAsk(false, false), Does.Contain("/8v8 guild <name>"));
             Assert.That(PvpGuildEmblem.CannotAsk(true, false), Does.Contain("guildmaster"));
+            // A rest waits for a player that sits and is not full; standing up ends its part of it.
+            Assert.That(PvpCalls.PlayerHoldsARest(isFull: false, sitsOrCasts: true, secondsSinceItLastDid: 0), Is.True);
+            Assert.That(PvpCalls.PlayerHoldsARest(false, false, 3), Is.True, "it has a few seconds to sit down");
+            Assert.That(PvpCalls.PlayerHoldsARest(false, false, PvpCalls.PlayerSitsDownWithinSeconds), Is.False);
+            Assert.That(PvpCalls.PlayerHoldsARest(true, true, 0), Is.False);
+            // An 8v8 bot rests as a player sits: the game's three seconds, its own amounts, a sitting player's endurance.
+            Assert.That(new PvpRealWeights().RestRegainsPercentPerSecond, Is.Zero);
+            Assert.That(BotRestRecovery.SittingTickMilliseconds, Is.EqualTo(3_000));
+            Assert.That(BotRestRecovery.FirstSittingTickIn(60_000), Is.EqualTo(1), "at once when it sits down");
+            Assert.That(BotRestRecovery.FirstSittingTickIn(1_000), Is.EqualTo(2_000), "no sooner than three seconds after its last tick");
+            Assert.That(BotRestRecovery.SittingEnduranceBonus(inCombat: false, moving: false), Is.EqualTo(3), "one standing, four sitting");
+            Assert.That(new PvpRealWeights().TeamRestsAtMostSeconds, Is.GreaterThanOrEqualTo(120));
+            // A member far from its group's rest keeps coming; one near it sits where it is once the walk-in time is up.
+            var restAt = new PvpPositionWeights();
+            Assert.That(restAt.WalksInToRest(3_600, 60_000), Is.True);
+            Assert.That(restAt.WalksInToRest(400, 60_000), Is.False);
+            Assert.That(restAt.WalksInToRest(400, 5_000), Is.True);
+            Assert.That(restAt.WalksInToRest(restAt.RestWithin, 1_000), Is.False);
+            Assert.That(PvpRoam.RestsAtMostSeconds(hasAPlayer: true, 40), Is.EqualTo(PvpCalls.PlayerRestUntilFullSeconds));
+            Assert.That(PvpRoam.RestsAtMostSeconds(false, 40), Is.EqualTo(40));
+            // A group that walks its road and has stood for 25 seconds has found no way on; it makes for the nearest other point.
+            Assert.That(PvpRoam.FindsNoWay(24), Is.False);
+            Assert.That(PvpRoam.FindsNoWay(25), Is.True);
+            // (Forest Sauvage, where Hibernian groups stood at (617255, 440031) on their way to the east field: the north-east field is nearest.)
+            Assert.That(PvpRoam.AnotherWay(PvpRoamZones.ForestSauvage, (617255, 440031), (626016, 450560)), Is.EqualTo((612016, 436560)));
+            // (Not the one it found no way to, nor one it was at lately while another is left.)
+            Assert.That(PvpRoam.AnotherWay(PvpRoamZones.ForestSauvage, (617255, 440031), (626016, 450560), [(612016, 436560)]), Is.EqualTo((612016, 450560)));
+            // Hibernia's two roads into Forest Sauvage are one: the way to the east field ended short of it.
+            Assert.That(PvpRoamZones.ForestSauvage.StartOf(eRealm.Hibernia).RouteOf(2), Is.EqualTo(PvpRoamZones.ForestSauvage.StartOf(eRealm.Hibernia).RouteOf(1)));
+            // "/8v8 evening <zone>": a zone of the pool, no other evening running, out of a fight.
+            Assert.That(DOL.GS.Commands.Pvp8v8CommandHandler.EveningZoneProblem(isAnEightZone: true, ["collory", "yggdra"], anothersRuns: false, inAFight: false), Is.Null);
+            Assert.That(DOL.GS.Commands.Pvp8v8CommandHandler.EveningZoneProblem(false, ["collory", "yggdra"], false, false), Does.Contain("collory, yggdra"));
+            Assert.That(DOL.GS.Commands.Pvp8v8CommandHandler.EveningZoneProblem(true, ["collory"], true, false), Does.Contain("running"));
+            Assert.That(DOL.GS.Commands.Pvp8v8CommandHandler.EveningZoneProblem(true, ["collory"], false, true), Does.Contain("fight"));
+            // A second character of the player's, come in with "/8v8 guild join", picks it too: the guild is its own.
+            Assert.That(PvpGuildEmblem.PicksTheEmblem(isItsGuildmaster: false, theGuildKeepsCompanions: true), Is.True);
+            Assert.That(PvpGuildEmblem.PicksTheEmblem(true, false), Is.True);
+            Assert.That(PvpGuildEmblem.PicksTheEmblem(false, false), Is.False, "a guild of the game's own, formed at a registrar");
         }
 
         [Test]
@@ -1403,9 +1466,11 @@ namespace DOL.UnitTests
             Assert.That(PvpRoam.TrailsBehind, Is.LessThan(PvpRoam.KeepsWithin(PvpCompany.Near)), "a group that stays near has room to trail in");
             Assert.That(PvpRoam.KeepsWithin(PvpCompany.Zerg), Is.LessThan(PvpRoam.KeepsWithin(PvpCompany.Near)));
             Assert.That(PvpRoam.KeepsWithin(PvpCompany.Zerg), Is.LessThanOrEqualTo(PvpRoam.BesideWithin), "a pack counts as together");
-            // A guild that does not add gives a fight three quarters of a minute to end, then goes.
-            Assert.That(PvpRoam.GivesUpWaiting(20), Is.False);
+            // A guild that does not add does not stand by a fight for it to end: it goes at once (it gave it 45 seconds until 2026-12-11).
+            Assert.That(PvpRoam.GivesUpWaiting(0), Is.True);
             Assert.That(PvpRoam.GivesUpWaiting(60), Is.True);
+            // And goes round it for as long after it came on it as it did when it stood first.
+            Assert.That(PvpRoam.StandsByAFightForSeconds + PvpRoam.GoesRoundForSeconds, Is.EqualTo(120));
             Assert.That(PvpRoam.PackWaits(true, 5), Is.True);
             Assert.That(PvpRoam.PackWaits(true, 30), Is.False, "it does not wait for ever");
             Assert.That(PvpRoam.PackWaits(false, 5), Is.False);

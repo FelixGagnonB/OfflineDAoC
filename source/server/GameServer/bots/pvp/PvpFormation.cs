@@ -43,6 +43,48 @@ namespace DOL.GS
         /// <summary>And goes on when the farthest is this near again.</summary>
         public const int DriverGoesOnWithin = 400;
 
+        /// <summary>
+        /// A player who drives its group moves, and the companions' places around it
+        /// (PvpTeam.LeaderPlaces) move with it. The places were set on where the player stood,
+        /// and a moving companion was given a new one every other second: it reached the old
+        /// place within the second, stood there for the next, and so went at about half the
+        /// player's speed. The owner's evening of 2026-12-10 (the recording of 18:19 UTC, 628 to
+        /// 634 s): it ran 2,000 units at an enemy group and its seven dropped 1,000 to 2,500
+        /// behind it. Two days before, the same with a companion at the wheel had been the
+        /// owner's "he will stop for a sec or a bit less ... Could there be some 'see ahead'".
+        ///
+        /// So the places are set this many seconds ahead of a moving player, a new one is given
+        /// every second, and a companion goes to its place at the speed that brings it there in
+        /// that time: one that is in its place keeps the player's speed, one that is behind
+        /// runs (<see cref="PaceToAPlace"/>).
+        /// </summary>
+        public const double LeadsBySeconds = 2;
+        /// <summary>A player slower than this, in units a second, is standing: its places are where it is.</summary>
+        public const int LeaderMovesAbove = 60;
+        /// <summary>The player's own speed is never taken for more than this (a port, a gap in its position updates).</summary>
+        public const int LeaderSpeedAtMost = 1_500;
+
+        /// <summary>
+        /// How far ahead of the player, and which way, the companions' places are set: where the player will be
+        /// in <see cref="LeadsBySeconds"/> at the speed it has moved since it was last looked at. Nothing for a player that stands.
+        /// </summary>
+        public static (float X, float Y) LeadOf(float movedX, float movedY, double seconds)
+        {
+            if (seconds < 0.2 || seconds > 3)
+                return (0, 0);
+            double speed = Math.Sqrt(movedX * movedX + movedY * movedY) / seconds;
+            if (speed < LeaderMovesAbove || speed > LeaderSpeedAtMost)
+                return (0, 0);
+            return ((float)(movedX / seconds * LeadsBySeconds), (float)(movedY / seconds * LeadsBySeconds));
+        }
+
+        /// <summary>
+        /// The speed a companion goes to its place at while the player moves: the one that brings it there in
+        /// <see cref="LeadsBySeconds"/>, its own top speed at most. For a player that stands it runs to its place.
+        /// </summary>
+        public static short PaceToAPlace(double distance, bool leaderMoves, short topSpeed) =>
+            !leaderMoves ? topSpeed : (short)Math.Clamp(distance / LeadsBySeconds, 1, Math.Max((short)1, topSpeed));
+
         /// <summary>Whether a driver waits for its group, given how far its farthest living member is.</summary>
         public static bool DriverWaits(int farthestBehind, bool waiting) =>
             farthestBehind > (waiting ? DriverGoesOnWithin : DriverWaitsBeyond);

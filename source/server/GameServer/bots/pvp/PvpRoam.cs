@@ -89,6 +89,9 @@ namespace DOL.GS
         public (int X, int Y)? Entry, CameFrom;
         /// <summary>When it reached the point it was walking to (0: on its way).</summary>
         public long ArrivedAt;
+        /// <summary>Where it was when it last got on along its road, and when; and when it last walked its road at all (PvpRoam.FindsNoWay).</summary>
+        public (double X, double Y) GotOnAt;
+        public long GotOnTick, OnItsRoadTick;
         /// <summary>On a prime-time evening: when it comes out (its state is "Away" until then), and when its evening is over (0: it stays).</summary>
         public long ComesOutAt, LogsOffAt;
         /// <summary>Which of its realm's teams it is at the start (its place there, and which first point it takes).</summary>
@@ -136,6 +139,12 @@ namespace DOL.GS
         public PvpRoamTeam Claim;
         /// <summary>In the 8v8 zone: the enemy groups it is leaving to rest after their fight.</summary>
         public readonly HashSet<PvpRoamTeam> LetsRest = [];
+        /// <summary>In the 8v8 zone: when it last saw each enemy group in a fight (PvpRoam.KnowsItRests).</summary>
+        public readonly Dictionary<PvpRoamTeam, long> SawFighting = [];
+        /// <summary>In the 8v8 zone: its roll for each enemy group it knows to be resting, and the fight of that group it was made after (PvpRoam.LetsRestPercent).</summary>
+        public readonly Dictionary<PvpRoamTeam, (long Fight, int Roll)> RestRolls = [];
+        /// <summary>It is in a zone where nobody adds (the 8v8 zone, a clean zone): what it knows of other groups it knows by sight (PvpRoam.BotsSeeWithin).</summary>
+        public bool NobodyAdds;
         /// <summary>The place off its road it is walking to, to rest there; null when it rests where it is or not at all.</summary>
         public System.Numerics.Vector3? Hide;
         public long HideSince;
@@ -580,8 +589,83 @@ namespace DOL.GS
         private static double LeastTimerShare(IEnumerable<GameBot> bots) =>
             bots.Select(bot => bot.Brain is BotBrain brain ? brain.PvpLeastTimerShare() : 1).DefaultIfEmpty(1).Min();
 
-        /// <summary>The kinds of group that leave a group to rest after its fight, in the 8v8 zone: the ones that play 8v8. (A team that is no guild does too.)</summary>
+        /// <summary>
+        /// The kinds of group that start no fight while they are getting over one themselves, in the 8v8 zone: the ones that
+        /// play 8v8. (A team that is no guild does too.) Until 2026-12-11 these were also the kinds that left every group
+        /// to rest after its fight; whom a group leaves to rest is <see cref="LetsRestPercent"/> now.
+        /// </summary>
+        /// <summary>
+        /// How long a team's rest lasts at most: a group of bots is full in well under its forty seconds, a player
+        /// sitting needs a minute or two (PvpCalls.PlayerHoldsARest), so its group gets what a rest it calls gets.
+        /// </summary>
+        public static int RestsAtMostSeconds(bool hasAPlayer, int aTeamOfBotsRestsAtMost) =>
+            hasAPlayer ? Math.Max(aTeamOfBotsRestsAtMost, PvpCalls.PlayerRestUntilFullSeconds) : aTeamOfBotsRestsAtMost;
+
+        private static int RestsAtMost(PvpRoamTeam team, PvpRealWeights real) =>
+            RestsAtMostSeconds(team.Leader is { IsAlive: true }, real.TeamRestsAtMostSeconds);
+
         public static bool WaitsForARestedGroup(PvpTeamKind? kind) => kind is null or PvpTeamKind.Decent or PvpTeamKind.Strong or PvpTeamKind.Elite;
+
+        /// <summary>
+        /// In the zones where nobody adds, a group knows of another group only what one of its own sees: as far as a
+        /// group on the march spots one to go for (PvpFormation.FormRange), the way it faces and the ground allowing
+        /// (PvpSight.Sees), and for a moment after it has lost sight of it (PvpDriver.RemembersForSeconds). The player's
+        /// group with a companion at the wheel has known enemy groups that way since 2026-11-26 (PvpDriver.KnowsOf),
+        /// as far as its seven call "INC!" (PvpRealWeights.PlayerGroupSeesWithin). A group of bots acted on every
+        /// enemy group within 9,000 units of its middle, seen or not: from there it stood by a fight, picked a group so
+        /// that nobody else might start on it, and left a group to rest that had fought two minutes before.
+        ///
+        /// The owner, 2026-12-11, of its evenings of the day before ("Sometime both group are standing idle split",
+        /// "Sometime, we just run past other group and no one attack", "teams idle in middle of nowhere"): "In he 8v8
+        /// area, groups should be roaming. Human group does not know when a fight is happening until there's a kill
+        /// spam in the server chat. And when that happen, we still only know it's in the region, not where exqactly.
+        /// Bots should be roaming until it fight another group. If I drive, I have no outside information about what's
+        /// going on in that region. If I see (Line of Sight allowing me to see) a fight, i'll just change my direction
+        /// to avoid it, run past and keep roaming. If I drive and I see a group not fighting, I have no idea if they
+        /// are resting or not, especially if they are moving. It's a different story if they are sitting down. If I
+        /// drive and I reach a fight that just ends, and we see the winning team moving away, we would most probably
+        /// let them go and rest, but that could be a weighed decision that could be based on the team skill (bad,
+        /// casual, cingly, etc.)." In that day's recording of 18:19 UTC the owner's group and an enemy group passed
+        /// 714 units apart with no blow, kept from each other by a pick six seconds old between that group and a third.
+        ///
+        /// So, there: a fight a group sees it goes round, and roams on (<see cref="GivesUpWaiting"/>); one it does not
+        /// see changes nothing. A group it sees that is in no fight it goes for (<see cref="MayPick"/>), unless it
+        /// knows that group to be resting and leaves it to (<see cref="KnowsItRests"/>, <see cref="LetsRestPercent"/>),
+        /// or that group stands right beside a fight (<see cref="OneFightWithin"/>).
+        /// </summary>
+        public const int BotsSeeWithin = PvpFormation.FormRange;
+
+        /// <summary>
+        /// Whether a group knows that another is resting: it sees it at rest, or that group is getting over a fight
+        /// and it saw that group in a fight within the time such a group is left alone. A group it only sees walking
+        /// is a group like any other ("I have no idea if they are resting or not, especially if they are moving").
+        /// (A bot at rest stands, it does not sit: a group of bots that is in its rest counts as one seen sitting.)
+        /// </summary>
+        /// <param name="secondsSinceItSawItFight">Null: it has not seen that group in a fight.</param>
+        public static bool KnowsItRests(bool itIsGettingOverAFight, double? secondsSinceItSawItFight, bool seesItAtRest, int leftForSeconds) =>
+            seesItAtRest || itIsGettingOverAFight && secondsSinceItSawItFight is { } ago && ago <= leftForSeconds;
+
+        /// <summary>
+        /// How often a group leaves a group to rest that it knows is resting, by its kind: the kinds that play 8v8
+        /// nearly always, a casual or a bad group seldom (the owner, 2026-12-07, of a bad group that jumped its group
+        /// fresh from a fight: "That's fine as is, they are bad/casual, just like it was back in the days with real
+        /// humans"). One roll for each group and each of its fights. A team that is no guild, and the player's group
+        /// with a companion at the wheel, always do.
+        /// </summary>
+        public static int LetsRestPercent(PvpTeamKind? kind) => kind switch
+        {
+            null => 100,
+            PvpTeamKind.Elite => 95,
+            PvpTeamKind.Strong => 90,
+            PvpTeamKind.Decent => 80,
+            PvpTeamKind.Hunter => 50,
+            PvpTeamKind.Adder => 25,
+            PvpTeamKind.Clingy => 20,
+            _ => 10,
+        };
+
+        /// <summary>See <see cref="LetsRestPercent"/>. <paramref name="roll"/>: 0 to 99.</summary>
+        public static bool LeavesItToRest(bool knowsItRests, int letsRestPercent, int roll) => knowsItRests && roll < letsRestPercent;
 
         /// <summary>A group is whole: nobody dead, nobody under 85% of its health, no caster under 60% of its power.</summary>
         public static bool IsWhole(int dead, int lowestHealthPercent, int lowestPowerPercent) => dead == 0 && lowestHealthPercent >= 85 && lowestPowerPercent >= 60;
@@ -667,8 +751,13 @@ namespace DOL.GS
         /// was one group against one (every point of damage the owner's group took was the one
         /// group's), and it was sixteen against sixteen to look at, with the disease of the one
         /// fight landing in the other.
+        ///
+        /// It was 4,500 units, and a group that had picked or been picked counted like one in a fight, until
+        /// 2026-12-11: no human group knows of a pick, and a group that stood 4,000 units from a fight was kept from
+        /// everybody (<see cref="BotsSeeWithin"/>). Now a group right beside a fight is left with that fight, which a
+        /// group that sees it goes round; anything farther off is a group like any other.
         /// </summary>
-        public const int OneFightWithin = 4_500;
+        public const int OneFightWithin = 2_500;
 
         /// <summary>See <see cref="OneFightWithin"/>.</summary>
         public static bool StartsBesideAFight(bool aBusyGroupIsNearUs, bool aBusyGroupIsNearIt) => aBusyGroupIsNearUs || aBusyGroupIsNearIt;
@@ -678,9 +767,29 @@ namespace DOL.GS
         /// is in somebody else's plans: nobody else has picked that one, that one has picked
         /// nobody else, and the same for the group itself. The teams are looked at one after the
         /// other each second, so of two that come for one group the first has it.
+        ///
+        /// Since 2026-12-11 a pick is only what a group could see (<see cref="BotsSeeWithin"/>). Somebody else has
+        /// picked that one: only a group that is nearer to it than this one, and so is on it first
+        /// (<see cref="PickedFirst"/>). That one has picked somebody else: never asked now, a group that walks at
+        /// somebody else is a group that is in no fight. We are picked by a third: only by one this group sees coming.
+        /// We have picked a third: unless this one is nearer (<see cref="KeepsItsPick"/>).
         /// </summary>
         public static bool MayPick(bool itIsPickedByAThird, bool itHasPickedAThird, bool weArePickedByAThird, bool weHavePickedAThird) =>
             !itIsPickedByAThird && !itHasPickedAThird && !weArePickedByAThird && !weHavePickedAThird;
+
+        /// <summary>Of two groups that go for the same group the nearer is on it first, and the other leaves it that group.</summary>
+        public static bool PickedFirst(double theirsFromIt, double oursFromIt) => theirsFromIt < oursFromIt;
+
+        /// <summary>A group that has picked one group goes for another instead only when that one is this much nearer.</summary>
+        public const int PicksANearerOneBy = 500;
+
+        /// <summary>
+        /// Whether a group keeps the group it has picked when it sees another: while it fights its pick, and while
+        /// the other is not nearer by <see cref="PicksANearerOneBy"/>. A group that walks at one 6,000 units off
+        /// does not walk past one that crosses its road 700 from it.
+        /// </summary>
+        public static bool KeepsItsPick(bool hasAPick, bool fightsItsPick, double itsPickIsAway, double theOtherIsAway) =>
+            hasAPick && (fightsItsPick || theOtherIsAway > itsPickIsAway - PicksANearerOneBy);
 
         /// <summary>
         /// The zones of an evening with its 8v8 zone: the frontier zones drawn as ever
@@ -935,6 +1044,38 @@ namespace DOL.GS
         /// <summary>How many of the points it was at last a team does not go back to while another way leads on (<see cref="NextPoint"/>).</summary>
         public const int RemembersPoints = 3;
 
+        /// <summary>
+        /// For how long a group that walks its road may stand before it has found no way on, and how far it has to
+        /// get in that time to be getting on (<see cref="FindsNoWay"/>).
+        /// </summary>
+        public const int NoWayAfterSeconds = 25;
+        public const int GetsOnBy = 300;
+
+        /// <summary>
+        /// Whether a group that is walking to its point, with nothing to stand for, has found no way on: it has not
+        /// got <see cref="GetsOnBy"/> units from where it was in <see cref="NoWayAfterSeconds"/>. The owner,
+        /// 2026-12-11: "There were also teams idle in middle of nowhere", and of one found standing eight minutes
+        /// on the Hibernian road in Forest Sauvage after the waiting by fights was gone: "That should be fix with
+        /// today's work if that's the case no?" It was not: the way the server finds from Hibernia's start to the
+        /// east field (28,000 units off) ends 13,700 short of it, at (617255, 440031), and the group stood where it
+        /// ended until its next rest took it elsewhere, 485 seconds in that evening. Ten groups stood there in six
+        /// evenings, two of them the owner's (`20261210-194014`: 515 and 485 seconds). A player who meets a cliff
+        /// turns; so does the group now, to another point (<see cref="AnotherWay"/>).
+        /// </summary>
+        public static bool FindsNoWay(double secondsSinceItGotOn) => secondsSinceItGotOn >= NoWayAfterSeconds;
+
+        /// <summary>
+        /// The point a group makes for when it has found no way to the one it was walking to: the nearest other
+        /// point of its zone, not one it was at lately or found no way to while another is left.
+        /// </summary>
+        public static (int X, int Y) AnotherWay(PvpRoamMap map, (double X, double Y) at, (int X, int Y) noWayTo, IReadOnlyCollection<(int X, int Y)> lately = null)
+        {
+            List<(int X, int Y)> choices = (map.Ways ?? []).SelectMany(way => new[] { way.A, way.B }).Distinct().Where(point => point != noWayTo).ToList();
+            if (lately != null && choices.Any(point => !lately.Contains(point)))
+                choices.RemoveAll(lately.Contains);
+            return choices.Count == 0 ? noWayTo : choices.OrderBy(point => Math.Pow(point.X - at.X, 2) + Math.Pow(point.Y - at.Y, 2)).First();
+        }
+
         /// <summary>Whether the straight way from a point to the next passes within <see cref="PassesAFightAt"/> of a fight.</summary>
         public static bool LegPassesAFight((int X, int Y) from, (int X, int Y) to, IReadOnlyCollection<(double X, double Y)> fights)
         {
@@ -963,13 +1104,30 @@ namespace DOL.GS
         /// an evening of 25 minutes (2026-11-22) a strong team walked 31 legs and fought nobody;
         /// before that it waited for as long as the fight lasted, and three teams stood for
         /// minutes before a fight that never ended.
+        ///
+        /// It stood for 45 seconds until 2026-12-11. The owner, of its evenings of 2026-12-10:
+        /// "There were also teams idle in middle of nowhere ... they should not stand idle
+        /// waiting for a team to be available." In those four evenings groups stood by a fight
+        /// they had left alone for 1,335 to 3,897 team-seconds an evening, about one group at
+        /// any moment, 4,700 to 9,400 units from the nearest enemy group in the longest of them
+        /// (and no fewer in three evenings of the week before: 1,771 to 3,161). So it does not
+        /// stand (<see cref="StandsByAFightForSeconds"/> is nothing): a group whose road passes
+        /// the fight turns back or goes round it at once, and one whose road does not pass it
+        /// walks its road (<see cref="LegPassesAFight"/>). A group that walks behind another
+        /// still stands by while that one is in the fight (<see cref="WalksOnPastAFight"/>).
         /// </summary>
-        public static bool GivesUpWaiting(double secondsStandingByAFight) => secondsStandingByAFight > 45;
+        public static bool GivesUpWaiting(double secondsStandingByAFight) => secondsStandingByAFight >= StandsByAFightForSeconds;
+
+        /// <summary>For how long a guild that walks alone stands by a fight it has left alone before it walks on.</summary>
+        public const int StandsByAFightForSeconds = 0;
 
         /// <summary>How near to a fight it has left alone a team's road may pass, and how far from it the team goes round.</summary>
         public const int PassesAFightAt = 4_000, GoesRoundAFightAt = 4_500;
-        /// <summary>For how long a team goes round a fight; after that (a wall, a gate, water in the way) it walks its road.</summary>
-        public const int GoesRoundForSeconds = 75;
+        /// <summary>
+        /// For how long a team goes round a fight; after that (a wall, a gate, water in the way) it walks its road.
+        /// (75 seconds while it stood by the fight for 45 first: as long after it came on the fight as it was.)
+        /// </summary>
+        public const int GoesRoundForSeconds = 120;
 
         /// <summary>
         /// Where a team that walks on past a fight it has left alone goes first: a point beside
@@ -1250,7 +1408,7 @@ namespace DOL.GS
                 return false;
             List<PvpRoamTeam> teams = _teams;
             PvpRoamTeam own = teams?.FirstOrDefault(team => team.Leader == player);
-            return own != null && teams.Any(other => other != own && other.Realm != own.Realm && other.Alive > 0 && other.Team.Members.Contains(target));
+            return own != null && teams.Any(other => other != own && other.Realm != own.Realm && other.Alive > 0 && other.Team.Members.Contains(PvpShade.MemberOf(target)));
         }
 
         /// <summary>"/8v8 call die" (PvpCalls.IsDieCall): what the player is told.</summary>
@@ -1631,7 +1789,7 @@ namespace DOL.GS
                 return false;
             GameLiving who = attacker is GameNPC { Brain: IControlledBrain owned } ? owned.GetLivingOwner() ?? attacker : attacker;
             List<PvpRoamTeam> teams = _teams;
-            return IgnoresHit(true, true, teams.Any(team => team.Team.Members.Contains(who)), itsGroupsEnemies.Contains(who));
+            return IgnoresHit(true, true, teams.Any(team => team.Team.Members.Contains(who)), PvpShade.IsAmong(itsGroupsEnemies, who));
         }
 
         /// <summary>A team's fight is over when it has had no enemy to reckon with for this long: twelve seconds.</summary>
@@ -1830,6 +1988,11 @@ namespace DOL.GS
         /// its realm's start in another, as a group did from its portal keep. Not out of a fight.
         /// The seven are made anew there, around the player.
         /// </summary>
+        /// <summary>Whether the player's group is in a fight, or its player down: no time to port or to begin another evening.</summary>
+        public static bool InAFight(GamePlayer player) =>
+            _teams.FirstOrDefault(team => team.Leader == player) is { } mine &&
+            (!player.IsAlive || player.InCombat || mine.ContactTick != 0 || mine.Fighting.Count > 0);
+
         public static void GoTo(GamePlayer player, PvpRoamMap map, Action<string> say)
         {
             PvpRoamTeam mine = _teams.FirstOrDefault(team => team.Leader == player);
@@ -1904,7 +2067,7 @@ namespace DOL.GS
 
         /// <param name="stay">The player is not taken anywhere: the evening begins with the player where it stands (PvpEveningStart, at login).</param>
         public static void StartFor(GamePlayer player, Action<string> say, PvpGroupTemplate own = null, PvpRoamMap map = null, int prime = 0, bool oneZone = false,
-            bool everyZone = false, int trialRank = 0, bool stay = false)
+            bool everyZone = false, int trialRank = 0, bool stay = false, PvpRoamMap eightAsked = null)
         {
             map ??= Emain;
             if (own != null && own.Realm != player.Realm)
@@ -1938,7 +2101,8 @@ namespace DOL.GS
                         // The 8v8 zone of this evening, drawn from its pool (M13.56): the zone the player asked for when it is one of
                         // them (/8v8 prime agramon), and otherwise any but the one of its last evening.
                         PvpPlayerSetting before = PvpPlayerSettings.Get(AppContext.BaseDirectory, player.InternalID);
-                        PvpRoamMap eight = DrawEightZone(stay ? null : map, before.Eight, Random.Shared.Next());
+                        // (Or the one its player named for this evening: "/8v8 evening <zone>".)
+                        PvpRoamMap eight = DrawEightZone(eightAsked ?? (stay ? null : map), before.Eight, Random.Shared.Next());
                         // (A player that stands in the 8v8 zone of another evening: BeginsIn.)
                         PvpRoamMap stands = map;
                         if (!oneZone)
@@ -2256,6 +2420,8 @@ namespace DOL.GS
             (team.DeadSince, team.Reforming, team.GivenUp, team.BrokeOffAt, team.Absent, team.SpawnedAt) = (0, false, false, 0, false, now);
             (team.FoughtUntil, team.Claim) = (0, null);
             team.LetsRest.Clear();
+            team.SawFighting.Clear();
+            team.RestRolls.Clear();
             (team.State, team.StateSince, team.ContactTick, team.LastEnemyNearTick) = (leader != null ? "Roaming" : "Buffing", now, 0, now);
         }
 
@@ -2481,8 +2647,9 @@ namespace DOL.GS
         private static bool AtEachOther(PvpRoamTeam a, PvpRoamTeam b)
         {
             IReadOnlyList<GameLiving> ours = a.Team.Members, theirs = b.Team.Members;
-            return ours.Any(member => IsAt(member.IsAlive, member.InCombat, member.TargetObject is GameLiving aimed && theirs.Contains(aimed))) ||
-                   theirs.Any(member => IsAt(member.IsAlive, member.InCombat, member.TargetObject is GameLiving aimed && ours.Contains(aimed)));
+            // (Aimed at a Necromancer's servant is aimed at that Necromancer's group: PvpShade.)
+            return ours.Any(member => IsAt(member.IsAlive, member.InCombat, member.TargetObject is GameLiving aimed && theirs.Contains(PvpShade.MemberOf(aimed)))) ||
+                   theirs.Any(member => IsAt(member.IsAlive, member.InCombat, member.TargetObject is GameLiving aimed && ours.Contains(PvpShade.MemberOf(aimed))));
         }
 
         /// <summary>Whether a member is fighting the other team: alive, in combat, and its target one of theirs.</summary>
@@ -2608,8 +2775,24 @@ namespace DOL.GS
             // The 8v8 zone (EightZone): nobody adds, a group picks one enemy group, and a group that has just fought is left to rest.
             // (And the clean zones of an evening, PvpRealWeights.CleanZonesHaveNoAdds.)
             bool eightOnly = _eight != null && team.Map == _eight || Prime && real.CleanZonesHaveNoAdds && team.Map.Crowd == PvpZoneCrowd.Clean;
+            team.NobodyAdds = eightOnly;
             if (team.Claim != null && (!eightOnly || !others.Contains(team.Claim)))
                 team.Claim = null;
+            // There, what it knows of another group it knows by sight, and for a moment after (BotsSeeWithin). Looked
+            // for once a second at the most, and not again for three seconds once seen: up to 64 lines of sight a group.
+            int seesWithin = team.Leader != null ? real.PlayerGroupSeesWithin : BotsSeeWithin;
+            var knownThisTurn = new Dictionary<PvpRoamTeam, bool>();
+            bool Knows(PvpRoamTeam one)
+            {
+                if (knownThisTurn.TryGetValue(one, out bool already))
+                    return already;
+                double? ago = team.LastSeen.TryGetValue(one, out long seenAt) ? (now - seenAt) / 1000.0 : null;
+                if (ago is not <= 3.0 && Sees(team, one, seesWithin))
+                    (team.LastSeen[one], ago) = (now, 0);
+                return knownThisTurn[one] = PvpDriver.KnowsOf(false, false, ago);
+            }
+            // (A bot at rest stands: a group of bots in its rest is one seen sitting. A player sits.)
+            bool AtRest(PvpRoamTeam one) => one.Team.Squad?.Resting == true || one.Leader is { IsSitting: true };
             bool Whole(PvpRoamTeam one)
             {
                 IReadOnlyList<GameLiving> members = one.Team.Members;
@@ -2619,10 +2802,19 @@ namespace DOL.GS
             }
             bool Recovering(PvpRoamTeam one) => IsRecovering(one.Fighting.Any(third => third.Alive > 0), one.ContactTick != 0,
                 one.FoughtUntil == 0 ? -1 : (now - one.FoughtUntil) / 1000.0, Whole(one), real.EightZoneRestSeconds);
-            bool PickedByAThird(PvpRoamTeam one, PvpRoamTeam but) =>
-                teams.Any(third => third != one && third != but && third.Claim == one && third.Alive > 0 && !third.Reforming && third.Map == one.Map);
+            double Apart(PvpRoamTeam one, PvpRoamTeam two)
+            {
+                (double ax, double ay) = one.Centre();
+                (double bx, double by) = two.Centre();
+                return Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+            }
             if (team.LetsRest.Count > 0)
-                team.LetsRest.RemoveWhere(other => !eightOnly || !others.Contains(other) || !Recovering(other));
+                team.LetsRest.RemoveWhere(other => !eightOnly || !others.Contains(other) || !(Recovering(other) || AtRest(other)));
+            if (team.SawFighting.Count > 0)
+            {
+                foreach (PvpRoamTeam past in team.SawFighting.Where(saw => saw.Key.Alive == 0 || now - saw.Value > real.EightZoneRestSeconds * 1_000L).Select(saw => saw.Key).ToList())
+                    team.SawFighting.Remove(past);
+            }
             // (Or the fight has gone cold: neither side has had a member in combat for half a minute. HasGoneCold.)
             team.Fighting.RemoveWhere(other => other.Alive == 0 || !Near(team, other, 6_000) ||
                                                HasGoneCold(now - Math.Max(team.LastCombatTick, other.LastCombatTick)));
@@ -2637,9 +2829,13 @@ namespace DOL.GS
                 List<PvpRoamTeam> theirFight = teams.Where(third => third != team && third != other && third.Alive > 0 &&
                     (other.Fighting.Contains(third) || third.Fighting.Contains(other))).ToList();
                 bool onAFight = ComesOnAFight(theirFight.Count > 0, theirFight.Any(team.Fighting.Contains), team.Fighting.Contains(other));
+                // Where nobody adds, a fight is one it sees (BotsSeeWithin): a group in it, in its sight.
+                bool seesTheFight = !eightOnly || theirFight.Count > 0 && (Knows(other) || theirFight.Any(Knows));
+                if (eightOnly && theirFight.Count > 0 && Knows(other))
+                    team.SawFighting[other] = now;
                 // (The player's own team does what the player does.)
                 // (A team that is in a fight of its own has no eyes for another: it draws when it is free.)
-                if (onAFight && wheel == null && team.Fighting.Count == 0 && !team.Draws.ContainsKey(other))
+                if (onAFight && seesTheFight && wheel == null && team.Fighting.Count == 0 && !team.Draws.ContainsKey(other))
                 {
                     // What it drew for another team of the same fight holds for this one.
                     bool? drawn = team.Draws.Where(draw => theirFight.Contains(draw.Key)).Select(draw => (bool?)draw.Value).FirstOrDefault();
@@ -2656,7 +2852,7 @@ namespace DOL.GS
                         PvpRoamTeam mate = theirFight.FirstOrDefault(third => third.Realm == team.Realm);
                         Say(mate != null
                                 ? $"{team.Name} comes on {mate.Name} fighting {other.Name}: it {(joins ? "joins" : "leaves them to it")}"
-                                : $"{team.Name} comes on {other.Name} fighting {string.Join(" and ", theirFight.Select(third => third.Name))}: it {(joins ? "joins" : "waits for it to end")}",
+                                : $"{team.Name} comes on {other.Name} fighting {string.Join(" and ", theirFight.Select(third => third.Name))}: it {(joins ? "joins" : eightOnly ? "leaves them to it" : "waits for it to end")}",
                             new { what = "draw", team = team.Name, mate = mate?.Name, other = other.Name, joins });
                     }
                 }
@@ -2681,17 +2877,17 @@ namespace DOL.GS
                 // (In a zone where nobody adds a bot too attacks only once it has struck: one that looks at a member of a fight it
                 // stands by, after a spell of that fight has spilled on it, has not come into it. 2026-11-25, Thidranki, scrim.)
                 (member is not GamePlayer && !eightOnly || aimed.attackComponent.AttackerTracker.ContainsAttacker(member)) &&
-                team.Team.Members.Contains(aimed) && member.IsWithinRadius(aimed, 2_000));
+                team.Team.Members.Contains(PvpShade.MemberOf(aimed)) && member.IsWithinRadius(aimed, 2_000));
             // The enemy group the player has picked for its own (PlayerPicks): its target, or the one it has called on.
             bool Picks(PvpRoamTeam other)
             {
                 if (team.Leader is not { } player)
                     return false;
                 GameLiving aimed = player.TargetObject as GameLiving;
-                bool ofThatGroup = aimed is { IsAlive: true } && other.Team.Members.Contains(aimed) && player.IsWithinRadius(aimed, PvpFormation.FormRange);
+                bool ofThatGroup = aimed is { IsAlive: true } && other.Team.Members.Contains(PvpShade.MemberOf(aimed)) && player.IsWithinRadius(aimed, PvpFormation.FormRange);
                 return PlayerPicks(ofThatGroup, team.Fighting.Any(fought => fought != other && fought.Alive > 0),
                     ofThatGroup && aimed.attackComponent.AttackerTracker.ContainsAttacker(player),
-                    team.Team.Squad?.CalledByPlayer is { } called && other.Team.Members.Contains(called));
+                    team.Team.Squad?.CalledByPlayer is { } called && other.Team.Members.Contains(PvpShade.MemberOf(called)));
             }
             double FromItsStart(PvpRoamTeam other)
             {
@@ -2754,37 +2950,49 @@ namespace DOL.GS
                     return false;
                 // And it goes only for a group one of its seven sees, or has seen a moment ago (PvpDriver.KnowsOf): the line
                 // of sight is asked for last, and only of a group it is not fighting and that does not attack it.
-                if (driven && !team.Fighting.Contains(other) && !attacks)
-                {
-                    double? ago = team.LastSeen.TryGetValue(other, out long seenAt) ? (now - seenAt) / 1000.0 : null;
-                    // (Looked for again every third second, not every second: up to 64 lines of sight a group.)
-                    if (ago is not <= 3.0 && Sees(team, other, real.PlayerGroupSeesWithin))
-                        (team.LastSeen[other], ago) = (now, 0);
-                    if (!PvpDriver.KnowsOf(false, false, ago))
-                        return false;
-                }
+                if (driven && !team.Fighting.Contains(other) && !attacks && !Knows(other))
+                    return false;
                 if (PvpRealWeights.LeftAtItsStart(FromItsStart(other), team.Fighting.Contains(other), attacks, real))
                     return false;
                 if (!eightOnly)
                     return true;
-                // The 8v8 zone. A group that is in the fight already, or is attacked, fights. Otherwise: one that waits for a
-                // rested group starts nothing while it or the other is getting over a fight; and it starts on a group only
-                // when it may pick it (MayPick): then that group is its own, and nobody else's.
+                // The 8v8 zone. A group that is in the fight already, or is attacked, fights. Otherwise it goes for a group it
+                // sees (BotsSeeWithin), unless it is getting over a fight itself, knows that group to be resting and leaves it
+                // to, that group stands right beside a fight, or somebody else is on it first (MayPick).
                 bool on = team.Fighting.Contains(other) || attacks;
-                if (!on && HoldsOff(WaitsForARestedGroup(team.Profile?.Kind), Recovering(team), Recovering(other)))
+                // A group it does not see is none it goes for (BotsSeeWithin; the player's group with a companion at the wheel: above).
+                if (!on && team.Leader == null && !Knows(other))
+                    return false;
+                // Getting over a fight itself, a group that plays 8v8 starts none.
+                if (!on && HoldsOff(WaitsForARestedGroup(team.Profile?.Kind), Recovering(team), false))
+                    return false;
+                // A group it knows to be resting it leaves to, as its kind does (KnowsItRests, LetsRestPercent).
+                if (!on && KnowsItRests(Recovering(other), team.SawFighting.TryGetValue(other, out long sawItFight) ? (now - sawItFight) / 1000.0 : null,
+                        AtRest(other), real.EightZoneRestSeconds))
                 {
-                    if (Recovering(other) && team.LetsRest.Add(other))
-                        Say($"{team.Name} leaves {other.Name} to rest after its fight", new { what = "letrest", team = team.Name, other = other.Name });
-                    return false;
+                    if (!team.RestRolls.TryGetValue(other, out (long Fight, int Roll) rolled) || rolled.Fight != other.FoughtUntil)
+                        team.RestRolls[other] = rolled = (other.FoughtUntil, Random.Shared.Next(100));
+                    if (LeavesItToRest(true, LetsRestPercent(team.Profile?.Kind), rolled.Roll))
+                    {
+                        if (team.LetsRest.Add(other))
+                            Say($"{team.Name} leaves {other.Name} to rest after its fight", new { what = "letrest", team = team.Name, other = other.Name });
+                        return false;
+                    }
                 }
-                // And no fight begins beside another (OneFightWithin): not while a third group that is in a fight, or has
-                // picked or been picked, is near this group or near that one.
-                bool Busy(PvpRoamTeam third) => third != team && third != other && third.Map == team.Map && third.Alive > 0 && !third.Reforming &&
-                    (third.Fighting.Any(fought => fought.Alive > 0) || third.Claim != null || PickedByAThird(third, null));
-                if (!on && StartsBesideAFight(teams.Any(third => Busy(third) && Near(third, team, OneFightWithin)),
-                        teams.Any(third => Busy(third) && Near(third, other, OneFightWithin))))
+                // And no fight begins right beside another (OneFightWithin): not while a third group that is in a fight
+                // is that near to this group or to that one.
+                bool InAFight(PvpRoamTeam third) => third != team && third != other && third.Map == team.Map && third.Alive > 0 && !third.Reforming &&
+                    third.Fighting.Any(fought => fought.Alive > 0);
+                if (!on && StartsBesideAFight(teams.Any(third => InAFight(third) && Near(third, team, OneFightWithin)),
+                        teams.Any(third => InAFight(third) && Near(third, other, OneFightWithin))))
                     return false;
-                if (!on && !MayPick(PickedByAThird(other, team), other.Claim != null && other.Claim != team, PickedByAThird(team, other), team.Claim != null && team.Claim != other))
+                // One group on one: it leaves that group to a group that is on it first, turns to a group it sees coming for
+                // itself, and keeps the group it goes for already unless this one is nearer (MayPick).
+                bool Lives(PvpRoamTeam third) => third != team && third != other && third.Alive > 0 && !third.Reforming && third.Map == team.Map;
+                if (!on && !MayPick(teams.Any(third => Lives(third) && third.Claim == other && PickedFirst(Apart(third, other), Apart(team, other))), false,
+                        teams.Any(third => Lives(third) && third.Claim == team && Knows(third)),
+                        KeepsItsPick(team.Claim != null && team.Claim != other, team.Claim != null && team.Fighting.Contains(team.Claim),
+                            team.Claim == null ? 0 : Apart(team, team.Claim), Apart(team, other))))
                     return false;
                 // (Its pick stays its pick while it fights it: a second group that has struck it is fought, and is not its pick.)
                 if (team.Claim != other && !(team.Claim != null && team.Fighting.Contains(team.Claim) && team.Claim.Alive > 0))
@@ -2800,7 +3008,8 @@ namespace DOL.GS
             // (A pick it does not go for after all, that group having got to its start, is given up: nobody else is kept from it.)
             else if (eightOnly && team.Claim != null && !foes.Contains(team.Claim))
                 team.Claim = null;
-            List<GameLiving> enemies = foes.SelectMany(other => other.Team.Members).Where(member => member.IsAlive).ToList();
+            // (Of a Necromancer that is a shade, its servant: PvpShade.)
+            List<GameLiving> enemies = PvpShade.Bodies(foes.SelectMany(other => other.Team.Members).Where(member => member.IsAlive));
             mark = PvpSpawnProfile.Stop("foes", mark);
             foreach (PvpRoamTeam other in foes)
             {
@@ -2973,7 +3182,7 @@ namespace DOL.GS
                     if (there || now - team.HideSince > 45_000 || !there && IsByAFight(place.X, place.Y, FightsLeftAlone(team)))
                     {
                         team.Hide = null;
-                        team.Team.Squad.RestAsATeam(real.TeamRestsAtMostSeconds);
+                        team.Team.Squad.RestAsATeam(RestsAtMost(team, real));
                         Say($"{team.Name} rests{(there ? " off its road" : " where it has got to")}", new { what = "rest", team = team.Name, there });
                     }
                 }
@@ -2981,6 +3190,9 @@ namespace DOL.GS
                 {
                     List<GameBot> up = team.Team.Bots.Where(bot => bot.IsAlive).ToList();
                     int lowest = up.Count == 0 ? 100 : up.Min(bot => Math.Min((int)bot.HealthPercent, bot.MaxMana > 0 ? (int)bot.ManaPercent : 100));
+                    // (Its player counts as one of the eight: a driver walked on with its seven full and its player at a fifth of its power.)
+                    if (team.Leader is { IsAlive: true } restsToo && up.Any(bot => bot.IsWithinRadius(restsToo, PvpCalls.RestEndsBeyond)))
+                        lowest = Math.Min(lowest, Math.Min((int)restsToo.HealthPercent, restsToo.MaxMana > 0 ? (int)restsToo.ManaPercent : 100));
                     // (Or for its timers, hurt or not: one that is half run is cast again before the next fight. Looked at
                     // every tenth second, each team in its own: BotBrain.RestsForItsTimers.)
                     bool forItsTimers = !PvpRealWeights.TeamRests(lowest, real) && LooksAtItsTimers(team, now) &&
@@ -2997,7 +3209,7 @@ namespace DOL.GS
                         team.HideSince = now;
                         if (team.Hide == null)
                         {
-                            team.Team.Squad.RestAsATeam(real.TeamRestsAtMostSeconds);
+                            team.Team.Squad.RestAsATeam(RestsAtMost(team, real));
                             Say($"{team.Name} rests where it is (its lowest member at {lowest}%{(forItsTimers ? ", for its timers" : string.Empty)})", new { what = "rest", team = team.Name, lowest, timers = forItsTimers ? true : (bool?)null });
                         }
                         else
@@ -3011,7 +3223,7 @@ namespace DOL.GS
                          BotBrain.RestsForItsTimers(LeastTimerShare(team.Team.Bots.Where(bot => bot.IsAlive)), true))
                 {
                     team.TimersRestAt = now;
-                    team.Team.Squad.RestAsATeam(real.TeamRestsAtMostSeconds);
+                    team.Team.Squad.RestAsATeam(RestsAtMost(team, real));
                     Say($"{team.Name} stops to cast its timers again", new { what = "rest", team = team.Name, timers = true });
                 }
                 resting = team.Hide == null && team.Team.Squad.Resting;
@@ -3051,8 +3263,8 @@ namespace DOL.GS
             // (A guild that goes from point to point does not wait: it has turned back, or it walks with its company, or, before
             // its first point, it walks on past. In an evening of 24 teams, 2026-11-22, three Albion teams that do not add stood
             // for minutes before the south end of the road, their only way in, where a fight never ended.)
-            // A guild that walks with its company goes where that goes; one on its own waits a while (GivesUpWaiting), then
-            // turns back the way it came or walks on, and does not stand by that fight again.
+            // A guild that walks with its company goes where that goes; one on its own does not stand by that fight
+            // (GivesUpWaiting): it turns back the way it came or walks on round it.
             bool leftAFightNear = team.Draws.Any(draw => !draw.Value && draw.Key.Alive > 0 && Near(team, draw.Key, team.Waiting ? 12_000 : 9_000));
             if (!leftAFightNear)
                 (team.GaveUpWaiting, team.AroundSide) = (false, 0);
@@ -3069,11 +3281,16 @@ namespace DOL.GS
             bool itsLeadIsInIt = walksBehind != null && walksBehind.Fighting.Any(enemy => enemy.Alive > 0 && team.Draws.TryGetValue(enemy, out bool joined) && !joined);
             bool waits = WaitsOutAFight(leftAFightNear, enemies.Count,
                 wheel != null || team.Entry != null && WalksOnPastAFight(team.GaveUpWaiting, walksBehind != null, itsLeadIsInIt));
-            if (waits && team.Waiting && team.Entry != null && !itsLeadIsInIt && GivesUpWaiting((now - team.WaitingSince) / 1000.0))
+            if (waits && team.Entry != null && !itsLeadIsInIt && GivesUpWaiting(team.Waiting ? (now - team.WaitingSince) / 1000.0 : 0))
             {
                 (team.GaveUpWaiting, team.GaveUpAt, team.AroundSide, waits) = (true, now, 0, false);
-                bool turned = TurnsAway(team);
-                Say($"{team.Name} {(turned ? "turns away" : "walks on, round the fight")}", new { what = "turn", team = team.Name, turned });
+                // (Only a group whose road passes that fight turns back or goes round it: the others walk their road.)
+                (double atX, double atY) = team.Centre();
+                bool passes = team.Team.Route is not { Length: > 0 } way ||
+                    LegPassesAFight(((int)atX, (int)atY), way[team.Team.Waypoint % way.Length], FightsLeftAlone(team));
+                bool turned = passes && TurnsAway(team);
+                Say($"{team.Name} {(turned ? "turns away" : passes ? "walks on, round the fight" : "walks on, the fight is off its road")}",
+                    new { what = "turn", team = team.Name, turned, passes });
             }
             if (waits != team.Waiting)
             {
@@ -3145,7 +3362,7 @@ namespace DOL.GS
             else if (resting && team.Team.Squad.GathersToRest is { } together)
                 team.Team.GatherAt(together, PvpWeights.Current.Position.RestWithin);   // it sits down together
             else if (resting)
-                team.Team.Halt();
+                team.Team.Halt(team.Team.Squad.RestsAt, PvpWeights.Current.Position.RestComesInFromBeyond);
             // It waits where it is; nearer to that fight than a road may pass it, it steps back first (StandOffPlaces).
             // (Each member by itself, not behind its driver as on the road: a group that stands scattered would gather on its
             // driver first, wherever that is. In an evening of bots, 2026-12-07, a group 3,150 from a fight had its driver
@@ -3190,8 +3407,7 @@ namespace DOL.GS
                         // field, 9,400 and 9,700 units from it on either side; their middle was the middle of the island,
                         // 1,950 units from the group, and for forty seconds it went round a fight that was not there.)
                         (double tx, double ty) = team.Centre();
-                        List<(double X, double Y)> left = team.Draws.Where(draw => !draw.Value && draw.Key.Alive > 0 && Near(team, draw.Key, 12_000))
-                            .Select(draw => MiddleOf(draw.Key.Fighting.Where(other => other.Alive > 0).Append(draw.Key).Select(other => other.Centre())))
+                        List<(double X, double Y)> left = FightsLeftAlone(team)
                             .OrderBy(fight => Math.Pow(fight.X - tx, 2) + Math.Pow(fight.Y - ty, 2)).ToList();
                         (int X, int Y) next = road[team.Team.Waypoint % road.Length];
                         foreach ((double X, double Y) fight in left)
@@ -3201,9 +3417,30 @@ namespace DOL.GS
                                 break;
                         }
                     }
+                    // One that walks to its point and has stood where it is, with nothing to stand for, has found no way on (FindsNoWay).
+                    if (enemies.Count == 0 && lead == null && team.Entry != null && round == null && team.Team.Route is { Length: > 0 } itsRoad)
+                    {
+                        (double hereX, double hereY) = team.Centre();
+                        // (A rest, a wait or a fight in between: it starts again.)
+                        if (now - team.OnItsRoadTick > 3_000 ||
+                            Math.Sqrt(Math.Pow(hereX - team.GotOnAt.X, 2) + Math.Pow(hereY - team.GotOnAt.Y, 2)) >= GetsOnBy)
+                            (team.GotOnAt, team.GotOnTick) = ((hereX, hereY), now);
+                        team.OnItsRoadTick = now;
+                        (int X, int Y) noWayTo = itsRoad[team.Team.Waypoint % itsRoad.Length];
+                        if (FindsNoWay((now - team.GotOnTick) / 1000.0) && AnotherWay(team.Map, (hereX, hereY), noWayTo, team.Lately) is var turnsTo && turnsTo != noWayTo)
+                        {
+                            team.Lately.Remove(noWayTo);
+                            team.Lately.Add(noWayTo);
+                            while (team.Lately.Count > RemembersPoints)
+                                team.Lately.RemoveAt(0);
+                            Say($"{team.Name} finds no way on and makes for another point",
+                                new { what = "noway", team = team.Name, at = new[] { (int)hereX, (int)hereY }, from = new[] { noWayTo.X, noWayTo.Y }, to = new[] { turnsTo.X, turnsTo.Y } });
+                            (team.Team.Route, team.Team.Waypoint, team.ArrivedAt, team.GotOnTick) = ([turnsTo], 0, 0, now);
+                        }
+                    }
                     team.Team.March(enemies, team.Start.Point, null, null, team.ContactTick,
                         FightItJoined(foes.Select(other => (other.Centre(), team.Draws.TryGetValue(other, out bool joins) && joins)), team.Centre()) ?? round,
-                        driven ? foes.Where(team.PointedOut.ContainsKey).SelectMany(other => other.Team.Members).Where(member => member.IsAlive).ToList() : null);
+                        driven ? PvpShade.Bodies(foes.Where(team.PointedOut.ContainsKey).SelectMany(other => other.Team.Members).Where(member => member.IsAlive)) : null);
                 }
             }
             if (enemies.Count > 0)
@@ -3251,7 +3488,7 @@ namespace DOL.GS
                     // (A group that comes for it, not one the player's group has turned on: in the owner's brawl of 2026-11-24
                     // three groups it had gone for itself were called as adds, twelve lines in fourteen seconds.)
                     bool AimsAtIt(PvpRoamTeam other) => other.Team.Members.Any(member => member.IsAlive && member.TargetObject is GameLiving aimed &&
-                        team.Team.Members.Contains(aimed));
+                        team.Team.Members.Contains(PvpShade.MemberOf(aimed)));
                     List<PvpRoamTeam> adds = others.Where(other => other.Alive > 0 && !team.AddsCalled.Contains(other) &&
                         (team.Fighting.Contains(other) && AimsAtIt(other) || other.Draws.TryGetValue(team, out bool joins) && joins && Seen(other))).ToList();
                     if (adds.Count == 0)
@@ -3488,8 +3725,10 @@ namespace DOL.GS
             while (team.Lately.Count > RemembersPoints)
                 team.Lately.RemoveAt(0);
             // (And not along a way that passes a fight that is not its own: of two other groups, or one it has left alone.)
+            // (Where nobody adds: a fight it has seen, BotsSeeWithin. A fight it has not seen is none it knows of.)
             List<(double X, double Y)> fights = teams.Where(other => other != team && other.Map == team.Map && other.Alive > 0 && !other.Reforming &&
-                    other.Fighting.Any(fought => fought.Alive > 0) && !team.Fighting.Contains(other) && team.Claim != other)
+                    other.Fighting.Any(fought => fought.Alive > 0) && !team.Fighting.Contains(other) && team.Claim != other &&
+                    (!team.NobodyAdds || team.Draws.ContainsKey(other) || other.Fighting.Any(team.Draws.ContainsKey)))
                 .Select(other => other.Centre()).ToList();
             (int X, int Y) next = NextPoint(team.Map, at, team.CameFrom, leaning, Random.Shared.Next(), team.Lately, fights);
             // A team that hunts packs goes toward the nearest groups of an enemy realm that walk together in its zone

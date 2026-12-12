@@ -282,9 +282,17 @@ namespace DOL.GS
         /// <summary>A member walks in to the resting place for this long at the most; one that cannot get there sits where it is.</summary>
         public int RestWalkInSeconds { get; set; } = 15;
 
+        /// <summary>
+        /// A member farther from the resting place than this keeps coming for as long as the rest lasts: it is on its
+        /// way back to its group, not one that cannot get to its place. In the bot evening of 2026-12-11 a Druid and a
+        /// Warden, back from their bind, stood 3,600 and 5,200 units from their group for the hundred seconds it rested.
+        /// </summary>
+        public int RestComesInFromBeyond { get; set; } = 1_000;
+
         /// <summary>Whether a member of a group that rests still walks in to its place (<see cref="RestWithin"/>) before it sits.</summary>
         public bool WalksInToRest(double fromThePlace, long millisecondsSinceTheRestBegan) =>
-            RestWithin > 0 && fromThePlace > RestWithin && millisecondsSinceTheRestBegan < RestWalkInSeconds * 1_000L;
+            RestWithin > 0 && fromThePlace > RestWithin &&
+            (millisecondsSinceTheRestBegan < RestWalkInSeconds * 1_000L || fromThePlace > RestComesInFromBeyond);
 
         /// <summary>
         /// On the road a player's companions sprint when their player does and it costs them nothing. The owner,
