@@ -181,6 +181,9 @@ writes from the `///` note above each setting (it builds nothing; `--check` says
 is behind the code). Every other file and table that holds a setting is in
 [SETTINGS-FILES.md](SETTINGS-FILES.md).
 
+Every 8v8 tool (those that read a recording, those that run bots, the map and realm ability
+tools) and the format of a recording are in [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md).
+
 **The scrim server.** A second game folder (`D:\OfflineDAoC-scrim` by default; any other must
 have "scrim" in its name) used for bots-against-bots fights and for the owner's play tests. It is
 never the game the owner plays, and only one server can use port 10300.

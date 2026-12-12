@@ -16,7 +16,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
-| The tools | `source\tools\pvp_*.py`, `source\tools\scrim_test.py`, `source\tools\scrim_server.py`, `source\server\tools\deploy_scrim.ps1` |
+| The tools | `source\tools\pvp_*.py`, `source\tools\scrim_test.py`, `source\tools\scrim_server.py`, `source\server\tools\deploy_scrim.ps1`. Every one of them, with what it is for, is in [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md). |
 | The Herald (web report over your recordings) | `C:\Workspace\daoc-herald` (GitHub: `FelixGagnonB/offlinedaoc-herald`, private). See *The recordings and the Herald* below. |
 
 Only one server can run at a time on the game's port (10300): close the scrim server before
@@ -124,6 +124,7 @@ None of these is in Git, and nothing makes a copy of them for you:
 | Agramon's navigation mesh | `D:\OfflineDAoC\runtime\server\navmesh\zone163.nav` | Built for this fork, 34 MB; the game does not ship it. |
 | The Herald's history | `C:\Workspace\daoc-herald\state\events` | The only record of an evening once its full recording is deleted. |
 | The install backups | `D:\OfflineDAoC\deployment-backups` | Each puts an earlier version back. |
+| The assistant's one-off scripts | `C:\Workspace\OfflineDAoC-session-scripts` | 130 short scripts that made the roadmap's counts from recordings, copied from a temporary folder on 2026-12-12. Examples only: not checked, not kept up. |
 | The assistant's notes of your decisions | `C:\Users\Felix\.claude\projects\C--Workspace-OfflineDAoC\memory` | Some thirty short text files: what you decided and why, by date. Claude Code reads them at the start of each session in this folder; another assistant does not know of them. `AGENTS.md` has the short form. |
 
 ## Build, test, install
@@ -369,6 +370,10 @@ From `source\tools`, with a recording of the install you played on:
     python pvp_kinds.py "D:\OfflineDAoC\runtime\server\logs\roams\<file>.jsonl"             (what each kind of guild did)
 
 The newest file in `logs\roams` is the evening you just played.
+
+Every other way into a recording (how the groups held together, a picture of a fight, the whole
+zone to play back, and `pvp_lines.py` for a question of your own such as "what did my Sorcerer
+cast") is in [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md), with what each line of a recording means.
 
 ## The recordings and the Herald
 

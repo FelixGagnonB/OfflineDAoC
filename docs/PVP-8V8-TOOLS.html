@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8v8 tools</title>
+<style>
+:root { --bg:#fbfaf7; --fg:#1f2328; --soft:#5b636d; --line:#dcd8cf; --head:#efece4; --code:#f1eee6; --ok:#2b6a3d; --no:#a3341f; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#17191c; --fg:#e4e2dc; --soft:#a1a7b0; --line:#34383e; --head:#22262b; --code:#22262b; --ok:#7fc494; --no:#f08a72; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 20px 60px; background: var(--bg); color: var(--fg);
+       font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 24px; margin: 0 0 6px; }
+p { margin: 6px 0; max-width: 78ch; color: var(--soft); }
+p b { color: var(--fg); }
+code, pre { font: 13px/1.45 Consolas, "Cascadia Mono", monospace; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+input { width: 100%; max-width: 380px; margin: 16px 0 10px; padding: 8px 10px; font: inherit;
+        color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { background: var(--head); font-weight: 600; }
+tr.section th { background: var(--head); font-weight: 600; padding-top: 14px; }
+tr.section span { font-weight: 400; margin-left: 10px; font-size: 13px; }
+.ok { color: var(--ok); } .no { color: var(--no); }
+td.tool { white-space: nowrap; font: 13px/1.6 Consolas, "Cascadia Mono", monospace; font-weight: 600; }
+td.what { min-width: 260px; }
+td pre { margin: 0; white-space: pre; }
+tbody tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>8v8 tools</h1>
+<p>The 42 tools of the 8v8, each with what it is for and an example. Run them in a PowerShell window from
+<code>C:\Workspace\OfflineDAoC\source\tools</code>.</p>
+<p><b>&lt;rec&gt;</b> stands for the path of a recording, in quotes: the newest file in
+<code>D:\OfflineDAoC\runtime\server\logs\roams</code> is the evening you just played.
+<b>cuts</b> is the folder that <code>pvp_roam.py &lt;rec&gt; --cut</code> writes beside the recording.</p>
+<p>More on each tool, and what every line of a recording means, is in <code>PVP-8V8-TOOLS.md</code> beside this page.
+This page is written by <code>pvp_tools_page.py</code>.</p>
+<input id="find" type="search" placeholder="Find a tool: type a word" aria-label="Find a tool">
+<div class="scroll">
+<table>
+<thead><tr><th>Tool</th><th>What it is for</th><th>Example</th></tr></thead>
+<tbody>
+<tr class="section"><th colspan="3">They read an evening&#x27;s recording<span class="ok">safe while you play</span></th></tr>
+<tr><td class="tool">review_my_fights.cmd</td><td class="what">Your fights as pages in the browser: pick one, play it from above, read what happened.</td><td><pre>double-click it, or: review_my_fights.cmd --scrim</pre></td></tr>
+<tr><td class="tool">pvp_fights_page.py</td><td class="what">What the line above runs; also for one recording or for a team of bots.</td><td><pre>python pvp_fights_page.py &lt;rec&gt; --team &quot;&lt;guild&gt;&quot; --open</pre></td></tr>
+<tr><td class="tool">pvp_myfights.py</td><td class="what">Your fights in text: a line each, or one in full (damage, healing, deaths, orders, calls).</td><td><pre>python pvp_myfights.py &lt;rec&gt; last</pre></td></tr>
+<tr><td class="tool">pvp_group.py</td><td class="what">How each group held together, fight by fight: spread, out of heal reach, fell back, orders.</td><td><pre>python pvp_group.py &lt;rec&gt; &quot;&lt;guild&gt;&quot;</pre></td></tr>
+<tr><td class="tool">pvp_kinds.py</td><td class="what">What each kind of guild did, one line a kind, to see whether they play differently.</td><td><pre>python pvp_kinds.py &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_prime.py</td><td class="what">The evening as a whole: each team&#x27;s fights, kills, wipes, the draws for adding, chat.</td><td><pre>python pvp_prime.py &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_roam.py</td><td class="what">The events and fights in order; a page to play the zone back; each two-team fight cut out as a match.</td><td><pre>python pvp_roam.py &lt;rec&gt; --html
+python pvp_roam.py &lt;rec&gt; --cut</pre></td></tr>
+<tr><td class="tool">pvp_fight_draw.py</td><td class="what">A picture of one team&#x27;s fight: where it stood and moved, and who was near.</td><td><pre>python pvp_fight_draw.py &lt;rec&gt; &quot;&lt;guild&gt;&quot; 600 720 fight.png</pre></td></tr>
+<tr><td class="tool">pvp_behind_driver.py</td><td class="what">How evenly the companion that drives ran, and how you followed.</td><td><pre>python pvp_behind_driver.py &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_lines.py</td><td class="what">Any lines of a recording, picked and counted: for a question no other tool answers.</td><td><pre>python pvp_lines.py &lt;rec&gt;
+python pvp_lines.py &lt;rec&gt; cast n=&lt;bot&gt; --count spell
+python pvp_lines.py &lt;rec&gt; hit d=&lt;you&gt; --sum dmg --count a</pre></td></tr>
+<tr><td class="tool">pvp_stuck.py</td><td class="what">Bots that travelled far slower than their group with nothing holding them. None is the healthy answer.</td><td><pre>python pvp_stuck.py &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_reach.py</td><td class="what">Whether a group&#x27;s called target was in reach of those who would attack it.</td><td><pre>python pvp_reach.py &lt;rec&gt;</pre></td></tr>
+<tr class="section"><th colspan="3">They read a match (a lane fight, or a fight cut out of an evening)<span class="ok">safe while you play</span></th></tr>
+<tr><td class="tool">pvp_review.py</td><td class="what">One match as text, second by second.</td><td><pre>python pvp_review.py cuts\&lt;match&gt;.jsonl --from 20 --to 60</pre></td></tr>
+<tr><td class="tool">pvp_replay.py</td><td class="what">One match drawn from above, as a row of pictures.</td><td><pre>python pvp_replay.py cuts\&lt;match&gt;.jsonl</pre></td></tr>
+<tr><td class="tool">pvp_sessions.py</td><td class="what">A page listing your Practice and Real fights in the lane, each with its replay.</td><td><pre>python pvp_sessions.py</pre></td></tr>
+<tr><td class="tool">pvp_referee.py</td><td class="what">Where every bot&#x27;s time went, and whether a group did what a competent group does.</td><td><pre>python pvp_referee.py cuts</pre></td></tr>
+<tr><td class="tool">pvp_insight.py</td><td class="what">A batch of matches read as a coach would watch them.</td><td><pre>python pvp_insight.py cuts</pre></td></tr>
+<tr><td class="tool">pvp_analyze.py</td><td class="what">A batch of matches as a report of numbers.</td><td><pre>python pvp_analyze.py cuts --json out.json</pre></td></tr>
+<tr><td class="tool">pvp_report.py</td><td class="what">The long report on a batch, as a page of text.</td><td><pre>python pvp_report.py &lt;folder&gt; --batch &lt;prefix&gt; --out report.md</pre></td></tr>
+<tr><td class="tool">pvp_versus.py</td><td class="what">What one set of weights did against another, team by team, in a comparison batch.</td><td><pre>python pvp_versus.py &lt;folder&gt; --batch &lt;prefix&gt;</pre></td></tr>
+<tr><td class="tool">pvp_count_focus.py</td><td class="what">How well a group&#x27;s damage follows its own kill call.</td><td><pre>python pvp_count_focus.py &lt;label&gt; &lt;files&gt;</pre></td></tr>
+<tr><td class="tool">pvp_count_ready.py</td><td class="what">What each realm&#x27;s members start a fight with, and how long buffing took.</td><td><pre>python pvp_count_ready.py &lt;files&gt;</pre></td></tr>
+<tr><td class="tool">pvp_count_roam.py</td><td class="what">How two roaming groups came upon each other: who knew first, from where, how spread.</td><td><pre>python pvp_count_roam.py &lt;files&gt;</pre></td></tr>
+<tr class="section"><th colspan="3">They start a server or fights of bots<span class="no">not while you play</span></th></tr>
+<tr><td class="tool">scrim_test.py</td><td class="what">The check before a build goes to your game: build, unit tests, install on the copy, an evening of bots.</td><td><pre>python scrim_test.py --minutes 15</pre></td></tr>
+<tr><td class="tool">scrim_server.py</td><td class="what">Start, stop and check the copy&#x27;s server without its launcher.</td><td><pre>python scrim_server.py status</pre></td></tr>
+<tr><td class="tool">deploy_scrim.ps1</td><td class="what">Installs a build with a backup, and puts a backup back. In source\server\tools.</td><td><pre>.\deploy_scrim.ps1            (shows what would change)
+.\deploy_scrim.ps1 -Rollback &lt;backup folder&gt;</pre></td></tr>
+<tr><td class="tool">pvp_batch.py</td><td class="what">Series of matches side by side, unattended, with a report.</td><td><pre>python pvp_batch.py Pairs=alb-main:mid-main</pre></td></tr>
+<tr><td class="tool">pvp_night.py</td><td class="what">A night of batches one after another, then the insight report.</td><td><pre>python pvp_night.py Varied=3 Plain=1</pre></td></tr>
+<tr><td class="tool">pvp_watch.py</td><td class="what">Starts matches on a running copy, to watch them in the game.</td><td><pre>python pvp_watch.py Pairs=alb-main:mid-main
+python pvp_watch.py stop</pre></td></tr>
+<tr><td class="tool">pvp_gate.py</td><td class="what">Plays a fixed set of matches and checks them against a baseline. Not used since tuning was parked.</td><td><pre>python pvp_gate.py &lt;folder&gt; --batch &lt;prefix&gt;</pre></td></tr>
+<tr><td class="tool">pvp_test_calls.py</td><td class="what">One match in which a bot makes a player&#x27;s calls, to see what the group does on them.</td><td><pre>python pvp_test_calls.py alb-main mid-main</pre></td></tr>
+<tr><td class="tool">pvp_request.py</td><td class="what">Sends one command to the 8v8 of a running server and prints the answer. Some commands act: the copy only.</td><td><pre>python pvp_request.py D:\OfflineDAoC-scrim\runtime ping</pre></td></tr>
+<tr class="section"><th colspan="3">Maps<span class="ok">safe while you play</span></th></tr>
+<tr><td class="tool">pvp_map_draw.py</td><td class="what">Draws a zone&#x27;s points, legs and starts, or where each team went, on the client&#x27;s own map.</td><td><pre>python pvp_map_draw.py &lt;client app folder&gt; maps.json &lt;zone&gt; out.png &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_map_points.py</td><td class="what">Finds points to walk between in a frontier zone. Asks a running server.</td><td><pre>python pvp_map_points.py &lt;game runtime&gt; &lt;region&gt; &lt;min x&gt; &lt;min y&gt; &lt;size&gt; &lt;start&gt;</pre></td></tr>
+<tr><td class="tool">pvp_map_pick.py</td><td class="what">Proposes a roam map for a zone: points, legs, where each realm comes in. Asks a running server.</td><td><pre>python pvp_map_pick.py &lt;game runtime&gt; &lt;zone id&gt; out.json</pre></td></tr>
+<tr><td class="tool">pvp_map_more.py</td><td class="what">More points and legs for a zone that has a map; --write puts them into the code.</td><td><pre>python pvp_map_more.py emain</pre></td></tr>
+<tr><td class="tool">pvp_leg_water.py</td><td class="what">Which legs of the maps run through water. Asks a running server.</td><td><pre>python pvp_leg_water.py --game D:\OfflineDAoC-scrim</pre></td></tr>
+<tr class="section"><th colspan="3">Realm abilities and settings<span class="ok">safe while you play</span></th></tr>
+<tr><td class="tool">pvp_ra_check.py</td><td class="what">Checks your realm ability lists against the server; changes nothing.</td><td><pre>python pvp_ra_check.py &lt;progressions.md&gt;</pre></td></tr>
+<tr><td class="tool">pvp_ra_orders.py</td><td class="what">Puts your lists into the code and writes the page that shows them.</td><td><pre>python pvp_ra_orders.py &lt;progressions.md&gt;</pre></td></tr>
+<tr><td class="tool">pvp_ra_menu.py</td><td class="what">Writes the page of what each class may train.</td><td><pre>python pvp_ra_menu.py ..\..\docs\PVP-8V8-REALM-ABILITY-MENU.md</pre></td></tr>
+<tr><td class="tool">pvp_weights_doc.py</td><td class="what">Writes the settings page from the code; checks a settings file as the server would read it.</td><td><pre>python pvp_weights_doc.py --file &quot;D:\OfflineDAoC\runtime\server\pvp-weights.json&quot;</pre></td></tr>
+<tr><td class="tool">pvp_tools_page.py</td><td class="what">Writes this page.</td><td><pre>python pvp_tools_page.py</pre></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+<script>
+const box = document.getElementById('find');
+box.addEventListener('input', () => {
+  const words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+  let section = null, shown = 0;
+  for (const row of document.querySelectorAll('tbody tr')) {
+    if (row.classList.contains('section')) { if (section) section.hidden = !shown; section = row; shown = 0; continue; }
+    const hit = words.every(word => row.textContent.toLowerCase().includes(word));
+    row.hidden = !hit; if (hit) shown++;
+  }
+  if (section) section.hidden = !shown;
+});
+</script>
+</body>
+</html>

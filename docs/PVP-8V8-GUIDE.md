@@ -502,6 +502,8 @@ Every fight and every roam is recorded beside the server (`runtime/server/logs/s
   above with every member as a dot, to play and scrub, and a view that follows one group.
   `--cut` writes each fight of exactly two groups as a match.
 - `python source/tools/pvp_replay.py`, `pvp_referee.py` and `pvp_analyze.py` read a match.
+- Every tool, the way from a recorded evening to an answer, and what each line of a recording
+  means: [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md).
 
 ## What the bots do since `v0.1.17`
 

@@ -41,8 +41,12 @@ word from the owner that any of the changes was seen to work.
   the three Theurgists have not been compared.
 - *A Cabalist that nuked nine times and never cast its debuff* (M13.85, known limits): cause not found.
 - *The group counts its player as a nuker* (M13.85): no test has a player in it.
-- *A call the group can reach* (M13.84): in the installed build since 2026-12-11 17:28, with unit tests. What it
-  changed in a fight has not been counted in any recording.
+- *A call the group can reach* (M13.84): in the installed build since 2026-12-11 17:28, with unit tests. Counted
+  once since, on 2026-12-12 with `pvp_reach.py`, in one fifteen-minute evening of bots on the scrim copy
+  (`20261212-110246-prime-4zones`): groups of mostly casters had their call in reach of half of them 87% of the
+  time (75 to 82% before the rule) and for 4% it was not while another awake enemy was (10 to 15%); groups of
+  mostly fighters 96% (84 to 90%) and under 1% (7 to 12%). One evening shows a direction. Not counted in an
+  evening the owner played.
 - *The companion that walked to the player's side in a fight* (M13.84): which state sent it there was not pinned;
   the walk itself is refused.
 - *Healers heal and raise during a rest before they sit* (M13.84): added by the assistant, not asked for. The owner
@@ -4491,7 +4495,7 @@ kept; a way for a dead player to tell the group "just die".
     fight, with no root, snare or disease on it: 17% of its speed, since a Sorcerer's root on it (1,666 s) ended
     32 seconds in. An enemy Armsman and an enemy Savage went the same way after a root of the owner's Animist,
     at 15 to 19%; the Armsman until it died. Three bots in 36 minutes there; none in five eight-minute evenings
-    of bots on the scrim copy (`stuck.py` of this session, not in the repository).
+    of bots on the scrim copy (`stuck.py` of this session; kept since 2026-12-12 as `source/tools/pvp_stuck.py`).
     - *What is known of the cause.* The share of its speed a root or snare leaves is kept on its owner under the
       root's spell (`MultiplicativePropertiesHybrid`), set when the effect starts and again at each of its ticks
       as it fades (`EffectService.TickPulsingEffect`), and taken off when the effect stops. An effect ends at
@@ -4787,9 +4791,12 @@ kept; a way for a dead player to tell the group "just die".
       minutes (4,556 on the call, 827 on another enemy, 4,933 on enemy pets), with the Cabalist and the Theurgist
       under 30 power for most of it and each caster nearsighted 220 to 270 seconds; 21,600 was done by the
       Theurgist's and the Cabalist's pets, 12,241 of it on enemies they had interrupt duty for.
-    - Before the change, over today's evenings of bots and the owner's (`reachall.py` of this session, not in the
-      repository): groups of mostly casters had their call in reach of half of them 75 to 82% of the time, and
+    - Before the change, over today's evenings of bots and the owner's (`reachall.py` of this session; kept since 2026-12-12 as
+      `source/tools/pvp_reach.py`): groups of mostly casters had their call in reach of half of them 75 to 82% of the time, and
       for 10 to 15% it was not while another awake enemy was; groups of mostly fighters 84 to 90% and 7 to 12%.
+    - After it, counted 2026-12-12 with the same script in one fifteen-minute evening of bots
+      (`20261212-110246-prime-4zones`, scrim copy, the build of `v0.1.25`): casters 87% and 4% (3,483 seconds with a
+      call), fighters 96% and under 1% (4,611). *One evening of bots; none the owner played.*
   - **A sleeping servant is woken** (written 2026-12-11 while the owner played; *built and on the scrim copy
     since that afternoon with M13.85, on the play install since 17:28. In six matches of bots with a Necromancer
     (`20261211-205540-test-alb-vs-mid-main-match-*`) its servant was put to sleep twelve times and twelve cures
