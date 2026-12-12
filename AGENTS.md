@@ -41,6 +41,13 @@ writes from the code: run it after changing `PvpWeights` or a class it holds, an
 note above every new setting, since the note is what the page shows. Every other settings file
 and table is in [docs/SETTINGS-FILES.md](docs/SETTINGS-FILES.md).
 
+Every 8v8 tool, and what each line of a recording holds, is in
+[docs/PVP-8V8-TOOLS.md](docs/PVP-8V8-TOOLS.md). A script written to count something in a
+recording belongs in `source/tools` with a header that says what it counts and how it is run,
+in that page, and in the list of `source/tools/pvp_tools_page.py` (run it: it writes the
+one-table page `docs/PVP-8V8-TOOLS.html`); a count quoted in the roadmap from a script that was not kept cannot be made
+again. `source/tools/pvp_lines.py` picks and counts the lines of a recording without a new script.
+
 How the owner wants 8v8 work done (said between 2026-11-16 and 2026-12-12; the roadmap has the
 words and the dates):
 

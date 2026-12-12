@@ -28,7 +28,9 @@ def rank(level):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    # The team's name after --team is not the fight asked for.
+    named = sys.argv.index("--team") + 1 if "--team" in sys.argv else -1
+    args = [a for i, a in enumerate(sys.argv) if i > 0 and i != named and not a.startswith("--")]
     if not args:
         print(__doc__)
         return 1

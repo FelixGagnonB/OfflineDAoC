@@ -7,6 +7,9 @@ the two settings pages were added.
 
 **What is unfinished** is one section: *What is open*, at the top of [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md).
 
+**To look into a recorded evening:** [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md), or its one-table
+version to open in a browser, [PVP-8V8-TOOLS.html](PVP-8V8-TOOLS.html).
+
 **If you read only three:** [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md) to play,
 [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) to build, install and undo by yourself, and
 [../AGENTS.md](../AGENTS.md) before you or an AI assistant change anything.
@@ -32,6 +35,7 @@ and installed on the owner's own game.
 | [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) | Running it without an assistant: where everything is, build, test, install, undo, what to keep a copy of, the settings you are likely to change, each installed version and its backup, the recordings. |
 | [PVP-8V8-SETTINGS.md](PVP-8V8-SETTINGS.md) | Every setting of `pvp-weights.json` (403), with its built-in value and what it does, and how the file is spelled and read. Written by `source/tools/pvp_weights_doc.py`; do not edit by hand. |
 | [pvp-weights-defaults.json](pvp-weights-defaults.json) | The same settings as one file, all at their built-in values, to copy a piece from. Written by the same tool. |
+| [PVP-8V8-TOOLS.md](PVP-8V8-TOOLS.md) | Every 8v8 tool and what it is for; how to get from a recorded evening to an answer, step by step; what each line of a recording means. |
 | [SETTINGS-FILES.md](SETTINGS-FILES.md) | Every file and database table that holds a setting of the running game, 8v8 or not: where it is, who reads and writes it, its keys and their values. |
 | [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) | The plan and the full record: every milestone (M0 to M13), what was built, when, from which of the owner's remarks, how it was tested. Its first section, *What is open*, lists everything unfinished. Very long; search it by `M13.76` or by a word. |
 | [PVP-8V8-PLAYBOOK.md](PVP-8V8-PLAYBOOK.md) | How the bots are meant to fight: how a fight is read, the group's orders, what each role leans toward. Soft rules, not a rulebook. |
