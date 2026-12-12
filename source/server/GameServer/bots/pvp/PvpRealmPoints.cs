@@ -43,6 +43,10 @@ namespace DOL.GS
         /// to try it on the scrim copy with.
         /// </summary>
         public bool SorcererCharms { get; set; }
+        /// <summary>
+        /// How many groups of each realm an evening that begins at login has (EveningAtLogin). Twelve since 2026-11-25,
+        /// eight before; PvpTeamPool.MostGroups (20) at the most: with 24 the server stalled for seconds at a time in a test.
+        /// </summary>
         public int EveningGroups { get; set; } = 12;
 
         /// <summary>
@@ -109,11 +113,17 @@ namespace DOL.GS
             secondsWithItsDead >= (someoneCanRaise ? real.RaisesItsDeadForSeconds : real.ReformsAfterSeconds);
 
         /// <summary>
-        /// Resting (the player's call, and a team of bots between two fights): a bot regains this
-        /// share of its health, power and endurance a second, where a companion of the other
-        /// game modes regains a tenth. At 5 an empty caster is full in twenty seconds.
+        /// Resting (the player's call, and a team of bots between two fights). At 0 a bot rests as a player
+        /// sits: the game's own health and power every three seconds (15 and 12 points at level 50, with what
+        /// its buffs and pieces add) and four points of endurance a second. Above 0 it regains that share of
+        /// all three a second instead, where a companion of the other game modes regains a tenth.
+        ///
+        /// It was 5 until 2026-12-11, an empty caster full in twenty seconds, and called "as a player sitting
+        /// does", which it was not: the owner, sitting, had 12 points every three seconds, a little under two
+        /// minutes for 442. "My mana regen is much slower than a bot, even when I sit down. Bots are all full and
+        /// ready to go before I am." Asked which pace: "Use #2: Bots rest at a sitting player's pace."
         /// </summary>
-        public int RestRegainsPercentPerSecond { get; set; } = 5;
+        public int RestRegainsPercentPerSecond { get; set; } = 0;
 
         /// <summary>
         /// A roam: after a fight a team of bots with a member below this share of its health or
@@ -121,7 +131,7 @@ namespace DOL.GS
         /// was, and met its next enemy with what it had left.
         /// </summary>
         public int TeamRestsBelowPercent { get; set; } = 60;
-        public int TeamRestsAtMostSeconds { get; set; } = 40;
+        public int TeamRestsAtMostSeconds { get; set; } = 150;
 
         /// <summary>
         /// Before it rests a team of bots walks off the road it is on, to one side, as far as the
@@ -162,7 +172,15 @@ namespace DOL.GS
         /// clean zone of that evening a group that adds came into two of its three fights.
         /// </summary>
         public bool CleanZonesHaveNoAdds { get; set; } = true;
+        /// <summary>
+        /// How many guilds of each realm are in the 8v8 zone at the most, and never more than a third of the realm's
+        /// (PvpRoam.EightZoneGroups): two until 2026-11-27, four until 2026-11-30, six since.
+        /// </summary>
         public int EightZoneGroups { get; set; } = 6;
+        /// <summary>
+        /// Where nobody adds: for how long after its fight a group that is not whole again is left alone by a group that
+        /// saw it fight or sees it at rest and chooses to let it rest (PvpRoam.WaitsForARestedGroup).
+        /// </summary>
         public int EightZoneRestSeconds { get; set; } = 120;
 
         /// <summary>Whether a team of bots rests now: a member is low, and nobody is near to fight.</summary>

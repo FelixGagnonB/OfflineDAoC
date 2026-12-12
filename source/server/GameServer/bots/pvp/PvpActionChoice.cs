@@ -50,6 +50,15 @@ namespace DOL.GS
         /// twelve bot fights that only such a debuff landed on, 67 were finished, as 82% of those nothing landed on).
         /// </summary>
         Slow,
+        /// <summary>
+        /// An instant debuff that takes constitution, on the kill target whatever its class (PvpPlanWeights): its hit points
+        /// go down with it. A point of constitution is a hundredth of a level's base hit points (GamePlayer.CalculateMaxHealth:
+        /// 2.8 for a caster of level 50, 4.4 for a fighter), and health over the new maximum is gone with the next blow
+        /// (GameLiving.Health): the Champion's 73 is about 200 on a caster and 320 on a fighter, and it cannot be healed
+        /// back for the minute it lasts. <see cref="Weaken"/> is for enemy fighters only and takes the highest spell, which
+        /// for a Sorcerer or a Spiritmaster is not the one with constitution.
+        /// </summary>
+        Sap,
     }
 
     /// <summary>One thing the caster could do now: this kind of spell on this enemy, and what is known about the enemy.</summary>
@@ -83,7 +92,11 @@ namespace DOL.GS
         bool Called = false,      // the player of the group has called for control on this enemy (/8v8 call control)
         bool Flees = false,       // the kill target of a fighter, moving and out of its reach: a snare lets the fighter catch it
         bool LeftToTheMezzer = false, // a damage over time: the group has a mezzer alive and this enemy is not known to be immune to a mez
-        bool LeftToTheController = false); // an area mez of a caster that is not its group's mezzer, while a mezzer of the group is able to cast
+        bool LeftToTheController = false, // a mez of a caster that is not its group's mezzer (or stands behind it), while a mezzer of the group is able to cast
+        bool UnderItsDebuff = false,  // damage: the target carries a resistance debuff of this nuke's kind of damage (PvpPlanWeights)
+        bool ServesTrain = false,     // a resistance debuff of the group's own kind of damage (PvpPlan.TrainType)
+        bool CountedOn = false,       // damage of a mezzer whose group counts on it (PvpPlan.CountsOnItsController)
+        bool Spare = false);          // damage of a second mezzer of its class, while the first is alive (PvpPlan.MainControllerOf)
 
     /// <summary>
     /// The numbers behind the choice. Every one is a weight added to an option's score, so none is
@@ -203,7 +216,7 @@ namespace DOL.GS
         /// (<see cref="PvpActionChoice.KindsOfAnyClass"/>): a resistance debuff, and the instant debuffs. A class without
         /// such a spell simply never has the option.
         /// </summary>
-        public Dictionary<string, int> AnyClass { get; set; } = new() { ["Debuff"] = 45, ["Weaken"] = 50, ["Slow"] = 50 };
+        public Dictionary<string, int> AnyClass { get; set; } = new() { ["Debuff"] = 45, ["Weaken"] = 50, ["Slow"] = 50, ["Sap"] = 50 };
         /// <summary>An instant debuff on the group's kill target, and on an enemy fighter that is on the group's healers and casters.</summary>
         public int InstantDebuffOnKillTarget { get; set; } = 20;
         public int InstantDebuffOnPursuer { get; set; } = 20;
@@ -569,6 +582,9 @@ namespace DOL.GS
         /// <summary>Where a Necromancer stands and what it asks of its servant (bots/pvp/PvpServant.cs).</summary>
         public PvpServantWeights Servant { get; set; } = new();
 
+        /// <summary>What a group does because of who is in it (bots/pvp/PvpPlan.cs).</summary>
+        public PvpPlanWeights Plan { get; set; } = new();
+
         /// <summary>
         /// The monsters of the zone an 8v8 session or roam is held in are taken out of the world
         /// when it starts, and once a minute while a roam runs (PvpArena.ClearMonsters). The
@@ -800,7 +816,7 @@ namespace DOL.GS
             PvpActionKind.Nearsight => !option.HasEffect && option.Archetype != PvpBuffArchetype.Melee,
             PvpActionKind.Disease => !option.HasEffect,
             // Not on an enemy that is asleep, immune or the one being killed; an area mez must catch somebody.
-            PvpActionKind.Mez => !option.HasEffect && !option.IsKill,
+            PvpActionKind.Mez => !option.HasEffect && !option.IsKill && !option.LeftToTheController,
             PvpActionKind.MezArea => option.Caught > 0 && !option.LeftToTheController,
             PvpActionKind.Stun => !option.HasEffect,
             PvpActionKind.CureMez => option.Mezzed,
@@ -817,6 +833,8 @@ namespace DOL.GS
                                     option.Archetype == PvpBuffArchetype.Melee && (option.IsKill || option.Pursuer || option.OnTrained),
             PvpActionKind.Slow => !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0 &&
                                   option.Archetype != PvpBuffArchetype.Melee,
+            // On the kill target and nobody else, from where the caster stands.
+            PvpActionKind.Sap => option.IsKill && !option.HasEffect && !option.Mezzed && option.Short == 0 && option.Wakes == 0,
             _ => true,
         };
 
@@ -847,6 +865,8 @@ namespace DOL.GS
                     break;
                 case PvpActionKind.Debuff:
                     score += option.IsKill ? weights.DebuffOnKillTarget : 0;
+                    // (From where it stands only, as every lift of the plan: none of them is a reason to walk after the kill target.)
+                    score += option.IsKill && option.ServesTrain && option.Short == 0 ? weights.Plan.DebuffOfTheGroupsOwn : 0;
                     break;
                 case PvpActionKind.Damage:
                     score += option.PetOnBackline ? weights.DamageOnPetOnBackline
@@ -856,6 +876,13 @@ namespace DOL.GS
                         : option.KillOutOfReach ? weights.DamageOffKillTargetOutOfReach
                         : weights.DamageOffKillTarget;
                     score += option.Rooted && !option.IsKill ? weights.DamageBreaksRoot : 0;
+                    // The group's plan (PvpPlanWeights): the kill target under its debuff, and a mezzer that is there for its damage.
+                    // Both from where it stands only: with them on a walk too, a Runemaster walked after its kill target in 56 of
+                    // 100 turns of an evening of bots (2026-12-11), past a nearsight it could have cast at once.
+                    score += option.IsKill && option.UnderItsDebuff && option.Short == 0 ? weights.Plan.DamageUnderItsDebuff : 0;
+                    score += option.IsKill && option.CountedOn && option.Short == 0 && option.PowerPercent >= weights.Plan.ControllerKeepsPowerPercent
+                        ? weights.Plan.ControllerDamageCountedOn : 0;
+                    score += option.Spare ? weights.Plan.SpareControllerDamage : 0;
                     score += option.PowerPercent < weights.LowPowerPercent && !(option.IsKill && weights.DamageOnKillTargetKeptOnLowPower) ? weights.DamageOnLowPower : 0;
                     break;
                 case PvpActionKind.Root:
@@ -895,9 +922,15 @@ namespace DOL.GS
                     score += option.Kind == PvpActionKind.Slow && soft ? weights.SlowOnCaster : 0;
                     score -= weights.InstantDebuffPerPowerSpent * (100 - option.PowerPercent);
                     break;
+                case PvpActionKind.Sap:
+                    score += weights.Plan.ConstitutionOnKillTarget;
+                    score -= weights.InstantDebuffPerPowerSpent * (100 - option.PowerPercent);
+                    break;
             }
             // What is left of its power is for the kill and for its mezzes (PvpWeights.SupportBelowPowerPercent).
-            if (option.Kind is PvpActionKind.Debuff or PvpActionKind.Disease or PvpActionKind.Amnesia && option.PowerPercent < weights.SupportBelowPowerPercent)
+            // (Not off a resistance debuff for the group's own kind of damage: PvpPlanWeights.DebuffKeptOnLowPower.)
+            if (option.Kind is PvpActionKind.Debuff or PvpActionKind.Disease or PvpActionKind.Amnesia && option.PowerPercent < weights.SupportBelowPowerPercent &&
+                !(option.Kind == PvpActionKind.Debuff && option.ServesTrain && weights.Plan.DebuffKeptOnLowPower))
                 score += weights.SupportOnLowPower;
             if (option.Kind is PvpActionKind.Mez or PvpActionKind.MezArea or PvpActionKind.Stun)
             {
@@ -915,7 +948,7 @@ namespace DOL.GS
             if (option.IsAssigned)
                 score += weights.OnAssignedTarget;
             // (Not an instant debuff of what a body has: it stops no cast. PvpActionKind.Slow.)
-            if (soft && !option.Interrupted && option.Kind is not (PvpActionKind.Weaken or PvpActionKind.Slow))
+            if (soft && !option.Interrupted && option.Kind is not (PvpActionKind.Weaken or PvpActionKind.Slow or PvpActionKind.Sap))
                 score += weights.TargetIsFree + (option.Casting ? weights.InterruptsACast : 0);
             // (Not when every enemy is asleep: then there is nobody else to hit, and the option is not marked. SleepCounts.)
             if (option.Mezzed && !option.IsKill)

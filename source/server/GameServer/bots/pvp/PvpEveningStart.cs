@@ -83,7 +83,8 @@ namespace DOL.GS
         /// away from the frontier, which ends an evening).
         /// </summary>
         /// <param name="asked">The player typed it: it begins whether or not evenings begin at login on this server.</param>
-        public static void BeginFor(GamePlayer player, bool asked = false)
+        /// <param name="eight">The zone the player named for the 8v8 zone of this evening (<c>/8v8 evening &lt;zone&gt;</c>); null: drawn from the pool.</param>
+        public static void BeginFor(GamePlayer player, bool asked = false, PvpRoamMap eight = null)
         {
             try
             {
@@ -113,7 +114,7 @@ namespace DOL.GS
                 PvpRoam.StartFor(player, Say, PvpCustomGroup.Resolve(player, kept.Lineup), zone ?? PvpRoam.Emain,
                     // (As many groups as the settings say: what was kept from the last evening was only ever that number,
                     // and held it fast when the setting was changed.)
-                    Math.Clamp(real.EveningGroups, 1, PvpTeamPool.MostGroups), stay: true);
+                    Math.Clamp(real.EveningGroups, 1, PvpTeamPool.MostGroups), stay: true, eightAsked: eight);
             }
             catch (Exception exception)
             {

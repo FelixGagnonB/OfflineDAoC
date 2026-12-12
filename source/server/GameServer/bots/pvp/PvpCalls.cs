@@ -228,6 +228,27 @@ namespace DOL.GS
         public static bool IsFullForRest(int health, bool hasPower, int power, int endurance, bool twists) =>
             health >= RestFullPercent && (twists || (!hasPower || power >= RestFullPercent) && endurance >= RestFullPercent);
 
+        /// <summary>
+        /// A rest waits for the group's player too. The owner, 2026-12-11: "Bots are all full and ready to go before I
+        /// am. The drive (with /8v8 drive on) says that everyone are rested and ready to move and move. Then it says
+        /// waiting for me. Happen enve when I only have 20% mana". A rest ended when the seven were full and never
+        /// looked at the player: a resting bot regains 5% of its power a second (PvpRealWeights.RestRegainsPercentPerSecond),
+        /// a player sitting 12 points every three seconds, which for 442 points is a little under two minutes.
+        ///
+        /// So the rest stands while the player is not full and sits. Sitting is how it says that it rests, as it would
+        /// in a group of players: it has the first seconds of a rest to sit down, and standing up ends its part of it.
+        /// Standing up to cast does not ("If I stand up to cast resist or my personnal buff (when I play a caster), it
+        /// breaks the rest routine right?"): a cast counts as sitting does, and it has the same seconds after its last
+        /// one to cast again or to sit down.
+        /// </summary>
+        public const int PlayerSitsDownWithinSeconds = 10;
+
+        public static bool PlayerHoldsARest(bool isFull, bool sitsOrCasts, double secondsSinceItLastDid) =>
+            !isFull && (sitsOrCasts || secondsSinceItLastDid < PlayerSitsDownWithinSeconds);
+
+        /// <summary>Said by a companion when its seven are full and the rest goes on for its player.</summary>
+        public const string RestsOnForThePlayer = "We are ready. Sit until you are; stand up when you want to go.";
+
         public static bool IsRestCall(string word) => (word ?? string.Empty).Trim().ToLowerInvariant() is "rest" or "sit" or "buff";
 
         public const string Resting = "Resting: buffs first, cures, then sitting down until everybody is full.";

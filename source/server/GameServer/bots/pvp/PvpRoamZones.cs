@@ -104,11 +104,14 @@ namespace DOL.GS
 
         // Forest Sauvage (region 1, zone 11): 14 points, 37 legs (one that crossed water with no dry way left out, 2026-11-30) of 9,899 to 22,136 units,
         // Albion in front of Caer Renaris, the three starts 43,943 apart at the least.
+        // (Hibernia's two roads in are one, to the north-east field, since 2026-12-11: the way the server finds from its start to
+        // the east field, 28,000 units south, ends 13,700 short of it. Ten Hibernian groups stood at that end in six evenings,
+        // for up to 515 seconds; of those sent to the north-east field, eleven of eleven reached it. PvpRoam.FindsNoWay.)
         public static readonly PvpRoamMap ForestSauvage = Zone("sauvage", "Forest Sauvage", "Sauvage", 1, 11,
             [(577016, 443560, "west field"), (584016, 464560, "south-west field"), (591016, 429560, "Renaris"), (598016, 450560, "middle"), (612016, 436560, "north-east field"), (612016, 464560, "south-east field"), (626016, 450560, "east field"), (591016, 443560, "outer middle"), (591016, 457560, "second middle"), (605016, 443560, "third middle"), (605016, 457560, "fourth middle"), (612016, 450560, "inner east field"), (584016, 450560, "inner west field"), (598016, 464560, "south field")],
             [(0, 7), (0, 12), (1, 0), (1, 7), (1, 8), (1, 10), (1, 12), (1, 13), (2, 0), (2, 7), (2, 9), (2, 12), (3, 0), (3, 2), (3, 7), (3, 8), (3, 9), (3, 12), (3, 13), (4, 7), (4, 9), (5, 6), (5, 8), (5, 10), (5, 11), (5, 13), (6, 10), (6, 11), (7, 8), (7, 9), (7, 12), (7, 13), (8, 12), (8, 13), (9, 12), (10, 11), (10, 13)],
             1,
-            [(eRealm.Albion, 582677, 429821, true, 2, 0), (eRealm.Hibernia, 626016, 422560, false, 4, 6), (eRealm.Midgard, 626016, 471560, false, 5, 6)]);
+            [(eRealm.Albion, 582677, 429821, true, 2, 0), (eRealm.Hibernia, 626016, 422560, false, 4, 4), (eRealm.Midgard, 626016, 471560, false, 5, 6)]);
 
         // Snowdonia (region 1, zone 12): 14 points, 34 legs of 9,899 to 25,239 units,
         // Albion in front of Caer Hurbury, the three starts 43,140 apart at the least.

@@ -174,5 +174,31 @@ namespace DOL.UnitTests
             Assert.That(PvpFormation.DriverWaits(380, true), Is.False);
             Assert.That(PvpFormation.DriverWaits(0, false), Is.False, "nobody else alive");
         }
+        [Test]
+        public void ThePlacesAreSetAheadOfAPlayerThatMoves()
+        {
+            // 490 units in the last second, as the owner ran at an enemy group (2026-12-10): two seconds ahead of it.
+            Assert.That(PvpFormation.LeadOf(490, 0, 1), Is.EqualTo((980f, 0f)));
+            (float x, float y) = PvpFormation.LeadOf(-300, 400, 2);
+            Assert.That((x, y), Is.EqualTo((-300f, 400f)), "250 units a second for two seconds, the way it goes");
+            Assert.That(PvpFormation.LeadOf(0, 0, 1), Is.EqualTo((0f, 0f)), "a player that stands has its places where it is");
+            Assert.That(PvpFormation.LeadOf(30, 20, 1), Is.EqualTo((0f, 0f)), "a step is not a run");
+            Assert.That(PvpFormation.LeadOf(20_000, 0, 1), Is.EqualTo((0f, 0f)), "a port");
+            Assert.That(PvpFormation.LeadOf(490, 0, 30), Is.EqualTo((0f, 0f)), "not looked at for a while: a companion drove");
+            Assert.That(PvpFormation.LeadOf(490, 0, 0), Is.EqualTo((0f, 0f)));
+        }
+
+        [Test]
+        public void ACompanionKeepsUpWithAPlayerThatMoves()
+        {
+            // In its place, the place is two seconds of the player's running ahead: it goes at the player's speed.
+            Assert.That(PvpFormation.PaceToAPlace(980, true, 490), Is.EqualTo((short)490));
+            // Ahead of its place it slows, behind it runs, at its own top speed at most.
+            Assert.That(PvpFormation.PaceToAPlace(600, true, 490), Is.EqualTo((short)300));
+            Assert.That(PvpFormation.PaceToAPlace(3_000, true, 490), Is.EqualTo((short)490));
+            // To a place that stands still it runs.
+            Assert.That(PvpFormation.PaceToAPlace(200, false, 490), Is.EqualTo((short)490));
+            Assert.That(PvpFormation.PaceToAPlace(1, true, 0), Is.GreaterThan((short)0), "a rooted companion: no order to stand");
+        }
     }
 }

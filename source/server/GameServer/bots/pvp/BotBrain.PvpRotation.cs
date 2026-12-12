@@ -119,6 +119,13 @@ namespace DOL.AI.Brain
                 _pvpRestLocked = false;
                 return true;
             }
+            // And heals, and raises: resting as a player sits (GameBot.RestsAsAPlayerSits) health comes back at fifteen
+            // points every three seconds, so the hurt are healed first and the group then sits for its power.
+            if (CheckHeals())
+            {
+                _pvpRestLocked = false;
+                return true;
+            }
             // It sits down with the others: while it is still on its way to the group's place it does not sit (the group
             // is walked in by PvpTeam.GatherAt).
             if (PvpSquad.WalksInToRest(BotBody))
@@ -689,6 +696,8 @@ namespace DOL.AI.Brain
             PvpActionKind.Weaken => IsPvpInstantDebuff(spell) && spell.SpellType is eSpellType.StrengthDebuff or eSpellType.ConstitutionDebuff or
                 eSpellType.StrengthConstitutionDebuff or eSpellType.WeaponSkillConstitutionDebuff or eSpellType.CombatSpeedDebuff or eSpellType.MeleeDamageDebuff,
             PvpActionKind.Slow => IsPvpInstantDebuff(spell) && spell.SpellType is eSpellType.DexterityDebuff or eSpellType.DexterityQuicknessDebuff,
+            PvpActionKind.Sap => IsPvpInstantDebuff(spell) && spell.SpellType is eSpellType.ConstitutionDebuff or
+                eSpellType.StrengthConstitutionDebuff or eSpellType.WeaponSkillConstitutionDebuff,
             _ => false,
         };
 
@@ -700,6 +709,11 @@ namespace DOL.AI.Brain
             3 => living.effectListComponent.ContainsEffectForEffectType(eEffect.DexterityDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.DexQuiDebuff),
             _ => false,
         };
+
+        /// <summary>True for an enemy whose constitution is debuffed.</summary>
+        private static bool PvpHasConstitutionDebuff(GameLiving living) =>
+            living.effectListComponent.ContainsEffectForEffectType(eEffect.ConstitutionDebuff) ||
+            living.effectListComponent.ContainsEffectForEffectType(eEffect.StrConDebuff) || living.effectListComponent.ContainsEffectForEffectType(eEffect.WsConDebuff);
 
         private static bool IsPvpInstantDebuff(Spell spell) => spell is { CastTime: 0, Target: eSpellTarget.ENEMY, IsPulsing: false } && spell.Range > 0;
 
@@ -726,6 +740,87 @@ namespace DOL.AI.Brain
                     .Select(spell => (eDamageType?)PvpCarried(spell).DamageType).FirstOrDefault();
             return _pvpNukeType;
         }
+
+        private IReadOnlyList<eDamageType> _pvpNukeTypes = [];
+        private IReadOnlyList<eDamageType> _pvpDebuffTypes = [];
+        private long _pvpPlanSpellsUntil;
+
+        /// <summary>
+        /// The kinds of damage this 8v8 caster nukes with, best first (PvpPlan.NukeTypes), whatever it leans to: a Mind
+        /// Sorcerer's lifedrain counts, though it seldom casts it. None for a bot that is no caster or whose class has no
+        /// damage among what it chooses from. Asked by its group for its plan (PvpSquad.TrainType).
+        /// </summary>
+        public IReadOnlyList<eDamageType> PvpNukeTypes()
+        {
+            RefreshPvpPlanSpells();
+            return _pvpNukeTypes;
+        }
+
+        /// <summary>
+        /// The kinds of damage a player of the group nukes with, by the spells of its own lines (PvpPlan.NukeTypes); none
+        /// for a player that is no caster or whose class does not kill with spells. The group counts its player among its
+        /// nukers (PvpSquad.TrainType) since 2026-12-11: until then it counted its bots only, and with the owner as the
+        /// Body Sorcerer of a group built on body damage the Cabalist's debuff hung on the one Mind Sorcerer.
+        /// </summary>
+        public static IReadOnlyList<eDamageType> PvpNukeTypesOf(GamePlayer player, PvpWeights weights)
+        {
+            if (player == null || PvpMember.ArchetypeOf(player) != PvpBuffArchetype.Caster ||
+                !PvpActionChoice.KindsFor(PvpMember.ClassOf(player), weights).Contains(PvpActionKind.Damage))
+                return [];
+            return PvpPlan.NukeTypes(player.GetAllUsableListSpells().SelectMany(entry => entry.Item2.OfType<Spell>())
+                    .Where(spell => spell.CastTime > 0 && spell.Level <= player.Level && IsPvpSpellOfKind(spell, PvpActionKind.Damage))
+                    .Select(spell => (PvpCarried(spell).DamageType, PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime))),
+                weights.Plan.NukeCountsWithin);
+        }
+
+        /// <summary>The kinds of damage this 8v8 bot can lower the resistance to.</summary>
+        public IReadOnlyList<eDamageType> PvpDebuffTypes()
+        {
+            RefreshPvpPlanSpells();
+            return _pvpDebuffTypes;
+        }
+
+        private void RefreshPvpPlanSpells()
+        {
+            long now = GameLoop.GameLoopTime;
+            if (now < _pvpPlanSpellsUntil)
+                return;
+            _pvpPlanSpellsUntil = now + 10_000;
+            (_pvpNukeTypes, _pvpDebuffTypes) = ([], []);
+            if (BotBody is not { IsPvpBot: true, PvpBuild: { } build })
+                return;
+            PvpWeights weights = PvpWeights.Of(BotBody);
+            _pvpDebuffTypes = (Body.Spells ?? []).Where(spell => spell != null && spell.Level <= Body.Level && IsPvpSpellOfKind(spell, PvpActionKind.Debuff))
+                .Select(spell => PvpCarried(spell).DamageType).Distinct().ToList();
+            if (PvpMember.ArchetypeOf(BotBody) == PvpBuffArchetype.Caster &&
+                PvpActionChoice.KindsFor(build.Class, weights, build.Id).Contains(PvpActionKind.Damage))
+                _pvpNukeTypes = PvpPlan.NukeTypes((Body.HarmfulSpells ?? [])
+                    .Where(spell => spell != null && spell.CastTime > 0 && spell.Level <= Body.Level && IsPvpSpellOfKind(spell, PvpActionKind.Damage))
+                    .Select(spell => (PvpCarried(spell).DamageType, PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime))),
+                    weights.Plan.NukeCountsWithin);
+        }
+
+        /// <summary>True for an enemy that carries a resistance debuff of this kind of damage.</summary>
+        private static bool PvpHasResistDebuffOf(GameLiving living, eDamageType type) =>
+            PvpPlan.DebuffEffectOf(type) is { } effect && living.effectListComponent.ContainsEffectForEffectType(effect);
+
+        /// <summary>
+        /// How many of this bot's group, itself included, nuke with this kind of damage and could nuke this enemy now:
+        /// alive, able to cast (PvpPlan.NukerIsReady) and within a nuke's reach of it. A debuff nobody follows is two
+        /// seconds spent on eight that nobody uses.
+        /// </summary>
+        private int PvpNukersReadyFor(GameLiving enemy, eDamageType type, PvpPlanWeights plan) =>
+            (Body.Group?.GetMembersInTheGroup() ?? [Body]).OfType<GameBot>().Count(member =>
+                member.Brain is BotBrain brain && brain.PvpNukeTypes().Contains(type) &&
+                PvpPlan.NukerIsReady(member.IsAlive, member.IsMezzed, member.IsStunned, member.IsSilenced,
+                    member.GetDistanceTo(enemy), member.ManaPercent, plan)) +
+            // (And its player, when it nukes with that kind: PvpSquad.PlayersReadyFor.)
+            (PvpSquad?.PlayersReadyFor(enemy, type, plan) ?? 0);
+
+        /// <summary>True while another member of this bot's group is casting a resistance debuff of this kind at this enemy.</summary>
+        private bool PvpDebuffOnItsWay(GameLiving enemy, eDamageType type) => Body.Group?.GetMembersInTheGroup().Any(member => member != Body && member.IsAlive &&
+            member.IsCasting && member.CurrentSpellHandler is { Spell: { } coming } debuff && debuff.Target == enemy &&
+            IsPvpResistDebuff(coming) && coming.DamageType == type) == true;
 
         /// <summary>A damage over time on one enemy that needs no cast: a fighter's instant damage (the Valewalker's).</summary>
         private static bool IsPvpInstantDamageOverTime(Spell spell) =>
@@ -1093,6 +1188,17 @@ namespace DOL.AI.Brain
                          .Select(member => (member.Brain as BotBrain)?.PvpNukeType()).Where(type => type != null)
                          .GroupBy(type => type.Value).Where(group => PvpActionChoice.DebuffServes(false, group.Count())).Select(group => group.Key))
                 ownDamage.Add(type);
+            // The group's plan (PvpPlan): its own kind of damage, which its debuffers lower the resistance to and its
+            // nukers take; and a second mezzer of this bot's class, which is there for its damage while the first lives.
+            PvpPlanWeights plan = weights.Plan;
+            bool planOn = plan.Enabled && PvpSquad != null;
+            eDamageType? train = planOn ? PvpSquad.TrainType : null;
+            if (train != null)
+                ownDamage.Add(train.Value);
+            GameBot mainController = planOn ? PvpSquad.MainControllerOf(BotBody) : null;
+            bool spare = mainController != null;
+            bool spareLeaves = spare && PvpActionChoice.ControllerCanCast(mainController.IsMezzed, mainController.IsStunned, mainController.IsSilenced, mainController.IsBeingInterrupted);
+            GameLiving planKill = planOn && PvpKillTarget is { IsAlive: true } itsKill ? itsKill : null;
             var spells = new Dictionary<PvpActionKind, Spell>();
             var instants = new Dictionary<PvpActionKind, Spell>();
             // Quickcast is up: a spell with a cast time goes through the blows, and costs twice its power.
@@ -1106,13 +1212,16 @@ namespace DOL.AI.Brain
             List<PvpActionKind> ofTheClass = PvpActionChoice.KindsFor(characterClass, weights, buildId).ToList();
             foreach (PvpActionKind kind in ofTheClass.Concat(PvpActionChoice.KindsOfAnyClass(weights).Where(kind => !ofTheClass.Contains(kind))))
             {
+                // (A part of the group's plan, and off with it.)
+                if (kind == PvpActionKind.Sap && !planOn)
+                    continue;
                 // The fight is won: nobody puts the last of them to sleep (PvpPositionWeights.MopsUp).
                 if (PvpSquad?.MopsUp == true && PvpPositionWeights.NotInAMopUp(kind))
                     continue;
                 List<Spell> ofKind = known.Where(spell => (IsPvpSpellOfKind(spell, kind) ||
                                                            fighter && kind == PvpActionKind.Damage && IsPvpInstantDamageOverTime(spell)) &&
                         spell.Level <= Body.Level &&
-                        (kind is not (PvpActionKind.Weaken or PvpActionKind.Slow) || PvpActionChoice.InstantDebuffIsKept(spell.Level, Body.Level)) &&
+                        (kind is not (PvpActionKind.Weaken or PvpActionKind.Slow or PvpActionKind.Sap) || PvpActionChoice.InstantDebuffIsKept(spell.Level, Body.Level)) &&
                         (kind != PvpActionKind.Debuff || ownDamage.Contains(PvpCarried(spell).DamageType)))
                     .OrderByDescending(spell => spell.Level).ToList();
                 // A kind every class is asked for, and this bot has no such spell: nothing to say of it.
@@ -1125,7 +1234,11 @@ namespace DOL.AI.Brain
                     // (With Quickcast up, only what it is for: PvpQuickCastWeights.SpentOn.)
                     .Where(spell => spell.CastTime > 0 && Ready(spell) &&
                                     (quickUp ? PvpQuickCast.SpentOn(spell.SpellType, spell.CastTime, weights.QuickCast) : spell.Uninterruptible || !Body.IsBeingInterrupted))
-                    .OrderByDescending(spell => kind == PvpActionKind.Damage ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime)
+                    // (And one of the kind its kill target carries a resistance debuff of counts for more: PvpPlanWeights.NukeUnderItsDebuff.)
+                    .OrderByDescending(spell => kind == PvpActionKind.Damage
+                        ? PvpActionChoice.DamagePerCastSecond(PvpCarried(spell).Damage, spell.CastTime) *
+                          (planKill != null && (PvpHasResistDebuffOf(planKill, PvpCarried(spell).DamageType) ||
+                                                PvpDebuffOnItsWay(planKill, PvpCarried(spell).DamageType)) ? plan.NukeUnderItsDebuff : 1)
                         : kind == PvpActionKind.DamageOverTime ? spell.Damage : 0)
                     .FirstOrDefault();
                 // (In a fight its group has lost it keeps its instants: GameBot.PvpKeepsInstant.)
@@ -1145,6 +1258,9 @@ namespace DOL.AI.Brain
             bool leftToTheController = (spells.ContainsKey(PvpActionKind.MezArea) || instants.ContainsKey(PvpActionKind.MezArea)) &&
                                        !PvpActionChoice.IsController(characterClass, weights) && PvpAControllerCanCast(weights);
             GameLiving kill = PvpKillTarget is { IsAlive: true } called ? called : null;
+            // A mezzer whose group counts on its damage too (PvpPlan.CountsOnItsController); not the second one, which has its own leaning.
+            bool countedOn = planOn && !spare && PvpActionChoice.IsController(characterClass, weights) &&
+                             PvpPlan.CountsOnItsController(PvpSquad.Style, train != null && PvpNukeTypes().Contains(train.Value));
             var nav = PathfindingProvider.Instance;
             var here = new Vector3(Body.X, Body.Y, Body.Z);
             int tooFar = 0, offLimitsCount = 0;
@@ -1153,8 +1269,10 @@ namespace DOL.AI.Brain
             // Whom each area mez would put to sleep, by option (kind and primary target).
             var caughtBy = new Dictionary<(PvpActionKind, int, bool), List<GameLiving>>();
             // Enemies first, then the mezzed members of this bot's own group (for cure mez); an option's target is an index here.
+            // (Of a Necromancer that is a shade, its servant: that is what sleeps. PvpShade.)
             List<GameLiving> friends = Body.Group?.GetMembersInTheGroup()
-                .Where(member => member != Body && member.IsAlive && PvpNotice.SeesAsleep(Body, member)).ToList() ?? [];
+                .Where(member => member != Body && member.IsAlive).Select(PvpShade.Body)
+                .Where(sleeper => sleeper.IsAlive && PvpNotice.SeesAsleep(Body, sleeper)).ToList() ?? [];
             List<GameLiving> targets = enemies.Cast<GameLiving>().Concat(friends).ToList();
             foreach ((PvpActionKind kind, Spell spell, bool instant) in spells.Select(pair => (pair.Key, pair.Value, false))
                          .Concat(instants.Select(pair => (pair.Key, pair.Value, true))))
@@ -1179,6 +1297,7 @@ namespace DOL.AI.Brain
                         {
                             GamePlayer { CharacterClass: { } playerClass } => playerClass.ID,
                             IGamePlayer { CharacterClass: { } botClass } => botClass.ID,
+                            NecromancerPet => (int)PvpMember.ClassOf(member),
                             _ => 0,
                         };
                         options.Add(new PvpOption(kind, enemies.Count + friend, classId == 0 ? PvpBuffPlan.ArchetypeOf((eCharacterClass)classId) : PvpMember.ArchetypeOf(member), false, false,
@@ -1250,6 +1369,9 @@ namespace DOL.AI.Brain
                         PvpActionKind.Pet => false,
                         // One of a sort on an enemy, whoever cast it (PvpActionChoice.InstantDebuffSort).
                         PvpActionKind.Weaken or PvpActionKind.Slow => PvpHasInstantDebuffOfSort(enemy, PvpActionChoice.InstantDebuffSort(spell.SpellType)),
+                        PvpActionKind.Sap => PvpHasConstitutionDebuff(enemy),
+                        // One debuffer at a time: a resistance debuff of this kind that a groupmate is casting at it will be on it.
+                        PvpActionKind.Debuff when planOn && PvpDebuffOnItsWay(enemy, PvpCarried(spell).DamageType) => true,
                         // A bomber: what it carries, or one of the same kind that is still on its way to this enemy. Its
                         // root arrives seconds after the cast, so one that would meet an immunity is not sent to interrupt.
                         _ when PvpCarried(spell) is { } carried && carried != spell =>
@@ -1282,7 +1404,7 @@ namespace DOL.AI.Brain
                         wakes = inside.Count(other => other.IsMezzed && other != kill);
                     }
                     // An instant debuff that bursts around its target wakes a sleeper it is resisted by.
-                    if (kind is PvpActionKind.Weaken or PvpActionKind.Slow && spell.Radius > 0)
+                    if (kind is PvpActionKind.Weaken or PvpActionKind.Slow or PvpActionKind.Sap && spell.Radius > 0)
                         wakes = enemies.Count(other => other != enemy && other.IsMezzed && other.IsWithinRadius(enemy, spell.Radius));
                     // A pet that is cast (the Theurgist's) does not count a player's called assist as the kill target either.
                     options.Add(new PvpOption(kind, id, PvpMember.ArchetypeOf(enemy),
@@ -1298,7 +1420,16 @@ namespace DOL.AI.Brain
                         Flees: kind == PvpActionKind.Root && PvpActionChoice.FleesFrom(fighter, enemy == kill, enemy.IsMoving, distance, weaponReach,
                             enemy.effectListComponent.ContainsEffectForEffectType(eEffect.MovementSpeedDebuff)),
                         LeftToTheMezzer: kind == PvpActionKind.DamageOverTime && groupHasAMezzer && !PvpNotice.ThinksImmune(Body, enemy, eEffect.MezImmunity),
-                        LeftToTheController: kind == PvpActionKind.MezArea && leftToTheController));
+                        LeftToTheController: kind == PvpActionKind.MezArea && leftToTheController || mez && spareLeaves,
+                        // (Under it, or about to be: a nuke begun while a groupmate casts the debuff lands after it does.)
+                        UnderItsDebuff: planOn && kind == PvpActionKind.Damage && enemy == kill && spell.CastTime > 0 &&
+                                        (PvpHasResistDebuffOf(enemy, PvpCarried(spell).DamageType) || PvpDebuffOnItsWay(enemy, PvpCarried(spell).DamageType)),
+                        // (And only while the nukers it is for are there to use it: PvpPlanWeights.DebuffNeedsNukers.)
+                        ServesTrain: kind == PvpActionKind.Debuff && train != null && PvpCarried(spell).DamageType == train &&
+                                     PvpPlan.DebuffIsWorthTheGroup(PvpCarried(spell).Value, plan) &&
+                                     PvpNukersReadyFor(enemy, train.Value, plan) >= plan.DebuffNeedsNukers,
+                        CountedOn: countedOn && kind == PvpActionKind.Damage,
+                        Spare: spare && kind == PvpActionKind.Damage));
                 }
             }
             // Enemy pets in melee on this group's healers and casters, after the enemies and the friends: a target for
@@ -1668,7 +1799,8 @@ namespace DOL.AI.Brain
                 return false;
             GameNPC pet = Body.GetNPCsInRadius((ushort)(Body.MeleeAttackRange + 100))
                 .Where(npc => npc.IsAlive && !npc.IsMezzed && npc.TargetObject == Body && npc.Brain is IControlledBrain owned &&
-                              owned.GetLivingOwner() is { } owner && PvpEnemies.Contains(owner))
+                              // (A Necromancer's servant is one of the enemies itself: PvpShade.)
+                              owned.GetLivingOwner() is { } owner && (PvpEnemies.Contains(owner) || PvpEnemies.Contains(npc)))
                 .OrderBy(npc => npc.HealthPercent).FirstOrDefault();
             if (pet == null)
                 return false;

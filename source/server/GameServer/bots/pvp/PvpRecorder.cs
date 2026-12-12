@@ -449,6 +449,10 @@ namespace DOL.GS
             bool sparse = quiet != null && _snapshots++ % 5 != 0;
             foreach ((GameLiving bot, string team) in teams)
             {
+                // A slow that nothing holds any more is taken off (PvpStaleSlow), here because this is where every bot
+                // and player of an evening is gone over once a second.
+                foreach ((int spellId, double share) in PvpStaleSlow.Sweep(bot))
+                    Line(new { k = "stale", t = Now, n = bot.Name, team, spell = SkillBase.GetSpellByID(spellId)?.Name, id = spellId, share });
                 if (sparse && quiet(team))
                     continue;
                 // A player in the match has every row a bot has; what a brain decides (aim, ward, duty, state) stays empty.
@@ -483,6 +487,8 @@ namespace DOL.GS
                     petGap = bot.ControlledBrain?.Body is { } itsPet ? (int?)bot.GetDistanceTo(itsPet) : null,
                     petSpeed = bot.ControlledBrain?.Body?.MaxSpeed,
                     petHp = bot.ControlledBrain?.Body?.HealthPercent,
+                    // (A Necromancer's servant asleep or stunned is its Necromancer doing nothing: PvpShade.)
+                    petMez = bot.ControlledBrain?.Body?.IsMezzed, petStun = bot.ControlledBrain?.Body?.IsStunned,
                 });
             }
             // What each group has decided, so any second of the fight can be read on its own.
@@ -502,6 +508,8 @@ namespace DOL.GS
                         stands = squad.KiteStands, prey = squad.Prey?.Name,
                         // Its fight is lost, as it weighs who is left on each side (bots/pvp/PvpLost.cs).
                         lost = squad.Lost,
+                        // What it is built around, and its own kind of damage (bots/pvp/PvpPlan.cs).
+                        style = squad.Style?.ToString(), train = squad.TrainType?.ToString(),
                     });
             }
             Drain();

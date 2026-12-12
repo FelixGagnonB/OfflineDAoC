@@ -255,5 +255,26 @@ namespace DOL.UnitTests
             Assert.That(made.Single(team => team.Id == "alb-d").Kind, Is.EqualTo(nameof(PvpTeamKind.Clingy)));
             Assert.That(PvpTeamPool.WithHunters(tonight, 1).Count(team => team.Kind == nameof(PvpTeamKind.Hunter)), Is.EqualTo(2), "one of each realm");
         }
+        [Test]
+        public void AGroupThatStoodBunchedIsOpenedAsItFallsBack()
+        {
+            // Six that rested within 120 units of their place: each ends 400 from its neighbours, within the radius.
+            var bunched = new List<Vector2> { new(20, 10), new(-30, 40), new(60, -20), new(-50, -60), new(100, 30), new(0, 110) };
+            List<Vector2> opened = PvpKite.Apart(bunched, 400, 600);
+            Assert.That(opened, Has.Count.EqualTo(6));
+            for (int one = 0; one < opened.Count; one++)
+            {
+                Assert.That(opened[one].Length(), Is.LessThanOrEqualTo(600.5f));
+                for (int other = one + 1; other < opened.Count; other++)
+                    Assert.That(Vector2.Distance(opened[one], opened[other]), Is.GreaterThanOrEqualTo(399f));
+            }
+            // Members that already stood apart keep the places they had; so do all of them with the rule off.
+            var apart = new List<Vector2> { new(0, 500), new(450, -100), new(-450, -100) };
+            Assert.That(PvpKite.Apart(apart, 400, 600), Is.EqualTo(apart));
+            Assert.That(PvpKite.Apart(bunched, 0, 600), Is.EqualTo(bunched));
+            // Eight do not fit 400 apart inside 600: they are set on the radius, as far apart as it lets them be.
+            List<Vector2> eight = PvpKite.Apart(Enumerable.Range(0, 8).Select(index => new Vector2(index * 10, 0)).ToList(), 600, 600);
+            Assert.That(eight.All(place => Math.Abs(place.Length() - 600) < 1), Is.True);
+        }
     }
 }

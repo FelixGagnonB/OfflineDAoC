@@ -544,7 +544,7 @@ namespace DOL.UnitTests
             // One from a line it has barely trained is not on its bar.
             Assert.That(PvpActionChoice.InstantDebuffIsKept(spellLevel: 7, casterLevel: 50), Is.False);
             Assert.That(PvpActionChoice.InstantDebuffIsKept(28, 50), Is.True);
-            Assert.That(PvpActionChoice.KindsOfAnyClass(weights), Is.EquivalentTo(new[] { PvpActionKind.Debuff, PvpActionKind.Weaken, PvpActionKind.Slow }));
+            Assert.That(PvpActionChoice.KindsOfAnyClass(weights), Is.EquivalentTo(new[] { PvpActionKind.Debuff, PvpActionKind.Weaken, PvpActionKind.Slow, PvpActionKind.Sap }));
             // The nuke on the kill target still goes first: the instant is cast during it.
             var nuke = new PvpOption(PvpActionKind.Damage, 0, PvpBuffArchetype.Melee, true, false, 100, false, false, false, false, 100);
             Assert.That(PvpActionChoice.Rank(eCharacterClass.Wizard, [Weaken(PvpBuffArchetype.Melee, kill: true), nuke], weights)[0].Option.Kind, Is.EqualTo(PvpActionKind.Damage));

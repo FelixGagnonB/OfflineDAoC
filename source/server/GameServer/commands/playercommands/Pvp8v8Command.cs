@@ -124,12 +124,26 @@ namespace DOL.GS.Commands
             "/8v8 calls <on|off>  your companions' calls in group chat",
             "/8v8 lead <on|off>   your companions fall back as one by themselves when the group has too many on it",
             "/8v8 evening         begins your evening when none is running (it begins by itself when you log in; it ends when you leave the frontier)",
+            "/8v8 evening <zone>  ends your evening and begins a new one with that zone as its 8v8 zone (the evenings that begin by themselves keep changing it)",
             "/8v8 who             each zone of the evening: how many groups every realm has in it, and of what kinds",
             "/8v8 go <zone>       your group ports to your realm's start in another zone of the evening",
             "/8v8 rivals          the enemy guilds you have wiped or been wiped by, and how often",
             "/8v8 ranks           the realm ranks of your companions",
             "/8v8 corpse <player|body|fall|ghost|off>   how a dead 8v8 bot is shown",
         ];
+
+        /// <summary>
+        /// Why "/8v8 evening &lt;zone&gt;" does not begin an evening with that zone as its 8v8 zone; null when it does.
+        /// The owner, 2026-12-11, of the 8v8 zone that changes from evening to evening: "I like the rotating zones, i
+        /// want to keep that feature but it would be nice to hav ea command to also change the evening when I want to
+        /// play a specific zone". Until then the only way to another zone was to log out and in until it was drawn
+        /// (/8v8 prime and /8v8 stop are for the scrim server). The evenings that begin by themselves draw as before.
+        /// </summary>
+        public static string EveningZoneProblem(bool isAnEightZone, System.Collections.Generic.IReadOnlyList<string> pool, bool anothersRuns, bool inAFight) =>
+            !isAnEightZone ? "The 8v8 zone is one of: " + string.Join(", ", pool) + ". /8v8 evening <zone> begins a new evening with that one."
+            : anothersRuns ? "A fight or an evening is running on this server already."
+            : inAFight ? "Not out of a fight: when it is over."
+            : null;
 
         /// <summary>Whether a word of the command is one a player may not use here.</summary>
         public static bool IsKeptFromAPlayer(string word, bool testServer, bool gameMaster) =>
@@ -286,6 +300,26 @@ namespace DOL.GS.Commands
                     return;
 
                 case "evening":
+                    // "/8v8 evening <zone>": a new evening with that zone as its 8v8 zone; the one that runs is ended for it.
+                    if (args.Length > 2)
+                    {
+                        bool ownRuns = PvpRoam.Leads(player);
+                        System.Collections.Generic.List<PvpRoamMap> eightPool = PvpRoam.EightZonePool(PvpWeights.Current.Real.EightZone).Where(PvpRoam.CanBeWalked).ToList();
+                        PvpRoamMap eightWanted = PvpRoam.MapFor(args[2]);
+                        if (EveningZoneProblem(eightWanted != null && eightPool.Contains(eightWanted), eightPool.Select(zone => zone.Id).ToList(),
+                                PvpScrim.Running && !ownRuns, ownRuns && PvpRoam.InAFight(player)) is { } eveningProblem)
+                        {
+                            Say(eveningProblem);
+                            return;
+                        }
+                        if (ownRuns)
+                        {
+                            PvpScrim.Stop();
+                            Say($"Your evening is ended; a new one begins with {eightWanted.Name} as its 8v8 zone.");
+                        }
+                        PvpEveningStart.BeginFor(player, true, eightWanted);
+                        return;
+                    }
                     // The evening begins at login. It ends when its player is gone from the frontier (to a trainer, say): this begins it again.
                     if (PvpScrim.IsPlaying(player) || PvpRoam.Leads(player))
                         Say("Your evening is running. /8v8 who says where everybody is.");
@@ -339,8 +373,11 @@ namespace DOL.GS.Commands
                             Say($"You could not join {joined.Name}.");
                             return;
                         }
+                        // Its cloak and shields wear the guild's emblem at once, not only from its next evening on.
+                        int emblemOn = PvpGuildEmblem.Wear(player);
                         Say($"You are in {joined.Name}. Its companions are yours: the one of your class stands down and the others come with you from your next evening on (/8v8 evening). " +
-                            "Your realm rank stays this character's own: it starts from the rank it has earned, rank 1 for a new one.");
+                            "Your realm rank stays this character's own: it starts from the rank it has earned, rank 1 for a new one." +
+                            (emblemOn > 0 ? $" Its emblem is on {emblemOn} of your cloaks and shields." : string.Empty));
                         return;
                     }
                     string name = string.Join(" ", args.Skip(2)).Trim();

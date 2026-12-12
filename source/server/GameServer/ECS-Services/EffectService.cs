@@ -233,7 +233,25 @@ namespace DOL.GS
                     factor = 1;
 
                 factor *= spellEffect.Effectiveness; // Includes critical hit.
+                // Only a snare that is on its owner slows it. An effect ends at once (ECSGameEffect.End, under its owner's
+                // effect lock), but it stays in this tick's list: a root broken by damage while the effects were being
+                // ticked was ticked once more after its end, and the slow it set then was nobody's to take off. The owner,
+                // 2026-12-12: "Is my eldritch overburden? He's only walking and we are always waiting for him"; it had
+                // moved at 17% of its speed for seven minutes, since a Sorcerer's root on it was broken 32 seconds in.
+                // Looked at again after the slow is set, because the end may come between the two: an effect is marked as
+                // ending or being disabled before its slow is taken off (ECSGameEffect.End, Disable).
+                if (!spellEffect.IsActive || !spellEffect.CanChangeState)
+                    return;
+
                 spellEffect.Owner.BuffBonusMultCategory1.Set((int) eProperty.MaxSpeed, spellEffect, 1.0 - spellEffect.SpellHandler.Spell.Value * factor * 0.01);
+
+                if (!spellEffect.IsActive || !spellEffect.CanChangeState)
+                {
+                    spellEffect.Owner.BuffBonusMultCategory1.Remove((int) eProperty.MaxSpeed, spellEffect);
+                    spellEffect.Owner.OnMaxSpeedChange();
+                    return;
+                }
+
                 spellEffect.Owner.OnMaxSpeedChange();
 
                 if (factor <= 0)

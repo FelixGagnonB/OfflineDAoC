@@ -1103,6 +1103,13 @@ namespace DOL.AI.Brain
 
         private void FollowFormation(bool ambientWander = false)
         {
+            // An 8v8 companion does not go to its player's side while its group fights (its squad places it) or while
+            // a companion drives (it walks behind the driver). The idle state came here whatever those said: the
+            // owner's second Cleric stood on its slot 142 units from the owner for 29 seconds of two fights on
+            // 2026-12-11, its Paladin beside it as its guard ("why are the paladin and other cleric staying close to
+            // me ?"), as on 2026-11-19 (PerformGroupSupport).
+            if (BotBody?.IsPvpBot == true && (PvpSpreadOut || PvpSquad?.FightStarted == true))
+                return;
             // Any FOLLOW entry or support path must honor a temporary caster's
             // non-mobile speed cast, even if the leader leaves IDLE range while
             // those three seconds are in progress.
@@ -5296,11 +5303,13 @@ namespace DOL.AI.Brain
                     foreach (GameLiving member in Body.Group.GetMembersInTheGroup().OrderBy(member => member == AssistedPlayer ? 0 : 1)
                                  .ThenByDescending(PvpCureMezPriority))
                     {
-                        if (member.IsMezzed && member != Body && InSupportReach(member) && CheckHealSpell(BotBody.CureMezz) &&
-                            !PvpLeavesCureMezToController(member))
+                        // (In 8v8, of a Necromancer that is a shade its servant: that is what sleeps. PvpShade.)
+                        GameLiving sleeper = BotBody.IsPvpBot ? PvpShade.Body(member) : member;
+                        if (sleeper.IsMezzed && member != Body && InSupportReach(sleeper) && CheckHealSpell(BotBody.CureMezz) &&
+                            !PvpLeavesCureMezToController(sleeper))
                         {
                             spellToCast = BotBody.CureMezz;
-                            spellTarget = member;
+                            spellTarget = sleeper;
                             break;
                         }
                     }

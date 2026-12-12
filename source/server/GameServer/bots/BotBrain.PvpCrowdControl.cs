@@ -30,7 +30,8 @@ namespace DOL.AI.Brain
             if (BotBody?.IsPvpBot != true || PvpEnemies is not { } enemies)
                 return true;
             GameLiving who = target is not GameBot && target is GameNPC { Brain: IControlledBrain pet } && pet.GetLivingOwner() is GameLiving owner ? owner : target;
-            return enemies.Contains(who);
+            // (A Necromancer's servant is one of the enemies itself: PvpShade.)
+            return enemies.Contains(who) || enemies.Contains(target);
         }
 
         private bool TryPvpCrowdControl()

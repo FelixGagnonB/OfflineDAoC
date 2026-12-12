@@ -110,6 +110,60 @@ namespace DOL.GS
         }
         private PvpLineupStyle? _style;
         private int _styleOf = -1;
+
+        /// <summary>
+        /// The group's own kind of damage (PvpPlan.TrainType): one that its living members nuke with together and that one
+        /// of them can lower the resistance to; null when it has none. Looked at again every five seconds: a member that
+        /// dies may take it away.
+        /// </summary>
+        public eDamageType? TrainType
+        {
+            get
+            {
+                long now = GameLoop.GameLoopTime;
+                if (now < _trainUntil)
+                    return _train;
+                _trainUntil = now + 5_000;
+                List<BotBrain> brains = _members.Where(member => member.IsAlive).Select(member => member.Brain as BotBrain).Where(brain => brain != null).ToList();
+                PvpWeights weights = PvpWeights.Of(_members.FirstOrDefault());
+                // (Its player nukes with the group: counted among the nukers, not among the debuffers, whose spell is the bots' to cast.)
+                _playersNukes = _allies.OfType<GamePlayer>().Where(player => player.IsAlive)
+                    .Select(player => (player, BotBrain.PvpNukeTypesOf(player, weights))).Where(entry => entry.Item2.Count > 0).ToList();
+                _train = PvpPlan.TrainType(brains.Select(brain => brain.PvpNukeTypes()).Where(types => types.Count > 0)
+                        .Concat(_playersNukes.Select(entry => entry.Types)).ToList(),
+                    brains.SelectMany(brain => brain.PvpDebuffTypes()), weights.Plan.TrainFrom);
+                return _train;
+            }
+        }
+        private eDamageType? _train;
+        private long _trainUntil;
+        private List<(GamePlayer Player, IReadOnlyList<eDamageType> Types)> _playersNukes = [];
+
+        /// <summary>
+        /// How many players of the group nuke with this kind of damage and could nuke this enemy now (PvpPlan.NukerIsReady):
+        /// counted with the bots that could, for whether the group's debuff is worth its cast.
+        /// </summary>
+        public int PlayersReadyFor(GameLiving enemy, eDamageType type, PvpPlanWeights plan)
+        {
+            _ = TrainType;
+            return _playersNukes.Count(entry => entry.Types.Contains(type) && entry.Player is { } player &&
+                PvpPlan.NukerIsReady(player.IsAlive, player.IsMezzed, player.IsStunned, player.IsSilenced,
+                    player.GetDistanceTo(enemy), player.ManaPercent, plan));
+        }
+
+        /// <summary>
+        /// The living mezzer of its class that a member stands behind (PvpPlan.MainControllerOf); null for anybody else,
+        /// and for a member that has no nuke: a second Bard has nothing to do in the first one's place, and mezzes as before.
+        /// </summary>
+        public GameBot MainControllerOf(GameBot bot)
+        {
+            if (bot?.Brain is not BotBrain brain || brain.PvpNukeTypes().Count == 0)
+                return null;
+            int place = _members.IndexOf(bot);
+            int main = PvpPlan.MainControllerOf(place, _members.Select(member =>
+                (PvpMember.ClassOf(member), PvpMember.RoleOf(member) == PvpRole.Control, member.IsAlive)).ToList());
+            return main < 0 ? null : _members[main];
+        }
         /// <summary>Set for the player's group in a roam: it falls back by itself too once the player has said so (/8v8 lead on).</summary>
         public bool LeadsOnThePlayersWord { get; set; }
         /// <summary>Where the group came into the zone: of two ways back that are as good, it takes the one nearer this.</summary>
@@ -511,8 +565,12 @@ namespace DOL.GS
                     if (!kiting)
                     {
                         _kiteOffsets.Clear();
-                        foreach (GameBot bot in soft)
-                            _kiteOffsets[bot] = PvpKite.Offset(At(bot), middle, weights.PlaceRadius);
+                        // (Opened where they stood bunched, as a group does that was jumped at its rest: PvpKite.Apart.)
+                        List<GameBot> placed = soft.ToList();
+                        List<Vector2> opened = PvpKite.Apart(placed.Select(bot => PvpKite.Offset(At(bot), middle, weights.PlaceRadius)).ToList(),
+                            weights.MembersApart, weights.PlaceRadius);
+                        for (int index = 0; index < placed.Count; index++)
+                            _kiteOffsets[placed[index]] = opened[index];
                         KiteLegs = 0;
                         PvpObserver.Say(alive[0], $"{PvpObserver.Realm(alive[0])} falls back as one: {OnIt} on its {OwnSide}");
                     }
@@ -858,8 +916,8 @@ namespace DOL.GS
                 // caster at range, and a pet, which counts as the enemy that owns it.
                 foreach (GameLiving attacker in member.attackComponent.AttackerTracker.Attackers)
                 {
-                    // A pet counts as its owner; anybody else, bot or player, as itself.
-                    GameLiving enemy = attacker is GameBot or GamePlayer ? attacker
+                    // A pet counts as its owner; anybody else, bot or player, as itself, and so does a Necromancer's servant (PvpShade).
+                    GameLiving enemy = attacker is GameBot or GamePlayer || known.Contains(attacker) ? attacker
                         : attacker is GameNPC { IsAlive: true, Brain: IControlledBrain brain } ? brain.GetLivingOwner() : null;
                     if (enemy is { IsAlive: true } && known.Contains(enemy) && (enemy != attacker || !enemy.IsMezzed && !enemy.IsStunned))
                         on.Add(enemy);
@@ -928,6 +986,8 @@ namespace DOL.GS
         /// <param name="standsBy">The target is of an enemy group that stands by the group's fight (PvpRoam.StandsBy): the call takes that group on.</param>
         public bool CallAssist(GameLiving caller, GameLiving target, bool standsBy = false)
         {
+            // Called on a shade, the call is for its servant (PvpShade).
+            target = PvpShade.Body(target);
             if (target is not { IsAlive: true } || !(Known.Contains(target) || standsBy))
                 return false;
             _retreatUntil = 0;
@@ -964,6 +1024,7 @@ namespace DOL.GS
         /// </summary>
         public bool CallControl(GameLiving caller, GameLiving target, bool standsBy = false)
         {
+            target = PvpShade.Body(target);
             if (target is not { IsAlive: true } || !(Known.Contains(target) || standsBy))
                 return false;
             _retreatUntil = 0;
@@ -996,9 +1057,29 @@ namespace DOL.GS
         private bool _restUntilFull;
 
         /// <summary>Health, power and endurance full, a member that keeps a pulsing song or chant up excepted for the last two (PvpCalls.IsFullForRest).</summary>
-        private static bool IsFullForRest(GameBot member) =>
+        private static bool IsFullForRest(GameLiving member) =>
             PvpCalls.IsFullForRest((int)member.HealthPercent, member.MaxMana > 0, (int)member.ManaPercent, member.EndurancePercent,
                 member.effectListComponent.GetSpellEffects().Any(effect => effect?.SpellHandler is { Spell.IsPulsing: true } handler && handler.Caster == member));
+
+        /// <summary>Whether a player of the group, resting with it, still holds the rest (PvpCalls.PlayerHoldsARest).</summary>
+        private bool APlayerStillRests()
+        {
+            long now = GameLoop.GameLoopTime;
+            foreach (GamePlayer player in _allies.OfType<GamePlayer>())
+            {
+                if (!player.IsAlive || player.ObjectState != GameObject.eObjectState.Active ||
+                    !_members.Any(member => member.IsAlive && member.CurrentRegionID == player.CurrentRegionID && member.IsWithinRadius(player, PvpCalls.RestEndsBeyond)))
+                    continue;
+                bool sitsOrCasts = player.IsSitting || player.IsCasting;
+                if (sitsOrCasts)
+                    _playerSatOrCastAt = now;
+                if (PvpCalls.PlayerHoldsARest(IsFullForRest(player), sitsOrCasts, (now - Math.Max(_restSince, _playerSatOrCastAt)) / 1000.0))
+                    return true;
+            }
+            return false;
+        }
+
+        private long _playerSatOrCastAt;
 
         /// <summary>Whether somebody of the group carries a disease, poison or nearsight that a living member of its bots can take off (BotBrain.TryPvpRestCure).</summary>
         private bool CurePending() =>
@@ -1009,6 +1090,16 @@ namespace DOL.GS
                     eSpellType.CurePoison => bot.CurePoison != null || bot.CurePoisonGroup != null,
                     _ => bot.CureNearsight != null,
                 }));
+
+        /// <summary>The rest goes on for a player that is not full yet; a companion says so once, when its seven are.</summary>
+        private bool OnForItsPlayer()
+        {
+            if (!APlayerStillRests())
+                return false;
+            if (_members.All(member => !member.IsAlive || IsFullForRest(member)) && _members.FirstOrDefault(member => member.IsAlive) is { } voice)
+                Call(voice, "rest-for-player", PvpCalls.RestsOnForThePlayer, 120_000);
+            return true;
+        }
 
         /// <summary>
         /// True while the group rests: the player called it (PvpCalls.RestStands), or a team of
@@ -1026,7 +1117,7 @@ namespace DOL.GS
                 // (A rest of a team of bots lasts while somebody is not full, and for its first half minute while a timer
                 // is still to be cast again: a group that rests for its timers alone is full. BotBrain.RestsForItsTimers.)
                 bool stands = PvpCalls.RestStands(GameLoop.GameLoopTime, _restUntil, combat, moved) &&
-                    (!_restUntilFull || _members.Any(member => member.IsAlive && !IsFullForRest(member)) || CurePending() ||
+                    (!_restUntilFull || _members.Any(member => member.IsAlive && !IsFullForRest(member)) || CurePending() || OnForItsPlayer() ||
                      GameLoop.GameLoopTime - _restSince < BotBrain.TimersHoldARestMilliseconds && _members.Any(member => member.IsAlive &&
                         member.Brain is BotBrain timers && timers.PvpLeastTimerShare() < BotBrain.TimerCastAgainBelowShare));
                 if (!stands && _restUntilFull && _restUntil != 0 && GameLoop.GameLoopTime < _restUntil && !combat && moved <= PvpCalls.RestEndsBeyond && _restCalledAt != null &&
@@ -1363,10 +1454,24 @@ namespace DOL.GS
             List<GameBot> dealers = team.Where(bot => bot.IsAlive && PvpMember.RoleOf(bot) == PvpRole.Assist).ToList();
             List<GameLiving> alive = enemies.Where(enemy => enemy.IsAlive).ToList();
             GameLiving target = null;
+            // The middle of the group's healers and casters: where its fighters fall back to.
+            List<GameLiving> soft = _allies.Where(member => member.IsAlive && !IsFighter(member)).ToList();
+            Vector3? home = soft.Count == 0 ? null
+                : new Vector3((float)soft.Average(member => member.X), (float)soft.Average(member => member.Y), (float)soft.Average(member => member.Z));
             if (dealers.Count > 0 && alive.Count > 0)
             {
                 double x = dealers.Average(bot => bot.X), y = dealers.Average(bot => bot.Y);
                 PvpKillWeights kill = PvpWeights.Of(team[0]).Kill;
+                // Who would attack a called target, and whom each of them can attack now (PvpKillWeights.OutOfReach):
+                // everyone but the healers and the shield fighter, the player too. A fighter under Extend goes only
+                // as far as the reach of its healers and casters.
+                List<GameLiving> attackers = kill.OutOfReach == 0 ? [] : _allies.Where(member => member.IsAlive &&
+                    (PvpMember.RoleOf(member) is PvpRole.Assist or PvpRole.Control or PvpRole.Interrupt ||
+                     PvpMember.RoleOf(member) == PvpRole.Peel && !PvpWeights.Of(team[0]).Peel.Enabled)).ToList();
+                int keepsWithin = Order == PvpOrder.Extend && !Kiting && !MopsUp && home != null ? PvpWeights.Of(team[0]).Order.ExtendFightersStayWithin : 0;
+                int CanAttack(GameLiving enemy) => attackers.Count(member => PvpKillTarget.CanAttack(IsFighter(member),
+                    keepsWithin <= 0 || PvpOrders.ExtendFighterTakes(Vector2.Distance(new Vector2(enemy.X, enemy.Y), new Vector2(home.Value.X, home.Value.Y)), enemy == current, keepsWithin),
+                    (int)member.GetDistanceTo(enemy), enemy == current, kill));
                 // Out of position: how far each enemy stands from the middle of its own healers, the ones in sight.
                 List<GameLiving> theirHealers = alive.Where(enemy => PvpMember.ArchetypeOf(enemy) == PvpBuffArchetype.Healer).ToList();
                 double hx = theirHealers.Count == 0 ? 0 : theirHealers.Average(bot => bot.X), hy = theirHealers.Count == 0 ? 0 : theirHealers.Average(bot => bot.Y);
@@ -1379,7 +1484,7 @@ namespace DOL.GS
                         foreach (GameNPC npc in member.GetNPCsInRadius(400))
                         {
                             if (npc.IsAlive && npc.TargetObject == member && npc.Brain is IControlledBrain owned && owned.GetLivingOwner() is { } owner)
-                                petsOf[owner] = petsOf.GetValueOrDefault(owner) + 1;
+                                petsOf[PvpShade.Body(owner)] = petsOf.GetValueOrDefault(PvpShade.Body(owner)) + 1;
                         }
                     }
                 }
@@ -1395,7 +1500,8 @@ namespace DOL.GS
                     theirHealers.Count == 0 ? 0 : (int)Math.Sqrt(Math.Pow(enemy.X - hx, 2) + Math.Pow(enemy.Y - hy, 2)),
                     petsOf.GetValueOrDefault(enemy),
                     enemy == current ? PvpKillTarget.StaleSeconds((tick - _killProgressTick) / 1000.0, enemy.HealthPercent, kill) : 0,
-                    _givenUp.TryGetValue(enemy, out long left) && tick - left < kill.AbandonedForSeconds * 1000L)).ToList();
+                    _givenUp.TryGetValue(enemy, out long left) && tick - left < kill.AbandonedForSeconds * 1000L,
+                    attackers.Count, attackers.Count == 0 ? 0 : CanAttack(enemy))).ToList();
                 int chosen = PvpKillTarget.Choose(views, current != null ? pool.IndexOf(current) : -1, kill);
                 target = chosen >= 0 ? pool[chosen] : null;
                 // A player's assist call names the kill target while that target lives and is known. Here, before
@@ -1436,6 +1542,7 @@ namespace DOL.GS
                         views.OrderByDescending(view => PvpKillTarget.Score(view, kill)).Take(4).Select(view => (object)new
                         {
                             d = pool[view.Id].Name, score = PvpKillTarget.Score(view, kill), view.HealthPercent, view.Mezzed, view.Distance, view.FromItsHealers,
+                            view.InReach, view.Attackers,
                         }));
             }
             var guarded = new HashSet<GameLiving>();
@@ -1452,10 +1559,6 @@ namespace DOL.GS
             Dictionary<GameBot, GameLiving> duty = InterruptDuty(team, alive, target);
             // The enemies a healer's pet has been sent at this turn: two Druids, two enemies.
             var petsOn = new HashSet<GameLiving>();
-            // The middle of the group's healers and casters: where its fighters fall back to.
-            List<GameLiving> soft = _allies.Where(member => member.IsAlive && !IsFighter(member)).ToList();
-            Vector3? home = soft.Count == 0 ? null
-                : new Vector3((float)soft.Average(member => member.X), (float)soft.Average(member => member.Y), (float)soft.Average(member => member.Z));
             bool critical = target != null && target.HealthPercent <= PvpRoles.CriticalHealthPercent;
             foreach (GameBot bot in team)
             {
@@ -2273,7 +2376,7 @@ namespace DOL.GS
                 // was sent the other way by this step and by the next four, twelve seconds in all, and a
                 // Pacification Healer stepped away for ten seconds with both other healers asleep. Of 47
                 // healers left asleep for more than eight seconds, nine had a curer free like that.
-                if (weights.CurerStaysForSleeper && !bot.IsBeingInterrupted && alive.Any(member => member != bot && member.IsMezzed) &&
+                if (weights.CurerStaysForSleeper && !bot.IsBeingInterrupted && alive.Any(member => member != bot && PvpShade.Body(member).IsMezzed) &&
                     PvpActionChoice.KindsFor(PvpMember.ClassOf(bot), all).Contains(PvpActionKind.CureMez))
                     continue;
                 var work = new List<PvpWorkPoint>();

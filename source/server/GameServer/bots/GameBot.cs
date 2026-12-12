@@ -428,7 +428,7 @@ namespace DOL.GS
 
         private int GetHealthAndPowerRegenerationInterval()
         {
-            if (IsEnhancedResting) return BotRestRecovery.TickMilliseconds;
+            if (IsEnhancedResting) return RestsAsAPlayerSits ? BotRestRecovery.SittingTickMilliseconds : BotRestRecovery.TickMilliseconds;
             // GameBots recover through the internal recovery lock; never expose
             // GameLiving.IsSitting to clients. Outside enhanced recovery they
             // use ordinary standing/combat timing.
@@ -510,8 +510,12 @@ namespace DOL.GS
             if (!IsEnhancedResting || ObjectState is not eObjectState.Active) return;
             // Entering rest is a one-time transition. Replace a pending 14s
             // combat tick, but never restart timers on each ordinary AI turn.
-            if (Health < MaxHealth) m_healthRegenerationTimer?.Start(1);
-            if (Mana < MaxMana) m_powerRegenerationTimer?.Start(1);
+            // (An 8v8 bot that rests as a player sits gets its first tick no sooner than a sitting player's interval after
+            // its last one: getting up for a cast and settling again is not a faster way to its power.)
+            long now = GameLoop.GameLoopTime;
+            bool sits = RestsAsAPlayerSits;
+            if (Health < MaxHealth) m_healthRegenerationTimer?.Start(sits ? BotRestRecovery.FirstSittingTickIn(now - _restHealthTick) : 1);
+            if (Mana < MaxMana) m_powerRegenerationTimer?.Start(sits ? BotRestRecovery.FirstSittingTickIn(now - _restPowerTick) : 1);
             if (Endurance < MaxEndurance) m_enduRegenerationTimer?.Start(1);
         }
 
@@ -522,10 +526,18 @@ namespace DOL.GS
                 brain.NextThinkTick = GameLoop.GameLoopTime;
         }
 
+        /// <summary>
+        /// An 8v8 bot rests as a player sits (PvpRealWeights.RestRegainsPercentPerSecond at 0, as it is since
+        /// 2026-12-11): the game's own amounts at a sitting player's interval, and the endurance a sitting player gets.
+        /// </summary>
+        private bool RestsAsAPlayerSits => IsPvpBot && PvpWeights.Of(this).Real.RestRegainsPercentPerSecond <= 0;
+
+        private long _restHealthTick, _restPowerTick;
+
         // What a resting bot regains a tick: a tenth, or an 8v8 bot's own pace.
-        private int RestAmount(int native, int maximum) => IsPvpBot
-            ? BotRestRecovery.RecoveryAmount(native, maximum, PvpWeights.Of(this).Real.RestRegainsPercentPerSecond)
-            : BotRestRecovery.RecoveryAmount(native, maximum);
+        private int RestAmount(int native, int maximum) => !IsPvpBot ? BotRestRecovery.RecoveryAmount(native, maximum)
+            : RestsAsAPlayerSits ? native
+            : BotRestRecovery.RecoveryAmount(native, maximum, PvpWeights.Of(this).Real.RestRegainsPercentPerSecond);
 
         protected override int HealthRegenerationTimerCallback(ECSGameTimer timer)
         {
@@ -533,8 +545,9 @@ namespace DOL.GS
             int native = GetModified(eProperty.HealthRegenerationAmount);
             // Disease/bleed regen suppression remains authoritative.
             if (native > 0) ChangeHealth(this, eHealthChangeType.Regenerate, RestAmount(native, MaxHealth));
+            _restHealthTick = GameLoop.GameLoopTime;
             WakeAfterRecovery();
-            return BotRestRecovery.TickMilliseconds;
+            return GetHealthAndPowerRegenerationInterval();
         }
 
         protected override int PowerRegenerationTimerCallback(ECSGameTimer timer)
@@ -542,8 +555,9 @@ namespace DOL.GS
             if (!IsEnhancedResting || Mana >= MaxMana) return base.PowerRegenerationTimerCallback(timer);
             ChangeMana(this, eManaChangeType.Regenerate,
                 RestAmount(GetModified(eProperty.PowerRegenerationAmount), MaxMana));
+            _restPowerTick = GameLoop.GameLoopTime;
             WakeAfterRecovery();
-            return BotRestRecovery.TickMilliseconds;
+            return GetHealthAndPowerRegenerationInterval();
         }
 
         public override void StartPowerRegeneration()
@@ -575,7 +589,8 @@ namespace DOL.GS
             }
 
             int regen = GetModified(eProperty.EnduranceRegenerationAmount);
-            if (IsEnhancedResting) regen = RestAmount(regen, maxEndurance);
+            if (IsEnhancedResting)
+                regen = RestsAsAPlayerSits ? regen + BotRestRecovery.SittingEnduranceBonus(InCombat, IsMoving) : RestAmount(regen, maxEndurance);
             if (regen != 0)
                 ChangeEndurance(this, eEnduranceChangeType.Regenerate, regen);
 

@@ -7,9 +7,69 @@ fighting.
 
 Written 2026-11-16 from a code assessment, when nothing in it had been built.
 
-## What is open (read 2026-12-06)
+## What is open (read 2026-12-12)
 
-**Nothing but the two parked steps below.**
+Everything that is not finished, in one place. Read against the code, the play install and this file on
+2026-12-12, with nothing built or run that day: the owner was playing.
+
+**1. Released as `v0.1.25`, and not yet said to work.** M13.84, M13.85 and M13.86 were one uncommitted working
+tree on the branch `shade-servant-target-and-player-wheel` until 2026-12-12, when the owner had them committed,
+merged and released: "Make sure that everything that is on play server has been committed, pushed, merged and released on github". The build made
+from that tree on 2026-12-12 at 06:01 is the one installed in `D:\OfflineDAoC` (the installed file and the
+tree's own build have the same checksum; found in it: the shade, the plan, the reach of a call, the stale slow,
+`/8v8 evening <zone>`). The backup `scrim-20261211-082301` puts `v0.1.24` back. The release was made without a
+new build or test run, the owner being in the game: the tag has three notes above settings in
+`PvpRealmPoints.cs` that the installed file was built without, and nothing else of the server differs.
+
+| Step | What it is | Tested by | Still to hear |
+|---|---|---|---|
+| M13.84 | The Necromancer's shade and servant; the player at the wheel; roaming by sight and no standing by a fight in the 8v8 zones; the rest (a sitting player's pace, the rest waits for the player); the emblem for every character of the guild; `/8v8 evening <zone>`; a group that finds no way turns; a called target the group can reach | Unit tests; evenings of bots; the owner's evenings of 2026-12-11 and 12 | Whether it looked right |
+| M13.85 | A group's plan from who is in it: the debuff for its own damage, nukes under it, a mezzer that nukes, constitution on the kill target; the Body Sorcerer at Body 45, an Earth Theurgist | Unit tests; evenings and 74 matches of bots | Whether it looked right |
+| M13.86 | A slow that stayed after its root; the rest's pace on the play install set back to 5% a second by the owner's own settings file | Unit tests; one evening of bots. The bug itself was not reproduced | The owner's evenings: no bot stuck slow |
+
+The owner has played on these builds (the recordings `20261211-132751`, `20261211-163727` and
+`20261212-100724`). This file has the faults they reported from those evenings, each under its step. It has no
+word from the owner that any of the changes was seen to work.
+
+**2. Inside those steps: not built, not found or not decided.**
+
+- *The Necromancer in a group of fighters* (M13.85): it had no servant for 43% of its time in combat and Albion's
+  train with it lost 6 of 6. Not fixed. Its armor debuff on each new kill target is not built: the servant has to
+  live first.
+- *The Theurgist's power* (M13.85): under 30 power for a quarter to a half of a fight, with the plan or without.
+  Nothing was built for it. The Earth Theurgist (`theurgist-earth`) is in the catalogue and has fought no match;
+  the three Theurgists have not been compared.
+- *A Cabalist that nuked nine times and never cast its debuff* (M13.85, known limits): cause not found.
+- *The group counts its player as a nuker* (M13.85): no test has a player in it.
+- *A call the group can reach* (M13.84): in the installed build since 2026-12-11 17:28, with unit tests. What it
+  changed in a fight has not been counted in any recording.
+- *The companion that walked to the player's side in a fight* (M13.84): which state sent it there was not pinned;
+  the walk itself is refused.
+- *Healers heal and raise during a rest before they sit* (M13.84): added by the assistant, not asked for. The owner
+  asked about it and has said neither yes nor no.
+- *The rest's pace* (M13.86): the code's default is a sitting player's pace (`RestRegainsPercentPerSecond` 0, the
+  owner's choice of 2026-12-11); the play install's settings file says 5 (the owner's own edit of 2026-12-12); the
+  scrim copy's file does not name it, so bots there rest at the sitting pace. Which of the two the code's default
+  should be has not been said.
+- *The slow that stayed* (M13.86): which of the two ways the three bots took is not shown. A `stale` line in a
+  recording names a spell that got past the fix.
+- *A member that started under the ground* (M13.84): the slope was read from the heights of the groups beside it,
+  not measured; no evening since has had a group start there.
+- *Left as it is on the owner's word:* a called Push or Engage does not take the nearest enemy group the seven see.
+
+**3. Parked on the owner's word, unticked and not work in progress:** **M10.4** (tuning rounds, the three levels,
+realm balance; 2026-11-22) and **M9.6** (the new client; 2026-11-22).
+
+**4. Old questions with no answer written down:** whether the Sluaghbinder is to be in an 8v8 group (*Open
+questions*, at the end of this file; it is in none), and the four questions to the owner in section 10 of
+[PVP-8V8-PLAYBOOK.md](PVP-8V8-PLAYBOOK.md) (the Bard's heals, the spread heal, where a healer stands, Group
+Purge), asked on 2026-11-18. Nothing is written under them there; the owner's words on spread heals are under
+M6 (2026-11-17), and where the rest was not said the bots have the assistant's reading.
+
+**5. Kept elsewhere:** what nobody has seen in a client, version by version, and what is known and left as it
+is, are two sections of [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md).
+
+### The read of 2026-12-06, and what was done after it
 
 On 2026-12-06 every unticked box was read against the later entries of this file and against the
 code. A box whose work had been done under another step was ticked, with a "Closed 2026-12-06"
@@ -38,7 +98,14 @@ Done 2026-12-07 and on the play install as `v0.1.23`: **M13.82** (a template pie
 charges; power pieces for casters and healers, endurance pieces and an elixir for fighters, discharged
 by the bots; a free recharger beside the alchemist, which bots use too). Not seen in a client yet.
 
-Done the same day and on the play install as `v0.1.24`: **M13.83**, the two things the owner brought
+Built 2026-12-11, on the play install since 08:23 that day, and released as `v0.1.25` on 2026-12-12:
+**M13.84**, from the owner's evenings of 4 to 10 December. Nobody aims at a Necromancer's shade; with the
+player at the wheel its seven keep up; in the 8v8 zones a group roams, knows of fights and groups only by
+sight and never stands waiting; a rest waits for the player and bots rest at a sitting player's pace; any
+character of the player's guild picks its emblem. M13.85 and M13.86 came on top of it on 2026-12-11 and 12 and are in
+`v0.1.25` too: see *What is open* above.
+
+Done 2026-12-07 and on the play install as `v0.1.24`: **M13.83**, the two things the owner brought
 from that day's evening. A group
 that waits out a fight it has left alone stands off it, and one that walks behind another does not
 follow it into such a fight (the Collory bug of M13.82). The owner's Hero that ran about asleep was
@@ -4413,6 +4480,338 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [x] **M13.86** (S) A slow that stays after its root; the rest's pace on the play install (2026-12-12; same
+  branch, on top of M13.85). **On the play install since 2026-12-12 06:24 on the owner's word ("go ahead, you can
+  deploy"; backup `scrim-20261212-062423`). Released as `v0.1.25` on 2026-12-12 on the owner's word.**
+  *Automated only: unit tests (4,056 passed) and a fifteen-minute evening of bots
+  (`scrim_test.py --minutes 15`: passed, 63 fights, no fault). The bug itself was not reproduced.*
+  - **The slow.** The owner, an hour into an evening as a Hero: "Is my eldritch overburden? He's only walking and
+    we are always waiting for him". Bots carry nothing. In that recording (`20261212-100724-prime-play-4zones`)
+    the Eldritch moved at 68 where its group moved at 390 from 1,790 s to the end, at full health, out of a
+    fight, with no root, snare or disease on it: 17% of its speed, since a Sorcerer's root on it (1,666 s) ended
+    32 seconds in. An enemy Armsman and an enemy Savage went the same way after a root of the owner's Animist,
+    at 15 to 19%; the Armsman until it died. Three bots in 36 minutes there; none in five eight-minute evenings
+    of bots on the scrim copy (`stuck.py` of this session, not in the repository).
+    - *What is known of the cause.* The share of its speed a root or snare leaves is kept on its owner under the
+      root's spell (`MultiplicativePropertiesHybrid`), set when the effect starts and again at each of its ticks
+      as it fades (`EffectService.TickPulsingEffect`), and taken off when the effect stops. An effect ends at
+      once, but it stays in the list being ticked until the next tick, and one set aside for a stronger one
+      (disabled) is kept there and ticked: either way the share was set again with nothing left to take it off.
+      *Read from the code; which of the two the three bots took is not shown.*
+    - *Closed where it was found*: the tick sets a snare's share only for an effect that is on its owner, and
+      takes it off again if the effect ended in between.
+    - *And for any other way there* (`PvpStaleSlow`, called from `PvpRecorder.Snapshot`): once a second, a share
+      under one that a spell holds on a bot or player with no effect of that spell on it is taken off the second
+      time it is seen, and written to the recording as `stale` (the spell, the share). A speed song's share is
+      never touched. In the fifteen-minute evening it took nothing off, and nobody was stuck; roots and snares
+      were on bots for 2.5% of the time and held them at a median speed of 4, as in the evenings before (2.4 to
+      2.8%, 2).
+    - *How it will be known*: the owner's next evenings. No bot stuck slow, and every `stale` line names a spell
+      that got past the first fix.
+  - **The rest's pace.** The owner, the same morning: "WE might need to revert the bot mana regen during rest.
+    They do not sit so". As a Hero the owner never sits for power and the group stood waiting for its bots: about
+    2 power a second, full after 140 to 210 s, and two fights begun with casters at 55 to 78%. The owner set
+    `"RestRegainsPercentPerSecond": 5` in the play install's `pvp-weights.json` themself. The code's default is
+    still 0 (a sitting player's pace) and a rest still waits for a player that sits or casts.
+- [x] **M13.85** (M) A group's plan follows from who is in it: the debuff for the group's own damage, nukes under
+  it, a mezzer that nukes, a second Sorcerer (2026-12-11; on the branch of M13.84, on top of its uncommitted work:
+  `git stash` entry "M13.84 working tree before the caster plan" is that work without this). **On the play
+  install since 2026-12-11 17:28 on the owner's word ("you can deploy, with a backup"; backup
+  `scrim-20261211-172817`). Released as `v0.1.25` on 2026-12-12 on the owner's word.** *Automated only:
+  unit tests (4,052 passed), eight-minute evenings of bots (`scrim_test.py`: passed each time, the last on
+  2026-12-11 17:13 with everything below) and 74 matches
+  of bots in six batches (`pvp_batch.py --test`), with the owner's client off and the play server closed. Nobody
+  has seen it in a client.* The owner, 2026-12-11, after an
+  evening with Cabalist, Theurgist, two Sorcerers, two Clerics, Paladin and Minstrel ("most of the fight we stand
+  idle out of power"): "Is it possible to have group that are aware of their setup and behave to match it ? For
+  example, an Albion melee group with a necro that debuff AF on kill target. Caster group that debuff and nuke the
+  kill taret,etc".
+  - **What the owner's evening showed** (`20261211-163727-prime-play-4zones.jsonl`, the fight of 710 seconds). The
+    two Mind Sorcerers cast 73 mezzes, 28 amnesias and 4 nukes (about 4% of their power on damage); the Cabalist 18
+    lifedrains, 27 nearsights and its body debuff once; the Theurgist 33 pets and was under 30 power for two
+    thirds of the fight. Four casters, 26 nukes in twelve minutes. The pool is the game's; what it was spent on was
+    the bots' choice. Groups of bots with nukers in them did 27,000 to 29,500 damage to that group in 140 to 150
+    seconds the same evening.
+  - **The rule** (`PvpPlan`, `PvpPlanWeights` under `Plan` in the weights; `Enabled` switches all of it). Leanings,
+    as every weight is:
+    - *The group's own damage* (`PvpSquad.TrainType`, in the recording's `squad` line as `train`, beside `style`):
+      a kind of damage that two or more living members nuke with (`BotBrain.PvpNukeTypes`: every kind within four
+      fifths of a caster's best nuke, a Mind Sorcerer's lifedrain included) and one of them can lower the
+      resistance to.
+    - *The debuffer* casts that debuff on the kill target with +35 (`DebuffOfTheGroupsOwn`), with little power
+      left too, and not while a groupmate is casting one of that kind at it.
+    - *The nukers*: +40 for a nuke on the kill target while it carries a debuff of that nuke's kind
+      (`DamageUnderItsDebuff`), and of its own nukes a caster takes one of the debuffed kind (`NukeUnderItsDebuff`).
+    - *The mezzer* of a group of casters, or of one whose own damage is its nuke's kind: +40 for a nuke on the
+      kill target (`ControllerDamageCountedOn`), not under 30% of its power. Its mezzes score far above it.
+    - *A second mezzer of a class that has a nuke* (a second Sorcerer; not a second Bard): its damage leans as a
+      Cabalist's while the first is alive, and it leaves the mez to the first while that one can cast.
+    - *Nobody walks for it*: each lift is for a cast from where the bot stands.
+  - **Three evenings, and what each changed.** Counted over all teams: nukes on a kill target that arrived while
+    it carried a debuff of their kind, and resistance debuffs landed.
+    - Before (two evenings of M13.84): 28 of 695 (4%) and 9 of 251 (3%); 20 and 7 debuffs landed.
+    - First evening: 25 of 329 (7%), 14 landed. The debuff had no lift of its own and stood under a Cabalist's
+      nearsight and disease every time (60 to 83 against 89 to 170 and 72 to 105).
+    - Second, with the lifts: 33 of 281 (11%), 23 landed. The debuff was first choice but the kill target was a
+      little out of range, and the bot walked: one Runemaster in 56 of 100 turns. (Over all debuffers the share of
+      turns spent walking was 27%, as before the plan: 24 and 27%.)
+    - Third, lifts from where it stands only: 54 of 252 (21%), 37 landed; walking 26%. A Midgard group with
+      Runemaster, Spiritmaster and Bonedancer: 24 of 49 nukes under a debuff, 333 a nuke under it against 233.
+  - **The owner's group, four matches of bots** (`pvp_batch.py --test`, `--versus` a weights file with
+    `Plan.Enabled` false: Cabalist, Theurgist, two Mind Sorcerers, two Clerics, Paladin, Minstrel against
+    Midgard's main group, realm rank 3; recordings `20261211-200221-test-alb-vs-mid-main-match-*`). Four matches
+    show a direction and prove nothing. Albion won all four, with the plan and without it, bots in every seat.
+    - With the plan (two matches): Midgard dead in 222 and 147 seconds. Body debuff cast 10 and 11 times; 11 of
+      38 and 16 of 44 nukes on the kill target under it (323 and 369 a nuke under it, 205 and 216 without). The
+      first Sorcerer 11 and 10 lifedrains beside 8 and 7 mezzes (28 and 31% of its power on damage), the second
+      19 and 19 (55 and 53%) and one mez. Spell damage 9,329 and 10,905.
+    - Without it (two matches): one won on the time limit at 300 seconds with two of Midgard alive, one in 182
+      seconds. Body debuff cast 6 times and never; 11 of 35 and 0 of 30. The Sorcerers 4 to 7 lifedrains each
+      (13 to 18%), 4 to 12 mezzes and 6 to 13 amnesias each. Spell damage 9,155 and 5,659.
+    - The second Sorcerer was under 30 power for 46% of its time alive in one match with the plan and 9% in the
+      other; without the plan the Sorcerers were at 0 to 33%. The Theurgist is untouched: 20 to 22 pets a match
+      and under 30 power a quarter to a half of the time either way.
+  - **The other realms' caster groups** (the owner, 2026-12-11: "What about the other realm caster setup?").
+    Hibernia: two Druids, Bard, Hero, Light Mentalist, Enchanter and Eldritch, Animist, against Midgard's main
+    group; own damage heat, the Enchanter debuffs. Midgard: two Healers, Shaman, Skald, Warrior, Runemaster,
+    Spiritmaster, Bonedancer, against Hibernia's main group; own damage cold, the Runemaster debuffs (and the
+    Bonedancer body, for itself). Two matches each way (`20261211-201753-*`):
+    - Hibernia with the plan: heat debuff cast 11 and 10 times (2 and 2 without); 14 of 27 and 14 of 49 nukes on
+      the kill target under it (4 of 52 and 0 of 46); 328 and 331 a nuke under it, 231 and 265 without.
+    - Midgard with the plan: cold debuff cast 8 and 9 times (3 and 1); 19 of 39 and 16 of 44 (10 of 102, 3 of 42).
+    - Neither won faster for it. And a cast of the debuff was followed by one or two nukes of its kind, in all
+      three realms, where three casters have time for six to nine in its eight seconds: close to what the cast
+      costs. The Enchanter gave about seven nukes a fight for its debuffs.
+    - The mezzer's part is Albion's alone: the Bard and the Pacification Healer have no nuke.
+  - **Two refinements from that** (`DebuffNeedsNukers`, `PvpPlan.NukerIsReady`; `UnderItsDebuff` while a
+    groupmate casts the debuff). The debuffer has its lift only while two members that nuke with that kind could
+    nuke the kill target now; and a nuke has its lift from the moment a groupmate begins the debuff, so that it
+    lands after it. Twelve matches, the three caster groups, two each way (`20261211-204001-*`), nukes under the
+    debuff for each cast of it: Albion 12 for 5 and 29 for 10 (before: 11 for 10, 16 for 11); Midgard 17 for 9
+    and 27 for 8 (19 for 8, 16 for 9); Hibernia 9 for 4 and 2 for 5 (14 for 11, 14 for 10).
+  - **Wins in those twenty matches of caster groups, with the plan and without.** Albion 4 of 4 and 3 of 4;
+    Midgard 4 of 4 and 4 of 4; Hibernia 2 of 4 and 4 of 4; and Hibernia's main group, in six matches against a
+    Midgard group of fighters, 1 of 3 with the plan and 3 of 3 without. Nothing in those fights showed what the
+    plan had done; what the Light Enchanter's debuff is did (next).
+  - **A weak debuff is not what the group waits on** (`DebuffLiftFromValue`, 25). The Light Enchanter's heat
+    debuff takes 15 (it is of a line that build has barely trained), for eight seconds: a fifth on a nuke, for two
+    nukers, less than its cast costs. The Cabalist's and the Runemaster's take 30. A debuff under 25 has no lift
+    and is cast as it was before the plan. Twenty-four matches after it (`20261211-211202-*`): the Enchanter 0 to
+    3 debuffs and 16 to 21 nukes a match, with the plan or without; Hibernia's caster group 3 of 4 with the plan
+    and 3 of 4 without, its main group 4 of 4 and 3 of 4.
+  - **Groups of fighters** (the owner, 2026-12-11: "And what about melee groups? I think Hibernia could do
+    something like bard druid druid hero bm bm champion eld. Midgard would probably be something like ... pac
+    healer, mend/augh healer, shaman, skald, shaman, warrrior, berserker, berserker").
+    - *What they already did*, counted on their kill targets: disease on it for 38 to 68% of the fighters' swings;
+      strength and attack speed debuffs, which protect the group and kill nothing; dexterity debuffs by chance
+      (they are aimed at casters); a kill target evaded, parried or blocked 8% of swings at the most, so there is
+      little for a dexterity debuff to take.
+    - *Constitution on the kill target* (`PvpActionKind.Sap`, `ConstitutionOnKillTarget`; every class that has an
+      instant debuff with constitution in it: Champion, Void Eldritch, Mind Sorcerer, Spiritmaster, Animist; the
+      Light Eldritch's base line has one too). A point of constitution is a hundredth of a level's base hit points
+      (`GamePlayer.CalculateMaxHealth`: 2.8 for a caster of level 50, 4.4 for a fighter), and health over the new
+      maximum is gone with the next blow (`GameLiving.Health`): the Champion's 73 is about 200 on a caster and 320
+      on a fighter, for a minute. Until now such a debuff went on enemy fighters only, and a Sorcerer or a
+      Spiritmaster took another one first. From where the caster stands, never through a sleeper, off with the plan.
+    - *Counted* (`20261211-205540-*`, `20261211-211202-*`; three or four matches each way): the owner's Hibernian
+      group had a strength and constitution debuff on its kill target for 63% of its swings with the plan and 38%
+      without (20 landed there against 10); Hibernia's main group 56% and none (20 against 0).
+    - *Wins* decide nothing at this size and went both ways: the owner's Hibernian group against Midgard's main
+      group 3 of 3 with the plan and 1 of 3 without from one side of the lane, 0 of 4 and 0 of 4 from the other.
+      The owner's Midgard group has nothing the plan touches (no nuker, no constitution debuff): 3 of its 14
+      matches against Hibernia's main group.
+    - *Albion's train with the Necromancer*: 0 of 6 against Midgard's main group, with the plan or without, and
+      not for want of a debuff. The Necromancer had no servant for 43% of its time in combat (334 of 772 seconds;
+      nine summons in six fights), the servant did 3,182 damage in the six fights where the other seven did
+      69,000, and its armor debuff was begun ten times and finished six. *Not fixed here.*
+  - **Known limits.** The debuffs the bots take last 8 seconds, some 15 (the game's data): three nukes a caster.
+    A player's nuke is not counted for the group's own damage. In the
+    third evening one Albion Cabalist nuked nine times in a fight and never cast its debuff, while another of the
+    same build cast it five times: cause not found (its kill target was out of reach much of the time, and a
+    decision record keeps the first five options only). The Theurgist's pets and its power are not part of this.
+  - **The lineup the owner means to play** (2026-12-11: "cleric cleric mind-sorc body-sorc tri-cabalist theurgist
+    paladin minstrel", the owner as the Body Sorcerer, calling the target). As eight bots against Midgard's main
+    group (`20261211-214354-*`, with the Body Sorcerer still at Body 44): 4 of 4 with the plan and 4 of 4 without;
+    the Cabalist's body debuff 4 to 13 casts a match with the plan and 0 to 4 without; nukes on the kill target
+    under it 58 of 184 and 19 of 206 (about 350 a nuke under it, 230 without). The Air Theurgist called 18 to 23
+    sprites a match (2,900 damage on players a match from them, 630 from its own spells) and stood under 30 power
+    for 24 to 59% of its time.
+    - *The Body Sorcerer is at Body 45* (`sorcerer-body`: 45 Body, 29 Matter, 6 Mind; it was 44, 30, 4): one level
+      short of Mind Flay, 209 for 29 power, it nuked with the base line's lifedrain, 179 for 33 (85 of its 96
+      nukes). A character made before needs `/8v8 ready sorcerer-body confirm` again.
+    - *The group counts its player as a nuker* (`BotBrain.PvpNukeTypesOf`, `PvpSquad.PlayersReadyFor`): for its own
+      kind of damage and for who can follow a debuff. Until then it counted bots only, and with the owner in a
+      nuker's place the Cabalist's debuff hung on the one Mind Sorcerer. *No test has a player in it.*
+    - *An Earth Theurgist* (`theurgist-earth`: 45 Earth, 29 Wind, 6 Cold): an earth elemental stands sixty seconds
+      where an air sprite stands twenty, at the same power. *In the catalogue only: it has fought no match, and
+      the three Theurgists have not been compared.*
+  - **Not built:** the Necromancer's armor debuff on each new kill target, which needs its servant to live
+    first; and anything for the Theurgist's power.
+- [x] **M13.84** (M) Shade and servant; the player at the wheel; roaming by sight in the 8v8 zones; resting at a
+  sitting player's pace; the guild's emblem (2026-12-11; branch `shade-servant-target-and-player-wheel`). **On the
+  play install since 2026-12-11 08:23 (backup `scrim-20261211-082301`, which puts `v0.1.24` back), on the owner's
+  "You can install on the play server, I will play test"; released as `v0.1.25` on 2026-12-12 on the owner's
+  word.** *Automated only: unit
+  tests (4,027 passed at the last run, which had all of it) and seven evenings of bots on the scrim copy, five of
+  fifteen minutes and two of eight (`scrim_test.py`: passed each time), with the owner's client off and the play server
+  closed. Nobody has seen any of it in a client. The player at the wheel, the rest that waits for the player and
+  the emblem cannot be shown by an evening of bots at all: unit tests and reading only.* The owner, 2026-12-11:
+  "Could you review the last 3-4 evening log. Something looks broken to me. Group behaviour is not what it used to
+  be same as group behavior on initil contact. Sometime both group are standing idle split and I can use the push
+  or engage, they don't move. Sometime, we just run past other group and no one attack. There's also a bug about
+  necromancer shade. Bot will go for the shade instead of the summoned pet."
+  - **The shade** (`PvpShade`). Nobody can attack a shaded Necromancer (`IsProtectedNecromancerShade`), and the
+    lists of enemies a group is given held the Necromancer, never its servant. In the played evenings the kill
+    target was a shade for 373 to 4,049 seconds an evening, and bots spent 1,380 to 16,731 bot-seconds aimed at
+    shades against 154 to 1,504 on servants. Now a shaded Necromancer stands in every such list as its servant,
+    which counts as its class and build. Fifteen minutes of bots before and after: 927 bot-seconds on a shade and
+    341 on a servant, then 2 and 654; kill target a shade 358 s, then 0.
+  - **The player at the wheel** (`PvpTeam.TravelWithLeader`, `PvpFormation.LeadOf`, `PaceToAPlace`). The seven
+    were sent to places about where the player stood a second ago, at full speed, and each order was held back
+    while a member still walked: they ran in bursts and trailed. Their places are now set two seconds ahead of a
+    player that moves, they go at the speed that brings them there, and the order is renewed each turn while it
+    moves. Once the fight is on, a member within reach of the enemy is left to its brain. Unit tests only.
+  - **No standing by a fight.** A group that left a fight alone stood by it until it ended: 1,335 to 3,897
+    team-seconds an evening in the four evenings of 10 December. The owner: "they should not stand idle waiting
+    for a team to be available." It now walks on at once: round the fight, back the way it came, or on its road
+    when the fight is off it (`StandsByAFightForSeconds = 0`, `GoesRoundForSeconds = 120`).
+  - **Roaming by sight** (the owner's model, kept in full in the memory note `8v8-area-roam-by-sight`): "In he 8v8
+    area, groups should be roaming. Human group does not know when a fight is happening until there's a kill spam
+    in the server chat ... If I see (Line of Sight allowing me to see) a fight, i'll just change my direction to
+    avoid it, run past and keep roaming. If I drive and I see a group not fighting, I have no idea if they are
+    resting or not, especially if they are moving. It's a different story if they are sitting down. If I drive
+    and I reach a fight that just ends, and we see the winning team moving away, we would most probably let them
+    go and rest, but that could be a weighed decision". Where nobody adds: a group of bots knows a group or a
+    fight only when one of its members sees it (within 6,500 units, by `PvpSight`; the player's group within its
+    4,000) or saw it in the last twenty seconds; it leaves a group to rest only when it saw it fight or sees it
+    at rest, by a roll for its kind (`LetsRestPercent`: Elite 95, Strong 90, Decent 80, Hunter 50, Adder 25,
+    Clingy 20, Bad 10; one roll a group and fight); a group within 2,500 units of a fight is left alone (4,500
+    before); and of two groups that want the same one, the nearer has it. A bot that rests does not sit for the
+    client, so "at rest" is its group's rest, not a sitting figure.
+  - **A member under the ground at its start** (`PvpArena.CreateBot`). Found in these evenings, not asked for:
+    the eight were set in a ring at the height of its middle, and on a hillside in Jamtland the seventh stood
+    under the ground, farther from the mesh than a path's start is looked for (64 units). Two groups stood 570
+    and 750 seconds there, each driver waiting for that member. Each member now stands on the ground of its own
+    spot. The slope is read from the heights of the groups beside it, not measured; no evening since has had a
+    group start there.
+  - **The rest.** The owner: "My mana regen is much slower than a bot, even when I sit down. Bots are all full
+    and ready to go before I am. The drive (with /8v8 drive on) says that everyone are rested and ready to move
+    and move. Then it says waiting for me. Happen enve when I only have 20% mana". A resting bot regained 5% of
+    its health, power and endurance a second (full in twenty seconds; the comment said "as a player sitting
+    does"); a player sitting has 12 power every three seconds. And a rest ended when the seven were full, and a
+    driver rested only when one of the seven was low. Asked which pace: "Use #2: Bots rest at a sitting player's
+    pace."
+    - A resting 8v8 bot has the game's own health and power every three seconds and a sitting player's four
+      endurance a second (`RestRegainsPercentPerSecond = 0`, `GameBot.RestsAsAPlayerSits`). Companions of the other
+      game modes and the autonomous gamebots are as before.
+    - Its healers heal and raise during a rest before they sit (`CheckHeals` in `TryPvpRest`): at fifteen health
+      every three seconds a fighter is not whole again by sitting.
+    - A team of bots rests 150 seconds at most (40 before), and a member more than 1,000 units from its group's
+      rest keeps coming (two that came back from their bind stood 3,600 and 5,200 units short of it for the
+      hundred seconds it rested).
+    - A rest stands while the player is not full and sits or casts, with ten seconds to sit down or to cast
+      again (`PvpCalls.PlayerHoldsARest`); a companion says "We are ready. Sit until you are; stand up when you
+      want to go." The driver counts its player when it looks who is low, and its rest may last 300 seconds.
+    - Counted, fifteen minutes of bots at the old pace and two at the new: 65 fights, then 49 and 64; the median
+      rest 34 s, then 87 and 62; the lowest member's power over a rest 35% to 79%, then 15% to 82% and 21% to
+      82%; a group that gave up on its dead with a raiser alive 0, then 0 and 1.
+  - **The emblem.** The owner, with a new Albion and a new Hibernian character brought in by `/8v8 guild join`:
+    "I had no embleem on my armor, so I tried to run /8v8 guild emblem but it said only guildmaster can use
+    emblem". A character that joins comes in at the lowest rank, and joining put no emblem on. Any character in a
+    guild that keeps a roster of companions now opens the emblem window (`PvpGuildEmblem.PicksTheEmblem`), and
+    joining puts the guild's emblem on its cloak and shields at once.
+  - **Evenings of bots, fifteen minutes each** (`20261207-162230` before; `20261211-115604` with the sight rules;
+    `20261211-124154` with everything): fights 44, 65, 64; wipes 20, 25, 21; groups told to wait by a fight 48,
+    1, 0; standing still fifteen seconds or more, outside a rest, 15 and 138 team-seconds in the last two; where
+    nobody adds no group was in a fight with two enemy groups. Some groups meet nobody for ten minutes: two in
+    the second of these, one in the third.
+  - **From the owner's first evening on this build** (`20261211-132751`, a Cleric with a caster group, two fights;
+    installed 09:07 the same day, backup `scrim-20261211-090710`, on the owner's "Everything stopped. You can
+    proceed"). *Unit tests (4,028) and one more evening of bots; the first and the third of these three cannot be
+    shown by bots.*
+    - "why are the paladin and other cleric staying close to me ?" The second Cleric stood still on its slot of
+      the following formation, 142 units from the player, for 29 seconds of the two fights, and went back to it
+      whenever the player stood; the Paladin guards a healer or caster by design, the player from 227 s of the
+      first fight and that Cleric in the second. An 8v8 companion no longer goes to its player's side while its
+      group fights or a companion drives (`BotBrain.FollowFormation`). The idle state sent it there with a driver
+      on (seen out of a fight); which state did in the fight was not pinned, so the walk itself is refused.
+    - "we kept extending, but everyone were almost stuck to each others, intead of taking space". The group was
+      jumped at its rest, within 120 units of its place, and a group that falls back keeps each healer's and
+      caster's place in it: nearest groupmate 178 units at the median and within 150 for 42% of the fight (349 and
+      17% in the fight before). Healers and casters that stand bunched as the fall-back begins are now set round
+      its place 400 units from each other (`PvpKite.Apart`, `MembersApart`). In evenings of bots, standing in a
+      fall-back: within 350 units of another 43% and 26% before, 25% after; within 150 units 23% and 7%, then 5%.
+    - "I like the rotating zones, i want to keep that feature but it would be nice to hav ea command to also
+      change the evening when I want to play a specific zone": `/8v8 evening <zone>` ends the player's evening and
+      begins one with that zone of the pool as its 8v8 zone; not in a fight. The evenings that begin by
+      themselves draw as before.
+  - **A group that finds no way on turns** (the owner, of a group found standing eight minutes on the Hibernian
+    road in Forest Sauvage after the waiting by fights was gone: "That should be fix with today's work if that's
+    the case no?"). It was older than this work and another fault: the way the server finds from Hibernia's start
+    in Forest Sauvage to the east field (28,000 units) ends 13,700 short of it, at (617255, 440031), and the group
+    stood at that end until its next rest took it elsewhere. Ten Hibernian groups stood there in six evenings, for
+    up to 515 seconds, two of them in the owner's evening of `20261210-194014`; no other start of any zone shows it
+    (the first point each group reached, counted over 22 evenings).
+    - A group that walks its road and has not got 300 units in 25 seconds, with no rest, wait or enemy to stand
+      for, makes for the nearest other point of its zone (`PvpRoam.FindsNoWay`, `AnotherWay`; the recording says
+      `noway`). *One evening of bots with Forest Sauvage as the 8v8 zone and the road as it was
+      (`20261211-160412`): both groups sent to the east field stood 25 and 30 seconds at the end of the way, turned,
+      and were at the north-east field 16 and 17 seconds later; nobody else stood on a road.*
+    - Hibernia's two roads into Forest Sauvage are one, to the north-east field, which eleven of eleven groups
+      sent there had reached (`PvpRoamZones.ForestSauvage`).
+    - "Should we add more legs on each maps ?" Not for this: the zones have 10 to 14 points and 18 to 37 legs, and
+      of the pairs of points within 16,000 units of each other 0 to 6 a zone have no leg. Left as they are.
+  - **A call the group can attack** (written 2026-12-11 while the owner played, when it was on no install. *Read
+    2026-12-12: it is in the code with unit tests (`UT_PvpKillTarget`), and in the build that was on the play
+    install from 2026-12-11 17:28 and in the one of 2026-12-12 06:24, found in both installed files. What it
+    changed in a fight has not been counted.*) The owner's evening of `20261211-163727`, a Cleric with a Paladin, a Minstrel, a Cabalist, a
+    Theurgist, two Sorcerers and a Cleric, lost in twelve minutes to a Midgard group that lost its Skald only: "so
+    basically, bot couldn't assist on the kill target and we just sat idle out of power in a stalemate", and then
+    "There's no [point] in calling a target that is unreachable. They need to switch to a target they can reach /
+    attack. In a caster group, like my albion group, casters also need to be able to attack it".
+    - Counted in that fight (703 seconds): the call stood within 1,500 units of at least two of the four casters
+      for 57% of the time and of none for 23%; a Healer called for 110 seconds was in range of none for 58% of
+      them, a Runemaster called for 82 seconds for 42%. For 245 of the seconds under half the casters reached the
+      call while at least half reached another enemy that was awake (the Warrior 104 seconds, a Healer 83, a
+      Runemaster 30, the Spiritmaster 19). The score had only the distance from the middle of the group's two
+      Assist members (the Cabalist and the Minstrel), at 5 a hundred units.
+    - The rule (`PvpKillWeights.OutOfReach`, `PvpKillTarget.CanAttack`, `ShortOfHalf`): the group counts who
+      would attack a call (everyone but its healers and its shield fighter, a player too) and who of them can
+      attack each enemy now: a fighter wherever its order lets it go (under Extend within the reach of its
+      healers and casters), anyone else within 1,500 units of where it stands, 1,700 for the target it is on. An
+      enemy that under half of them can attack loses up to 300, all of it when none can: more than a healer is
+      worth over a fighter. Half, so that a group of fighters with two casters runs at a healer as it did. The
+      player's own call (`/8v8 call assist`) stands as it did. The recording's `call` line has `InReach` and
+      `Attackers` for each choice.
+    - What it will not change, counted in the same fight: the four casters' own spells did 10,316 damage in twelve
+      minutes (4,556 on the call, 827 on another enemy, 4,933 on enemy pets), with the Cabalist and the Theurgist
+      under 30 power for most of it and each caster nearsighted 220 to 270 seconds; 21,600 was done by the
+      Theurgist's and the Cabalist's pets, 12,241 of it on enemies they had interrupt duty for.
+    - Before the change, over today's evenings of bots and the owner's (`reachall.py` of this session, not in the
+      repository): groups of mostly casters had their call in reach of half of them 75 to 82% of the time, and
+      for 10 to 15% it was not while another awake enemy was; groups of mostly fighters 84 to 90% and 7 to 12%.
+  - **A sleeping servant is woken** (written 2026-12-11 while the owner played; *built and on the scrim copy
+    since that afternoon with M13.85, on the play install since 17:28. In six matches of bots with a Necromancer
+    (`20261211-205540-test-alb-vs-mid-main-match-*`) its servant was put to sleep twelve times and twelve cures
+    were cast on it, five by the Sorcerer and seven by the Minstrel; ten of the sleeps ended within 2 to 8
+    seconds, two lasted 26 and 29 while the Sorcerer was asleep or being hit itself*). The owner, after their first fight with a Necromancer in the group (`20261211-163727`, against The
+    Black Fjord, a wipe in 144 seconds): "I am not sure if the necromancer did something". It did 407 damage and
+    ended at 429 of 452 power. A Midgard Healer's mez (70 seconds) landed on its servant three seconds after the
+    first blow; the servant stood about 65 seconds, cast six debuffs and one lifedrain in the sixteen it was
+    awake, was mezzed again and stood 46 more until the Midgard group attacked it; it died eight seconds later
+    and the Necromancer after it. *Read from the spells that landed on the servant, its speed and the one `wake`
+    line: the recording had the shade's state, not the servant's.* Since the morning's change the enemy takes the
+    servant where it took the shade, mez included, which is the game's own rule and is left.
+    - The group's Sorcerer had Clear Mind and did not cast it: a bot looked for sleepers among the members of its
+      group, where the shade is and the servant is not. The game lets the cure land on a servant (target Realm;
+      `RemoveSpellEffectHandler.OnDirectEffect` ends the mez on whoever it is cast on; for a player Necromancer
+      `SpellHandler.SelectTargets` itself sends it to the servant). Now both ways a bot picks a sleeper to wake
+      look at `PvpShade.Body` of each member: the scored choice of a Sorcerer or Bard
+      (`BotBrain.PvpRotation.cs`), and a healer's support (`BotBrain.cs`); a curer also stays for a sleeping
+      servant as for any sleeper (`PvpSquad`).
+    - The recording's `snap` line has `petMez` and `petStun`.
+  - **Left as it is on the owner's word** ("Let's leave the push or engage as is for now"): a called Push or
+    Engage does not take the nearest enemy group the seven see.
 - [x] **M13.83** (S) A group that waits out a fight stands off it; one that walks behind another does not follow it
   into a fight it has left alone (2026-12-07; branch `eight-zone-every-kind-lets-rest`; `v0.1.24`). On the play
   install since 2026-12-07 19:51 (backup `scrim-20261207-195157`, which puts `v0.1.23` back) and released, on
@@ -5923,8 +6322,9 @@ the owner's evenings, not from this table.
 
 ## Open questions
 
-*Read 2026-12-06.* Still open: the Sluaghbinder, and quick cast. The others were answered by
-later work; each has a line saying where.
+*Read 2026-12-06, and again 2026-12-12.* Still open: the Sluaghbinder. Quick cast was built on
+2026-12-06 itself (M13.80, `v0.1.21`). The others were answered by later work; each has a line
+saying where.
 
 - **Match throughput:** time cannot be accelerated. If parallel arenas (M2.5) are not enough,
   adding a time scale to the game loop is the fallback, and it touches a lot of code.
@@ -5964,7 +6364,7 @@ later work; each has a line saying where.
   Missing at any rank, because bots cannot use them: Speed of Sound, Mastery of
   Concentration, quick cast. The night's referee figures were all at rank 1.
   *Out of date since 2026-11-22: bots buy and use Speed of Sound and Mastery of Concentration
-  (M1.5). Quick cast is still missing.*
+  (M1.5), and since 2026-12-06 Quickcast (M13.80).*
 - **Speed of Sound (owner, several times):** the Bard, Skald and Minstrel's realm ability; a
   group that is jumped uses it to reposition or to run through, and a group that is kited
   uses it to get in. No bot has it.
@@ -5974,7 +6374,8 @@ later work; each has a line saying where.
   on enemy pets while they hit it. Bots have none: it is switched off for every kind of bot
   (`GameBot`, "Quickcast is explicitly disabled for all bot kinds"), and the ability's handler
   takes a player. To be built for 8v8 bots only.
-  *Still open on 2026-12-06 (M4.4): `GameBot` still ends the effect for every kind of bot.*
+  *Built later on 2026-12-06 for 8v8 bots (M4.4, M13.80, `v0.1.21`; the settings are `QuickCast` in
+  `pvp-weights.json`).*
 - **Races (owner, 2026-11-18, "for later"):** *answered, M13.79 and `v0.1.20`; the account
   follows.* The race of each class needs reworking. Every class
   has one fixed race (`PvpBuildCatalog.RaceOf`), "so two bots of a build have the same base

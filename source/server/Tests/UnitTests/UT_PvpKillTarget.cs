@@ -97,6 +97,55 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void ATargetTheGroupCannotAttackIsNotItsCall()
+        {
+            // The owner's evening of 2026-12-11, four casters and a Minstrel against a Midgard group: a Healer at the
+            // back was the call for 110 seconds, out of every caster's range for 58% of them, while the Warrior and a
+            // Runemaster stood where all four reached them. "They need to switch to a target they can reach / attack."
+            var healer = new PvpTargetView(0, PvpBuffArchetype.Healer, 100, false, 1_800, 300, Attackers: 5, InReach: 1);
+            var runemaster = new PvpTargetView(1, PvpBuffArchetype.Caster, 100, false, 1_300, 600, Attackers: 5, InReach: 4);
+            var warrior = new PvpTargetView(2, PvpBuffArchetype.Melee, 100, false, 400, 1_500, Attackers: 5, InReach: 5);
+            Assert.Multiple(() =>
+            {
+                Assert.That(PvpKillTarget.Choose([healer, runemaster, warrior], -1), Is.EqualTo(1), "only the Minstrel reaches the Healer");
+                Assert.That(PvpKillTarget.Choose([healer, warrior], 0), Is.EqualTo(2), "the call walked out of reach: a fighter they all reach");
+                Assert.That(PvpKillTarget.Choose([healer with { InReach = 3 }, runemaster, warrior], -1), Is.EqualTo(0), "half of them reach it: the Healer, as before");
+                // A leaning, like the rest: one short of half, the target being killed is kept.
+                Assert.That(PvpKillTarget.Choose([healer with { InReach = 2 }, runemaster, warrior], 0), Is.EqualTo(0));
+                Assert.That(PvpKillTarget.Choose([healer with { InReach = 2 }, runemaster, warrior], -1), Is.EqualTo(1));
+                // A group of fighters with two casters runs at a healer its casters do not reach, as it did.
+                Assert.That(PvpKillTarget.Choose([healer with { Attackers = 6, InReach = 4 }, runemaster with { Attackers = 6, InReach = 6 }], -1), Is.EqualTo(0));
+                // Not counted, or switched off: as before.
+                Assert.That(PvpKillTarget.Choose([healer with { Attackers = 0, InReach = 0 }, runemaster, warrior], -1), Is.EqualTo(0));
+                Assert.That(PvpKillTarget.Choose([healer, runemaster, warrior], -1, new PvpKillWeights { OutOfReach = 0 }), Is.EqualTo(0));
+                // Nobody in anybody's reach (the two groups stand off): the same for all, and the rest decides.
+                Assert.That(PvpKillTarget.Choose([healer with { InReach = 0 }, runemaster with { InReach = 0 }, warrior with { InReach = 0 }], -1), Is.EqualTo(0));
+            });
+        }
+
+        [Test]
+        public void WhoCanAttackAnEnemy_AndHowFarShortOfHalfTheGroupThatIs()
+        {
+            Assert.Multiple(() =>
+            {
+                // A caster from where it stands, as far as a spell carries; a little farther for the one it is killing.
+                Assert.That(PvpKillTarget.CanAttack(false, true, 1_500, false), Is.True);
+                Assert.That(PvpKillTarget.CanAttack(false, true, 1_501, false), Is.False);
+                Assert.That(PvpKillTarget.CanAttack(false, true, 1_700, true), Is.True);
+                Assert.That(PvpKillTarget.CanAttack(false, true, 1_701, true), Is.False);
+                // A fighter runs: wherever its order lets it go.
+                Assert.That(PvpKillTarget.CanAttack(true, true, 3_000, false), Is.True);
+                Assert.That(PvpKillTarget.CanAttack(true, false, 300, false), Is.False, "under Extend it keeps to its healers and casters");
+                Assert.That(PvpKillTarget.ShortOfHalf(5, 0), Is.EqualTo(1));
+                Assert.That(PvpKillTarget.ShortOfHalf(5, 1), Is.EqualTo(0.6).Within(0.001));
+                Assert.That(PvpKillTarget.ShortOfHalf(5, 2), Is.EqualTo(0.2).Within(0.001));
+                Assert.That(PvpKillTarget.ShortOfHalf(5, 3), Is.EqualTo(0));
+                Assert.That(PvpKillTarget.ShortOfHalf(4, 2), Is.EqualTo(0));
+                Assert.That(PvpKillTarget.ShortOfHalf(0, 0), Is.EqualTo(0), "nobody counted");
+            });
+        }
+
+        [Test]
         public void AWoundedEnemyScoresHigherThanAHealthyOneOfItsKind()
         {
             Assert.That(PvpKillTarget.Score(View(0, PvpBuffArchetype.Caster, health: 40)),

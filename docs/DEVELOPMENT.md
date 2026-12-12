@@ -172,9 +172,14 @@ window in `GameServer/commands/playercommands/Pvp8v8*.cs`, tests in
 | `PvpRecorder.cs` | Recordings: one JSON-lines file a match (`logs/scrims`), one a roam (`logs/roams`) |
 | `PvpControlChannel.cs` | Commands from outside the game (the tools below) |
 | `PvpCorpse.cs` | How a dead bot is shown to the client |
+| `PvpPlan.cs`, `PvpShade.cs`, `PvpStaleSlow.cs` | Since `v0.1.25`: a group's plan from who is in it; a shaded Necromancer counted as its servant; a slow that no spell holds any more is taken off |
 
 Every number that decides something is a weight with its reason beside it, and a file
-`pvp-weights.json` beside the server replaces any of them without a rebuild.
+`pvp-weights.json` beside the server replaces any of them without a rebuild. All of them are
+listed in [PVP-8V8-SETTINGS.md](PVP-8V8-SETTINGS.md), which `python source/tools/pvp_weights_doc.py`
+writes from the `///` note above each setting (it builds nothing; `--check` says whether the page
+is behind the code). Every other file and table that holds a setting is in
+[SETTINGS-FILES.md](SETTINGS-FILES.md).
 
 **The scrim server.** A second game folder (`D:\OfflineDAoC-scrim` by default; any other must
 have "scrim" in its name) used for bots-against-bots fights and for the owner's play tests. It is

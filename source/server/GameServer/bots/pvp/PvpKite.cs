@@ -56,6 +56,15 @@ namespace DOL.GS
         public int StandsSeconds { get; set; } = 16;
         /// <summary>A healer or caster keeps the place it had in the group, but no farther than this from the group's place.</summary>
         public int PlaceRadius { get; set; } = 600;
+        /// <summary>
+        /// Healers and casters that stood bunched when the group began to fall back are opened this far from each other
+        /// (PvpKite.Apart); an area mez reaches about 350. 0: each keeps the place it had, however near the others.
+        /// The owner's group, 2026-12-11, jumped while it rested within 120 units of its place: "we kept extending, but
+        /// everyone were almost stuck to each others, intead of taking space". In that fight a member's nearest
+        /// groupmate was 178 units away at the median and within 150 for 42% of its seconds (349 and 17% in the fight
+        /// before, begun from the road).
+        /// </summary>
+        public int MembersApart { get; set; } = 400;
         /// <summary>A member within this of its place has arrived.</summary>
         public int AtItsPlaceWithin { get; set; } = 150;
         /// <summary>The fighters stand this far on the enemy's side of the group's place, this far from each other.</summary>
@@ -233,6 +242,35 @@ namespace DOL.GS
         /// <summary>Whether a leg is walked and the group stands: its healers and casters have arrived, or have had the time to.</summary>
         public static bool Stands(float middleFromThePlace, long millisecondsSinceTheLeg, PvpKiteWeights weights) =>
             middleFromThePlace <= weights.ArrivedWithin || millisecondsSinceTheLeg >= weights.WalkAtMostMilliseconds;
+
+        /// <summary>
+        /// The places of a group's healers and casters about the place it falls back to. Where each is at least
+        /// <paramref name="apart"/> from the others they are kept; where some stood bunched all of them are set round
+        /// the place, neighbours that far from each other, each on the side it stood on, no farther than the radius.
+        /// </summary>
+        public static List<Vector2> Apart(IReadOnlyList<Vector2> offsets, int apart, int radius)
+        {
+            var kept = offsets.ToList();
+            if (apart <= 0 || kept.Count < 2)
+                return kept;
+            bool bunched = false;
+            for (int one = 0; one < kept.Count && !bunched; one++)
+                for (int other = one + 1; other < kept.Count && !bunched; other++)
+                    bunched = Vector2.Distance(kept[one], kept[other]) < apart;
+            if (!bunched)
+                return kept;
+            // The ring on which neighbours are that far apart; inside the radius, so with many members a little nearer.
+            float ring = Math.Min(radius, (float)(apart / (2 * Math.Sin(Math.PI / kept.Count))));
+            List<int> order = Enumerable.Range(0, kept.Count).OrderBy(index => Math.Atan2(kept[index].Y, kept[index].X)).ThenBy(index => index).ToList();
+            // Turned so that the first of them stays on its own bearing.
+            double turn = kept[order[0]].LengthSquared() < 1 ? 0 : Math.Atan2(kept[order[0]].Y, kept[order[0]].X);
+            for (int slot = 0; slot < order.Count; slot++)
+            {
+                double angle = turn + Math.PI * 2 * slot / order.Count;
+                kept[order[slot]] = new Vector2((float)Math.Cos(angle) * ring, (float)Math.Sin(angle) * ring);
+            }
+            return kept;
+        }
 
         /// <summary>Where a healer or caster stands from the group's place: where it stood from the middle of them, no farther than the radius.</summary>
         public static Vector2 Offset(Vector2 member, Vector2 middle, int radius)

@@ -2,6 +2,10 @@
 
 Every documentation file of this repository, with one line on what is in it. Last gone through on
 2026-12-06 (8v8 `v0.1.22`); the 8v8 pages name `v0.1.23` and `v0.1.24` (both 2026-12-07) where they changed them.
+On 2026-12-12 the 8v8 pages were brought up to `v0.1.25` (roadmap M13.84 to M13.86), released that day, and
+the two settings pages were added.
+
+**What is unfinished** is one section: *What is open*, at the top of [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md).
 
 **If you read only three:** [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md) to play,
 [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) to build, install and undo by yourself, and
@@ -25,8 +29,11 @@ and installed on the owner's own game.
 
 | File | What is in it |
 |---|---|
-| [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) | Running it without an assistant: where everything is, build, test, install, undo, the settings file, each installed version and its backup, the recordings. |
-| [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) | The plan and the full record: every milestone (M0 to M13), what was built, when, from which of the owner's remarks, how it was tested, and what is still open. Very long; search it by `M13.76` or by a word. |
+| [PVP-8V8-HANDOVER.md](PVP-8V8-HANDOVER.md) | Running it without an assistant: where everything is, build, test, install, undo, what to keep a copy of, the settings you are likely to change, each installed version and its backup, the recordings. |
+| [PVP-8V8-SETTINGS.md](PVP-8V8-SETTINGS.md) | Every setting of `pvp-weights.json` (403), with its built-in value and what it does, and how the file is spelled and read. Written by `source/tools/pvp_weights_doc.py`; do not edit by hand. |
+| [pvp-weights-defaults.json](pvp-weights-defaults.json) | The same settings as one file, all at their built-in values, to copy a piece from. Written by the same tool. |
+| [SETTINGS-FILES.md](SETTINGS-FILES.md) | Every file and database table that holds a setting of the running game, 8v8 or not: where it is, who reads and writes it, its keys and their values. |
+| [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) | The plan and the full record: every milestone (M0 to M13), what was built, when, from which of the owner's remarks, how it was tested. Its first section, *What is open*, lists everything unfinished. Very long; search it by `M13.76` or by a word. |
 | [PVP-8V8-PLAYBOOK.md](PVP-8V8-PLAYBOOK.md) | How the bots are meant to fight: how a fight is read, the group's orders, what each role leans toward. Soft rules, not a rulebook. |
 | [DAoC_8v8_Class_Playbook_Draft.md](DAoC_8v8_Class_Playbook_Draft.md) | An earlier review draft of class-by-class roles for the three main groups. Background for the playbook; not what is built. |
 | [PVP-8V8-ANALYSIS-2026-11-18.md](PVP-8V8-ANALYSIS-2026-11-18.md) | One reading of 150 bot matches from 2026-11-18 and why Albion won most. A snapshot; the bots have changed a lot since. |

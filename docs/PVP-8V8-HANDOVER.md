@@ -1,7 +1,8 @@
 # 8v8: running it yourself
 
 Written 2026-11-25 for the owner, to keep the 8v8 going without an assistant; brought up to date
-on 2026-12-06 for `v0.1.22` (and on 2026-12-07 for what `v0.1.23` and `v0.1.24` changed). The commands and a how-to for playing are in
+on 2026-12-06 for `v0.1.22`, on 2026-12-07 for `v0.1.23` and `v0.1.24`, and on 2026-12-12 for
+`v0.1.25`, which is what the game runs. The commands and a how-to for playing are in
 [PVP-8V8-QUICKSTART.md](PVP-8V8-QUICKSTART.md). Everything here is a command to type or a file to
 look at; the why of each thing is in [PVP-8V8-GUIDE.md](PVP-8V8-GUIDE.md) (how it plays) and
 [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md) (what was built, when and from which of your remarks).
@@ -11,7 +12,7 @@ Every other page is listed in [START-HERE.md](START-HERE.md).
 
 | Thing | Where |
 |---|---|
-| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.24` is what the game you play runs) |
+| The source, and these pages | `C:\Workspace\OfflineDAoC` (GitHub: your fork `FelixGagnonB/OfflineDAoC`; `main` is what is released, and tag `v0.1.25` is what the game you play runs) |
 | The game you play | `D:\OfflineDAoC`: release 0.37b with the 8v8 build installed over it. Its versions and backups are in the next section. |
 | The copy for trying things | `D:\OfflineDAoC-scrim` (has `pvp-test-commands.txt`, so every `/8v8` command answers there) |
 | The 8v8 code | `source\server\GameServer\bots\pvp`, the command in `source\server\GameServer\commands\playercommands\Pvp8v8Command.cs` |
@@ -59,7 +60,11 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. | `scrim-20261206-163537` |
 | `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. | `scrim-20261207-095124` |
 | `v0.1.23` | A piece of the 8v8 gear keeps its procs and its charges; casters and healers wear two pieces that give power and discharge them, fighters two that give endurance and an elixir; a free Recharger beside your Alchemist, which your companions use too. | `scrim-20261207-195157` |
-| `v0.1.24` | A group that waits for a fight to end stands 5,000 units off it and no longer in sight of it; a group that walks behind another does not follow it into a fight it has left alone; a group that goes to rest takes no place beside such a fight. **Installed now.** | (made by the next install) |
+| `v0.1.24` | A group that waits for a fight to end stands 5,000 units off it and no longer in sight of it; a group that walks behind another does not follow it into a fight it has left alone; a group that goes to rest takes no place beside such a fight. **The newest released version.** | `scrim-20261211-082301` |
+| (2026-12-11, 08:23) | Not tagged, the first of four builds that became `v0.1.25`; roadmap M13.84: nobody aims at a Necromancer's shade; your seven keep up when you lead; in the 8v8 zones a group roams by sight and stands by no fight; bots rest at a sitting player's pace and a rest waits for you; any character of your guild picks its emblem. | `scrim-20261211-090710` |
+| (2026-12-11, 09:07) | Not tagged, from your first evening on it: a companion does not walk to your side in a fight; healers and casters that fall back spread out; `/8v8 evening <zone>`. | `scrim-20261211-172817` |
+| (2026-12-11, 17:28) | Not tagged, M13.85: a group's plan from who is in it (the debuff for its own damage, nukes under it, a mezzer that nukes); a called target the group can reach; a sleeping servant is woken; a group that finds no way turns. | `scrim-20261212-062423` |
+| `v0.1.25` | Installed 2026-12-12 at 06:24: the three builds above and M13.86, a slow that stayed after its root is taken off. **Installed now.** The tag has three notes in the code and the pages of 2026-12-12 more than the installed file, and nothing that changes the game. | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -67,7 +72,59 @@ seven). Copy those two and `pvp-rosters.json` somewhere first.
 
 Files that are not in Git and that the game you play needs: `runtime\server\navmesh\zone163.nav`
 (Agramon's, built for it, 34 MB; roadmap M13.27) and `runtime\server\pvp-weights.json` (below).
-Delete that settings file and Thidranki is the 8v8 zone again.
+Delete that settings file and Thidranki is the 8v8 zone again, no Sorcerer charms, and bots rest
+at a sitting player's pace.
+
+## `v0.1.25`: what is on the game is what is released (2026-12-12)
+
+Three steps of the roadmap (M13.84, M13.85, M13.86) were installed on the game you play on your
+word between 2026-12-11 and 12, one after the other, and released together as `v0.1.25` on
+2026-12-12 on your word ("Make sure that everything that is on play server has been committed, pushed, merged and released on github").
+
+- **The installed file is the one built from that source.** `GameServer.dll` in
+  `D:\OfflineDAoC\runtime\server` (built 2026-12-12 06:01) has the same checksum as the file the
+  source tree built, and the only change to the server's source after that build is three notes
+  above settings in `PvpRealmPoints.cs`, which change nothing the game does.
+- **It was released without a new build.** You were in the game, so nothing was built or tested
+  on the day of the release; the last run of the unit tests (4,056 passed) and the last evening of
+  bots were those of the build of 06:01. The three notes have not been compiled.
+- **`git stash list` shows one entry**, "M13.84 working tree before the caster plan": the work of
+  M13.84 without M13.85, kept in case the plan was to come out again. It is of no use now:
+  `git stash drop` removes it.
+
+The steps of a release, for the next one, from `C:\Workspace\OfflineDAoC` in PowerShell (look at
+what `git status` lists before the second line; nothing of your game may be among it):
+
+    git status
+    git add -A
+    git commit -m "8v8: <what it is>"
+    git push -u origin <the branch>
+    gh pr create --fill
+    gh pr merge --merge
+    git switch main
+    git pull
+    git tag v0.1.26
+    git push origin v0.1.26
+    gh release create v0.1.26 --title "8v8 v0.1.26: <what it is>" --notes "<what it brought>"
+
+To go back to `v0.1.24` (server and game closed):
+
+    .\tools\deploy_scrim.ps1 -Runtime "D:\OfflineDAoC\runtime" -Rollback "D:\OfflineDAoC\deployment-backups\scrim-20261211-082301"
+
+`"RestRegainsPercentPerSecond": 5` in `pvp-weights.json` can stay: 5 is what `v0.1.24` has built in.
+
+## What to keep a copy of
+
+None of these is in Git, and nothing makes a copy of them for you:
+
+| What | Where | Why |
+|---|---|---|
+| Your characters and the world | `D:\OfflineDAoC\runtime\data\opendaoc.sqlite3.db` | The whole game: characters, items, guilds. Copy it with the server closed. |
+| Your companions, the guilds, your choices, your settings | `pvp-rosters.json`, `pvp-teams.json`, `pvp-players.json`, `pvp-weights.json` in `D:\OfflineDAoC\runtime\server` | Names and realm points of your seven, the 108 guilds and their records, your line-ups, your settings. |
+| Agramon's navigation mesh | `D:\OfflineDAoC\runtime\server\navmesh\zone163.nav` | Built for this fork, 34 MB; the game does not ship it. |
+| The Herald's history | `C:\Workspace\daoc-herald\state\events` | The only record of an evening once its full recording is deleted. |
+| The install backups | `D:\OfflineDAoC\deployment-backups` | Each puts an earlier version back. |
+| The assistant's notes of your decisions | `C:\Users\Felix\.claude\projects\C--Workspace-OfflineDAoC\memory` | Some thirty short text files: what you decided and why, by date. Claude Code reads them at the start of each session in this folder; another assistant does not know of them. `AGENTS.md` has the short form. |
 
 ## Build, test, install
 
@@ -80,7 +137,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (4,021 at `v0.1.24`), installs the build on the copy for trying
+It builds, runs the unit tests (4,021 at `v0.1.24`; 4,056 at `v0.1.25`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -114,6 +171,9 @@ pull; make a new branch; build and unit-test; `scrim_test.py`; read the recordin
 change does what it should; install on the game you play; then a pull request, merge, a tag
 `v0.1.x` and a GitHub release (`gh release create v0.1.22 --title "..." --notes "..."`).
 
+After a change to a setting's class (`PvpWeights` and the classes it holds), write the settings
+page again: `python source\tools\pvp_weights_doc.py`. It builds nothing.
+
 ## An evening on the game you play
 
 1. Start the game with its launcher as always. Leave the gamebot population at 0.
@@ -129,7 +189,8 @@ change does what it should; install on the game you play; then a pull request, m
    group in one click; `Bring them in` changes the group there and then, out of a fight.
 5. In the evening: `/8v8 call ...` (push, regroup, hold, engage, extend, assist, control,
    retreat, rest, die, abilities), `/8v8 who`, `/8v8 go <zone>`, `/8v8 rivals`, `/8v8 ranks`,
-   `/8v8 drive off|on`, `/8v8 lead off|on`, `/8v8 calls off|on`.
+   `/8v8 drive off|on`, `/8v8 lead off|on`, `/8v8 calls off|on`. `/8v8 evening <zone>` ends
+   your evening and begins one with that zone as its 8v8 zone (not in a fight).
 6. It ends when you leave the game. Everything earned is kept.
 
 To have every `/8v8` command on the game you play too (`prime`, `stop`, `status`, `setup`, a
@@ -138,7 +199,9 @@ trial at rank 8 and so on), put an empty file `pvp-test-commands.txt` in
 
 ## The files beside the server
 
-In `runtime\server` of each install. They are your game: none of them belongs in Git.
+In `runtime\server` of each install. They are your game: none of them belongs in Git. What is
+in each of them, key by key, and every other file or table that holds a setting of the game, is
+in [SETTINGS-FILES.md](SETTINGS-FILES.md).
 
 | File | What it holds |
 |---|---|
@@ -155,7 +218,10 @@ Deleting `pvp-teams.json` gives a fresh world of guilds at rank 1 level 1 on the
 ## Changing a number without building
 
 A file `pvp-weights.json` beside the server replaces the weights it names; the rest stay as
-built. The ones you are most likely to want, with what is built in:
+built. **All 403 of them, with what is built in and what each does, are in
+[PVP-8V8-SETTINGS.md](PVP-8V8-SETTINGS.md)**, a page a tool writes from the code; how the file is
+spelled and what happens to one that cannot be read is at its top. The ones you are most likely
+to want, with what is built in:
 
     {
       "Real": {
@@ -169,7 +235,12 @@ built. The ones you are most likely to want, with what is built in:
         "SorcererCharms": false,
         "EnemyNamesHidden": true,
         "EightZoneRestSeconds": 120,
-        "CleanZonesHaveNoAdds": true
+        "CleanZonesHaveNoAdds": true,
+        "RestRegainsPercentPerSecond": 0,
+        "TeamRestsAtMostSeconds": 150
+      },
+      "Plan": {
+        "Enabled": true
       },
       "Abilities": {
         "GroupPurgeApartSeconds": 15,
@@ -193,9 +264,17 @@ built. The ones you are most likely to want, with what is built in:
       }
     }
 
-The game you play has this one today (2026-12-06):
+The game you play has this one today (2026-12-12; the last line is your own of that morning):
 
-    {"Real": {"EightZone": "agramon, breifine, cruachan, collory, jamtland, uppland, yggdra, pennine, sauvage, snowdonia", "SorcererCharms": true}}
+    {
+      "Real": {
+        "EightZone": "agramon, breifine, cruachan, collory, jamtland, uppland, yggdra, pennine, sauvage, snowdonia",
+        "SorcererCharms": true,
+        "RestRegainsPercentPerSecond": 5
+      }
+    }
+
+The copy for trying things has the first two and not the third: bots there rest at the built-in pace.
 
 - `EveningGroups`: groups of each realm (20 at most: with 24 the server stalled for seconds at a
   time in a test; eight was the number until 2026-11-25).
@@ -210,6 +289,16 @@ The game you play has this one today (2026-12-06):
   third of the realm's (6 since 2026-11-30, 4 since `v0.1.14`, 2 before). With twelve groups a
   realm that is four.
 - `EightZoneRestSeconds`: how long a group that has just fought is left alone there.
+- `RestRegainsPercentPerSecond` (M13.84, M13.86): what a resting 8v8 bot regains of its health,
+  power and endurance each second. 0, as built since `v0.1.25`, is a sitting
+  player's pace (the game's own regeneration: a caster is full after two to three minutes); 5 is
+  full in twenty seconds, which is what was built in up to `v0.1.24` and what the game you play
+  has. Whatever it is, since `v0.1.25` a rest waits for you while you are not full and sit or cast.
+- `TeamRestsAtMostSeconds`: how long a team of bots rests at the most (150; 40 up to `v0.1.24`).
+- `Plan` (since `v0.1.25`; M13.85): `Enabled` false and every member
+  chooses as it did before a group had a plan. Its fourteen other numbers are on the settings page.
+- `Kill.OutOfReach` (-300, since `v0.1.25`): what a called target loses when under half of those who
+  would attack it can reach it. 0 and a call is made as it was.
 - `SorcererCharms`: on, an 8v8 Sorcerer or Mentalist makes itself a monster of level 48 and
   charms it before it sets off (off as built, on in the game you play since `v0.1.16`; M13.60).
 - `EnemyNamesHidden`: an 8v8 bot of another realm is shown by its realm rank's title, its guild
@@ -238,7 +327,17 @@ The game you play has this one today (2026-12-06):
   "Bolt", "Mesmerize", "Stun", "SpeedDecrease", "Amnesia", "CureMezz", "Heal",
   "SummonTheurgistPet"]`.
 
-Restart the server after a change. Not in that file (they are in the code): the size of a pack
+The file is read each time an evening begins, so by the code leaving the game and coming in
+again is enough (not tried); restarting the server is the sure way. A file with a mistake in it
+is not used at all and nothing on your screen says so, so check it after each change:
+
+    python source\tools\pvp_weights_doc.py --file "D:\OfflineDAoC\runtime\server\pvp-weights.json"
+
+It says whether the server can read the file, which names it will pass over (a misspelled
+setting, with the one you probably meant) and what the file changes. It starts nothing. Not in
+that file (they are in the code): how often each kind of guild leaves a resting group alone
+(`PvpRoam.LetsRestPercent`: elite 95 in a hundred, strong 90, decent 80, hunter 50, adder 25,
+clingy 20, bad 10), the size of a pack
 (`PvpTeamPool.PackMost`, 3), what each kind is like (`PvpPrimeTime.cs`, `PvpStyles.cs`), the five
 levels of play (`PvpNotice.cs`), the builds and ready-made groups (`PvpBuildCatalog.cs`), each
 realm's core and the benches (`PvpGuildBench.cs`), the race of each class
@@ -306,8 +405,21 @@ are only test output.
 
 ## What nobody has seen in a client yet
 
-As of the morning of 2026-12-06, before your session of that day. Built and tested by the
-automated tests and by fights and evenings of bots on the copy for trying things:
+As of the morning of 2026-12-06, before your session of that day, with the builds since added on
+top. Built and tested by the automated tests and by fights and evenings of bots on the copy for
+trying things:
+
+- **`v0.1.25`, installed in four builds between 2026-12-11 08:23 and 2026-12-12 06:24 (M13.84 to
+  M13.86):** you have played three evenings on them (a Cleric with a caster group twice on 2026-12-11, a Hero on 2026-12-12). What
+  you reported from them is in the roadmap and was built on. Nothing was written down from you on
+  whether any of this looked right: your seven keeping up when you lead; a rest going on while
+  you sit ("We are ready. Sit until you are; stand up when you want to go."); the emblem on a
+  character that joined your guild; `/8v8 evening <zone>`; enemies hitting a Necromancer's servant
+  and not its shade; groups in the 8v8 zone walking on and not standing by a fight; your Cabalist
+  debuffing before the nukes; a call moving off a target your casters cannot reach. Cannot be
+  shown by bots at all, and so read in the code and unit-tested only: you at the wheel, the rest
+  that waits for you, the emblem, your own nukes counted for the group's plan. The slow that
+  stayed on your Eldritch was not reproduced; the fix was made from reading the code.
 
 - **`v0.1.18`, not yet played on the game you play:** the Friar, Necromancer, Reaver, Thane,
   Animist and Valewalker and the second specs; the healing Warden; guilds picking eight from a
@@ -368,6 +480,17 @@ automated tests and by fights and evenings of bots on the copy for trying things
   minutes); the cause is not known (roadmap M13.44, closed unread on the owner's word, 2026-12-06).
 - The number of groups out in an evening stays what it was: a population that rises and thins
   is not built (M11.4, closed on the owner's word, 2026-12-06: guilds that log off and the bench do enough).
+- A raised bot has no resurrection sickness and no six seconds without damage; a raised player
+  has both. Left on your word (2026-12-06: "let's ignore it for the bots/companions").
+- In the 8v8 zone a bad or casual group attacks a group that has just fought (2026-12-07: "That's
+  fine as is, they are bad/casual, just like it was back in the days with real humans").
+- Under Speed of Sound a stunned or mezzed character keeps running and cannot attack: the game's
+  1.65 behaviour, on your word (2026-12-07).
+- A called Push or Engage does not take the nearest enemy group your seven see (2026-12-11:
+  "Let's leave the push or engage as is for now").
+- Albion's group of fighters with a Necromancer lost six of six matches of bots: the Necromancer
+  had no servant for 43% of its time in a fight (M13.85). Not fixed.
+- A Theurgist is under 30 power for a quarter to a half of a fight (M13.85). Nothing built for it.
 - The creation points of the Minstrel, the Skald and the Valewalker bots are spent as a melee
   class's (15 strength, 10 constitution). That was the assistant's choice: those three were in
   none of the lists the owner answered (roadmap M13.79). The character you play is not changed
