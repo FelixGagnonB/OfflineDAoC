@@ -12,10 +12,16 @@ Written 2026-11-16 from a code assessment, when nothing in it had been built.
 Everything that is not finished, in one place. Read against the code, the play install and this file on
 2026-12-12, with nothing built or run that day: the owner was playing.
 
+**0. Built and tested by machine, not seen in play: M13.87.** The player's group with a companion at the wheel
+turns back only from a fight its road passes. On the play install since 2026-12-13 08:33 on the owner's word, and
+committed on the branch `driver-turns-only-when-its-road-passes`; not merged, not released. Unit tests and one
+evening of bots passed; no evening of bots has a companion at the wheel, so the change itself has not been seen to
+work. Still to hear: that the driver no longer goes back and forth by a fight that is off its road.
+
 **1. Released as `v0.1.25`, and not yet said to work.** M13.84, M13.85 and M13.86 were one uncommitted working
 tree on the branch `shade-servant-target-and-player-wheel` until 2026-12-12, when the owner had them committed,
 merged and released: "Make sure that everything that is on play server has been committed, pushed, merged and released on github". The build made
-from that tree on 2026-12-12 at 06:01 is the one installed in `D:\OfflineDAoC` (the installed file and the
+from that tree on 2026-12-12 at 06:01 was the one installed in `D:\OfflineDAoC` until 2026-12-13, when M13.87 went over it (the installed file and the
 tree's own build have the same checksum; found in it: the shade, the plan, the reach of a call, the stale slow,
 `/8v8 evening <zone>`). The backup `scrim-20261211-082301` puts `v0.1.24` back. The release was made without a
 new build or test run, the owner being in the game: the tag has three notes above settings in
@@ -59,6 +65,13 @@ word from the owner that any of the changes was seen to work.
   recording names a spell that got past the fix.
 - *A member that started under the ground* (M13.84): the slope was read from the heights of the groups beside it,
   not measured; no evening since has had a group start there.
+- *Healers of a group that falls back as one ran back and forth in a fight* (found 2026-12-12, not changed): in
+  the owner's lost fight of `20261212-132143` (236 to 345 s) both Healers went between two spots for 15 to 20
+  seconds at a time and cast almost nothing: the kite sent each back to its spot, and its own choice sent it to
+  an enemy to mez or a groupmate to wake. The assistant took the owner's report of the driver for this and wrote a
+  change for it. The owner: "I am not sure if all the previous changes are required ?" It is set aside, unbuilt,
+  in a git stash of this working copy ("draft, set aside 2026-12-12: a healer on its spot in a kite ..."), and is
+  in no branch.
 - *Left as it is on the owner's word:* a called Push or Engage does not take the nearest enemy group the seven see.
 
 **3. Parked on the owner's word, unticked and not work in progress:** **M10.4** (tuning rounds, the three levels,
@@ -4484,6 +4497,49 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [ ] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
+  `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
+  ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Committed; not merged, not
+  released.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
+  (`scrim_test.py`: passed, 25 fights, no fault). The change itself was not exercised: see Tests.*
+  - **The owner**, behind its Pacification Healer on Agramon as a Spiritmaster: "Healer is stuck between 2 log
+    because there's a fight", and then: "driver, pac healer in this, was going back and forth between the same 2
+    legs, because there was a fight near us".
+  - **In the recording** (`20261212-132143-prime-play-4zones`, 444 to 600 s) the group turned away five times in
+    two and a half minutes and walked the way between Midgard's start and the point south-west of it four times.
+    `python source/tools/pvp_driver_turns.py <recording> --each`:
+
+    | At | The fight it had left alone | From its way | From the group |
+    |---|---|---|---|
+    | 461 s | Merlin's Apprentices and Bledmeer Berserks | 700 | 5,550 |
+    | 510 s | Moonlit Grove and Huginn and Muninn | 3,300 | 5,750 |
+    | 523 s | the same, behind it | 8,350 | 8,550 |
+    | 557 s | Merlin's Apprentices and Bledmeer Berserks, moved off east | 6,250 | 9,350 |
+    | 586 s | Moonlit Grove and Huginn and Muninn, behind it | 8,150 | 8,700 |
+
+    The first two fights were on its road. The last three turns were from those same two fights once the group
+    had walked off: each came back within 9,000 units of it, and it turned again, one to twelve seconds into a
+    leg that did not lead to them.
+  - **The cause.** A group of bots that comes on a fight it leaves alone turns back or goes round only when its
+    road passes within 4,000 units of that fight, and otherwise walks its road (2026-12-11, M13.84). The player's
+    group with a companion at the wheel had its own line of code and never got that check: it turned back from
+    any such fight within 9,000 units. A fight that hovers at that line sets it off again each time it crosses.
+  - **How often.** The owner's twelve evenings of 2026-12-10 to 12 with a companion at the wheel: 50 turns at a
+    fight left alone; in 17 the group turned back from a fight on its road, in 23 from one off its road, and in
+    10 it walked on (no way back). The fights are rebuilt from the recording's `draw` lines, so a turn may be
+    counted a few units off the server's measure.
+  - **What was written.** `PvpRoam.ItsRoadPassesAFight` (with `RoadPassesAFight`, which has no game objects in
+    it): the one check for both kinds of group. A driven group whose road does not pass the fight walks on, and
+    the recording says "walks on, the fight is off its road" (`passes` in the `turn` line). Nothing else of the
+    driver changes: it still turns back from a fight on its road, and still picks no way that passes one.
+  - **What it does not do.** With fights on every road out of a point the group still goes back and forth: at
+    557 s the way south from Midgard's start passed 3,500 from a fight the group had not seen yet.
+  - **Tests.** One unit test with the recording's positions (`AGroupTurnsBackOnlyFromAFightItsRoadPasses`). An
+    evening of bots has no group with a companion at the wheel, so it can only show that groups of bots, which
+    now share the check, behave as before: in `20261212-204029-prime-4zones` (scrim copy) they turned nine times
+    at a fight left alone, five back from a fight on their road, one round it, three on along a road the fight
+    was off. The change itself shows in an evening the owner plays: `pvp_driver_turns.py` should count no turn
+    back from a fight off its road.
 - [x] **M13.86** (S) A slow that stays after its root; the rest's pace on the play install (2026-12-12; same
   branch, on top of M13.85). **On the play install since 2026-12-12 06:24 on the owner's word ("go ahead, you can
   deploy"; backup `scrim-20261212-062423`). Released as `v0.1.25` on 2026-12-12 on the owner's word.**

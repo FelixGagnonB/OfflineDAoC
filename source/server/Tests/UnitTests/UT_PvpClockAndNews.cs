@@ -184,6 +184,24 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AGroupTurnsBackOnlyFromAFightItsRoadPasses()
+        {
+            // The owner's group on Agramon, 2026-12-12, behind its Pacification Healer, on its way from Midgard's start to
+            // the point south of it (recording 20261212-132143). At 461 s the fight it had left alone was on that way.
+            (int X, int Y)[] road = [(538288, 465752)];
+            Assert.That(PvpRoam.RoadPassesAFight((538139, 459709), road, 0, [(538975, 465198)]), Is.True);
+            // At 557 s, on the same way again, that fight had moved off to the east: 9,300 units from the group and 6,250
+            // from its way. It turned back all the same, and so walked the same two legs again and again.
+            Assert.That(PvpRoam.RoadPassesAFight((538143, 456959), road, 0, [(544514, 463793)]), Is.False);
+            // What is behind it is not on its road: the fight it turned from at 510 s, seen from the leg it took next.
+            Assert.That(PvpRoam.RoadPassesAFight((532195, 459898), road, 0, [(527783, 467223)]), Is.False);
+            // Either fight is enough; a group with no road turns as it did before.
+            Assert.That(PvpRoam.RoadPassesAFight((538143, 456959), road, 0, [(544514, 463793), (538975, 465198)]), Is.True);
+            Assert.That(PvpRoam.RoadPassesAFight((538143, 456959), null, 0, [(544514, 463793)]), Is.True);
+            Assert.That(PvpRoam.RoadPassesAFight((538143, 456959), road, 0, []), Is.False, "no fight it has left alone");
+        }
+
+        [Test]
         public void ATeamDoesNotTakeAWayThatPassesAFightThatIsNotItsOwn()
         {
             PvpRoamMap map = PvpRoamZones.Agramon;
