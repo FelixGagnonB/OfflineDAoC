@@ -243,6 +243,28 @@ namespace DOL.GS
         public static eSpellType? RestCure(bool diseased, bool poisoned, bool nearsighted) =>
             diseased ? eSpellType.CureDisease : poisoned ? eSpellType.CurePoison : nearsighted ? eSpellType.CureNearsightCustom : null;
 
+        /// <summary>
+        /// Whose nearsight a healer lifts in a fight: a healer or a caster of its group, bot or player; a fighter does
+        /// not care. Until 2026-12-13 the list was of bots only. The owner, that day: "when I play a caster and get
+        /// nearsighted, how man time do I get cured?" In their recorded evenings on a caster they were nearsighted
+        /// 31 times and cured once, and that once by a cure meant for a bot (see <see cref="IsCure"/>); the healers
+        /// and casters among the bots of their group were cured 144 times of 1,104 (`source/tools/pvp_cures.py`).
+        /// </summary>
+        public static bool NearsightIsCured(bool pvpBot, bool player, PvpBuffArchetype archetype) =>
+            (pvpBot || player) && archetype != PvpBuffArchetype.Melee;
+
+        /// <summary>
+        /// A cure, which is cast at the member that has the thing and at nobody else. The game counts a cure among its
+        /// healing spells, and so the sharing out of heals (<see cref="Choose"/>) took a healer's cure as a heal: it
+        /// went to whoever was most hurt, or was not cast when nobody was. In the owner's 106 recorded evenings, of
+        /// the cures every team finished, 4,669 of 7,134 Cure Nearsights went to a member that was not nearsighted,
+        /// 7,273 of 20,589 Cure Mezzes to one that was awake and 27,093 of 47,588 Cure Diseases to one without a
+        /// disease (counted 2026-12-13, `source/tools/pvp_cures.py`).
+        /// </summary>
+        public static bool IsCure(eSpellType type) =>
+            type is eSpellType.CureMezz or eSpellType.CureNearsight or eSpellType.CureNearsightCustom or eSpellType.CureDisease or
+                eSpellType.CurePoison or eSpellType.CureAll;
+
         /// <summary>True when a heal being cast is no longer worth finishing.</summary>
         public static bool DropsHeal(int targetHealthPercent, bool targetTrained, PvpHealWeights weights) =>
             weights.DropHealAtPercent > 0 && !targetTrained && targetHealthPercent >= weights.DropHealAtPercent;

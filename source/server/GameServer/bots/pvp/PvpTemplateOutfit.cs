@@ -260,13 +260,21 @@ namespace DOL.GS
         /// from, 1,006 have a proc and 653 of those name a spell the game does not have (the play install's item
         /// table, 2026-12-07): it does nothing, and a player's every blow with such a weapon writes an error in the
         /// server's log (GameLiving.CheckWeaponMagicalEffect).
+        ///
+        /// A proc that strikes an area is taken off too. The owner, 2026-12-13, told that the area heat proc on
+        /// their Hero's weapon had woken five sleeping enemies that were not the called target in four evenings:
+        /// "I would remove that weapon aoe proc". Of the items of level 45 and over, 113 have such a proc, 107 of
+        /// them weapons: seven spells, each with a radius of 350 or 700 around the enemy struck (the scrim copy's
+        /// item table, that day). A charge with an area stays: its wearer chooses when to use it.
         /// </summary>
         /// <param name="hasSpell">Whether the server has a spell of that number.</param>
-        public static void KeepMagic(DbInventoryItem item, Func<int, bool> hasSpell)
+        /// <param name="strikesAnArea">Whether the spell of that number strikes around its target; left out, none does.</param>
+        public static void KeepMagic(DbInventoryItem item, Func<int, bool> hasSpell, Func<int, bool> strikesAnArea = null)
         {
-            if (item.ProcSpellID != 0 && !hasSpell(item.ProcSpellID))
+            bool Goes(int proc) => !hasSpell(proc) || strikesAnArea?.Invoke(proc) == true;
+            if (item.ProcSpellID != 0 && Goes(item.ProcSpellID))
                 item.ProcSpellID = 0;
-            if (item.ProcSpellID1 != 0 && !hasSpell(item.ProcSpellID1))
+            if (item.ProcSpellID1 != 0 && Goes(item.ProcSpellID1))
                 item.ProcSpellID1 = 0;
             if (item.SpellID != 0 && !hasSpell(item.SpellID))
                 item.SpellID = item.Charges = 0;
@@ -276,8 +284,11 @@ namespace DOL.GS
 
         private static bool HasSpell(int spell) => SkillBase.GetSpellByID(spell) != null;
 
+        private static bool StrikesAnArea(int spell) => SkillBase.GetSpellByID(spell) is { Radius: > 0 };
+
         /// <param name="hasSpell">Whether the server has a spell of that number; left out, the server is asked.</param>
-        public static void Apply(DbInventoryItem item, PvpTemplateItem plan, Func<int, bool> hasSpell = null)
+        /// <param name="strikesAnArea">Whether the spell of that number strikes around its target; left out with <paramref name="hasSpell"/>, the server is asked.</param>
+        public static void Apply(DbInventoryItem item, PvpTemplateItem plan, Func<int, bool> hasSpell = null, Func<int, bool> strikesAnArea = null)
         {
             item.Level = PvpTemplateGenerator.ItemLevel;
             item.Quality = 100;
@@ -304,7 +315,7 @@ namespace DOL.GS
             if (armour || weapon)
                 item.Bonus = 35;
 
-            KeepMagic(item, hasSpell ?? HasSpell);
+            KeepMagic(item, hasSpell ?? HasSpell, strikesAnArea ?? (hasSpell == null ? StrikesAnArea : null));
             item.ExtraBonus = item.ExtraBonusType = 0;
             (item.Bonus1, item.Bonus1Type) = At(plan, 0);
             (item.Bonus2, item.Bonus2Type) = At(plan, 1);

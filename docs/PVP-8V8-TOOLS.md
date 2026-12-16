@@ -38,6 +38,7 @@ Start with the first that answers your question:
 | **The whole zone to play back** | `python pvp_roam.py <recording> --html`: one page with every member as a dot, to play and drag through, with a view that follows one team. |
 | **An answer nothing above gives** | `python pvp_lines.py <recording> ...` (next section). |
 | **A bot that only walks** | `python pvp_stuck.py <recording>`: bots that travelled far slower than their group with nothing holding them. None listed is the healthy answer. |
+| **Whether you, or anybody, got cured** | `python pvp_cures.py <recording, or the folder of them>`: every finished Cure Nearsight, Cure Mez and Cure Disease, and whether its target had the thing; every nearsight on a healer or caster and whether it was cured, the member died with it or it ran out, with yours apart. `--each` lists your own. |
 | **Whether calls were on targets the group could reach** | `python pvp_reach.py <recording>`. |
 | **Whether your driver ran evenly** | `python pvp_behind_driver.py <recording>`. |
 | **Many evenings at once** | The Herald (`C:\Workspace\daoc-herald`; handover page, *The recordings and the Herald*): guild standings, rosters, guild against guild, over every evening it has read. |
@@ -165,6 +166,7 @@ found fastest with `pvp_lines.py <recording> <kind>`.
 | `pvp_behind_driver.py` | How evenly the companion that drives ran and how you followed. |
 | `pvp_lines.py` | Any lines of a recording, picked and counted (2026-12-12). |
 | `pvp_stuck.py` | Bots stuck slow with nothing holding them (2026-12-12, roadmap M13.86). |
+| `pvp_cures.py` | Whether cures reached a member that had the thing, and how each nearsight on a healer or caster ended (2026-12-13, roadmap M13.88). |
 | `pvp_reach.py` | Whether a called target was in reach of those who would attack it (2026-12-11, roadmap M13.84). Its classes and distances are written into the file. |
 
 ### They read a match (`logs\scrims`, or the `cuts` of an evening); safe while you play

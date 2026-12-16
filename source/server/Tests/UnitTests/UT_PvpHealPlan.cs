@@ -236,6 +236,36 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AHealerLiftsNearsightFromThePlayerAsFromABot()
+        {
+            // The owner, 2026-12-13: nearsighted 31 times on a caster and cured once. The list was of bots only.
+            Assert.Multiple(() =>
+            {
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: false, player: true, PvpBuffArchetype.Caster), Is.True, "the player on a caster");
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: false, player: true, PvpBuffArchetype.Healer), Is.True, "the player on a healer");
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: true, player: false, PvpBuffArchetype.Caster), Is.True);
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: true, player: false, PvpBuffArchetype.Healer), Is.True);
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: false, player: true, PvpBuffArchetype.Melee), Is.False, "a fighter does not care");
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: true, player: false, PvpBuffArchetype.Melee), Is.False);
+                Assert.That(PvpHealPlan.NearsightIsCured(pvpBot: false, player: false, PvpBuffArchetype.Caster), Is.False, "a pet, or a bot that is not of the 8v8");
+            });
+        }
+
+        [Test]
+        public void ACureIsNotSharedOutAsAHealIs()
+        {
+            // The game counts a cure among its healing spells; the sharing out of heals sent it to whoever was most hurt.
+            Assert.Multiple(() =>
+            {
+                foreach (eSpellType cure in new[] { eSpellType.CureMezz, eSpellType.CureNearsightCustom, eSpellType.CureNearsight,
+                             eSpellType.CureDisease, eSpellType.CurePoison, eSpellType.CureAll })
+                    Assert.That(PvpHealPlan.IsCure(cure), Is.True, cure.ToString());
+                foreach (eSpellType heal in new[] { eSpellType.Heal, eSpellType.HealOverTime, eSpellType.SpreadHeal, eSpellType.Resurrect })
+                    Assert.That(PvpHealPlan.IsCure(heal), Is.False, heal.ToString());
+            });
+        }
+
+        [Test]
         public void TheGroupsHealOverTimeIsCastOnceTwoAreHurtAndItIsNotRunning()
         {
             // The Friar's Encouragement: in three bot fights of 2026-12-04 neither Friar cast it once.
