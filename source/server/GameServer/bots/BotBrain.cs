@@ -5314,8 +5314,9 @@ namespace DOL.AI.Brain
                         }
                     }
 
-                    // An 8v8 healer lifts nearsight from a caster or healer of its group (itself too)
-                    // once nobody is below 65% health and it has no sleeper to wake (a healer with a cure for
+                    // An 8v8 healer lifts nearsight from a caster or healer of its group (itself too, and the
+                    // group's player: PvpHealPlan.NearsightIsCured) once nobody is below 65% health and it has
+                    // no sleeper to wake (a healer with a cure for
                     // mezz casts that first; one without, a Cleric, does not wait for the sleepers): a fighter
                     // does not care, and the cast is long (bots/pvp/PvpHealPlan.cs).
                     if (spellToCast == null && (spellTarget == null || spellTarget.HealthPercent >= 65) && BotBody.IsPvpBot &&
@@ -5323,8 +5324,8 @@ namespace DOL.AI.Brain
                         cureNearsight.CastTime <= PvpWeights.Of(BotBody).Heal.CureNearsightMaxCastTime && CheckHealSpell(cureNearsight))
                     {
                         GameLiving blind = Body.Group.GetMembersInTheGroup()
-                            .Where(member => member.IsAlive && InSupportReach(member) && member is GameBot { PvpBuild: { } build } &&
-                                             PvpBuffPlan.ArchetypeOf(build) != PvpBuffArchetype.Melee &&
+                            .Where(member => member.IsAlive && InSupportReach(member) &&
+                                             PvpHealPlan.NearsightIsCured(member is GameBot { PvpBuild: not null }, member is GamePlayer, PvpMember.ArchetypeOf(member)) &&
                                              member.effectListComponent.ContainsEffectForEffectType(eEffect.Nearsight))
                             .OrderByDescending(PvpCureMezPriority).FirstOrDefault();
                         if (blind != null)

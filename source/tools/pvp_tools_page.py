@@ -30,6 +30,7 @@ TOOLS = [
         ("pvp_lines.py", "Any lines of a recording, picked and counted: for a question no other tool answers.", "python pvp_lines.py <rec>\npython pvp_lines.py <rec> cast n=<bot> --count spell\npython pvp_lines.py <rec> hit d=<you> --sum dmg --count a"),
         ("pvp_stuck.py", "Bots that travelled far slower than their group with nothing holding them. None is the healthy answer.", "python pvp_stuck.py <rec>"),
         ("pvp_reach.py", "Whether a group's called target was in reach of those who would attack it.", "python pvp_reach.py <rec>"),
+        ("pvp_cures.py", "Whether cures reached a member that had the thing, and how each nearsight on a healer or caster ended (yours too).", "python pvp_cures.py <rec>\npython pvp_cures.py <folder of recordings> --each"),
     ]),
     ("They read a match (a lane fight, or a fight cut out of an evening)", True, [
         ("pvp_review.py", "One match as text, second by second.", "python pvp_review.py cuts\\<match>.jsonl --from 20 --to 60"),

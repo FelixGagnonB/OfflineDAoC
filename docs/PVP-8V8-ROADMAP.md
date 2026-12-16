@@ -7,16 +7,22 @@ fighting.
 
 Written 2026-11-16 from a code assessment, when nothing in it had been built.
 
-## What is open (read 2026-12-12)
+## What is open (read 2026-12-12; M13.87 to M13.90 added 2026-12-16)
 
 Everything that is not finished, in one place. Read against the code, the play install and this file on
 2026-12-12, with nothing built or run that day: the owner was playing.
 
-**0. Counted in the owner's evenings, with no word from the owner: M13.87.** The player's group with a companion
-at the wheel turns back only from a fight its road passes. On the play install since 2026-12-13 08:33 on the
-owner's word. In the nine evenings the owner played with a companion at the wheel from then to 2026-12-15 the
-group turned back from no fight that was off its road (36 turns; 23 of 50 before). Still to hear: that it looked
-right from behind the driver.
+**0. Released as `v0.1.26` on 2026-12-16, and not yet said to work: M13.87 to M13.90.** One build, on the play
+install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"); the installed file has the checksum
+of the build the unit tests (4,060 passed) and the evening of bots `20261216-131231-prime-4zones` ran on. The
+backup `scrim-20261216-091745` puts `v0.1.25` with M13.87 back.
+
+| Step | What it is | Tested by | Still to hear |
+|---|---|---|---|
+| M13.87 | With a companion at the wheel the player's group turns back only from a fight its road passes | Unit tests; nine evenings the owner played on it from 2026-12-13 to 15: no turn back from a fight off its road in 36 turns (23 of 50 before) | Whether it looked right from behind the driver |
+| M13.88 | A cure reaches the member that has the thing; the player is cured of nearsight in a fight as a bot is | Unit tests; two evenings of bots (47 of 49 Cure Nearsights at a nearsighted member on 2026-12-16; 4 of 26 before the fix) | The owner cured of nearsight as a caster: no evening of bots has a player (`pvp_cures.py <the recording>`) |
+| M13.89 | No proc that strikes an area on 8v8 gear | Unit test; two evenings of bots (49 and 19 procs struck, none with a radius). `audit-builds` was not run | The owner's own weapon keeps its proc until `/8v8 ready <class>` |
+| M13.90 | The player's group is on the field only where its road can be walked | Unit tests only: it takes a player standing in a zone that is not of the evening | That the group no longer runs for the wall |
 
 **1. Released as `v0.1.25`, and not yet said to work.** M13.84, M13.85 and M13.86 were one uncommitted working
 tree on the branch `shade-servant-target-and-player-wheel` until 2026-12-12, when the owner had them committed,
@@ -65,6 +71,9 @@ word from the owner that any of the changes was seen to work.
   recording names a spell that got past the fix.
 - *A member that started under the ground* (M13.84): the slope was read from the heights of the groups beside it,
   not measured; no evening since has had a group start there.
+- *What more cures cost the healing* (M13.88): every team's cures for mez and disease now land and are cast
+  when nobody is hurt. What that takes from the healers' heals is not measured.
+- *A player that walks out of an evening's zone into the frontier zone beside it* (M13.90): not looked at.
 - *Healers of a group that falls back as one ran back and forth in a fight* (found 2026-12-12, not changed): in
   the owner's lost fight of `20261212-132143` (236 to 345 s) both Healers went between two spots for 15 to 20
   seconds at a time and cast almost nothing: the kite sent each back to its spot, and its own choice sent it to
@@ -4497,10 +4506,93 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
+- [ ] **M13.90** (S) The player's group is on the field only where its road can be walked (2026-12-13; same
+  branch as M13.88). **On the play install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"; backup `scrim-20261216-091745`, which puts `v0.1.25` with M13.87 back). Released as `v0.1.26` that day on the same word.** *Unit tests only (4,060 passed); unticked until the owner has stood there.* The owner, with an Albion Cleric:
+  "With Albion, on agramon, it ran to zone wall to get to their next leg. You can check my current evening. We
+  just hit the wall".
+  - **What the recording shows** (`20261213-154237`): the evening was in Emain Macha, Odin's Gate, Breifine and
+    Forest Sauvage, with Breifine the 8v8 zone; Agramon was no zone of it. The Cleric had logged off at Agramon's
+    Albion start on an evening Agramon was the 8v8 zone, so the evening began in Forest Sauvage, where its last
+    had (`PvpRoam.BeginsIn`, M13.56), and the player was left where it stood. Its group HHH was made beside it on
+    Agramon with Forest Sauvage's road: the team lines say `sauvage` at 545274, 479764, which is Agramon's Albion
+    start. The companion at the wheel made for the nearest point of that road, Sauvage's south-west field
+    (584016, 464560), 38,700 units east: the group went 3,500 units east in 150 seconds and no `leg` line was
+    written for it in the 225 seconds read.
+  - **Why:** `PvpRoam.FrontierUnder` counts Agramon (and every frontier zone) as frontier ground on any
+    evening, and "on frontier ground" was all it took for the group to be on the field.
+  - **Built:** `PvpRoam.IsOnTheField`: the group is on the field in a zone of the evening, or in a frontier zone
+    of the region its road is in (as before: the player walks from one zone into the next). On other ground its
+    seven wait off the field, as they do while the player is in the capital, and are beside it again in a zone of
+    the evening. At the start the player is told "/8v8 go <zone>" for it. Before, `/8v8 go sauvage` answered
+    "You are in Forest Sauvage" there; `/8v8 go 8v8` was the way out.
+  - **Not looked at:** a player that walks out of an evening's zone into the frontier zone beside it. The group
+    stays on the field there as before; whether its driver runs to that border was not counted.
+  - **To do:** this cannot be tried by an evening of bots (it takes a player standing in Agramon on an evening
+    Agramon is not the 8v8 zone). The owner's check in the game, now that it is installed.
+- [x] **M13.89** (S) No proc that strikes an area on 8v8 gear (2026-12-13; same branch as M13.88). **On the play install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"; backup `scrim-20261216-091745`, which puts `v0.1.25` with M13.87 back). Released as `v0.1.26` that day on the same word.** *Ticked on the count of two evenings of bots (the second under M13.88, 2026-12-16).* In the evening of bots of 2026-12-13
+  (`20261213-155242`) 49 procs struck and none had a radius (`pvp_lines.py <rec> hit spell~Proc --count spell`,
+  each name looked up in the scrim copy's spell table); in the evening before the fix (`20261212-204029`) 2 of 30
+  were `ProcDirectDamageHeat71PBAOE`. Asked what the group does with a whole
+  enemy group asleep, the owner was shown who had woken sleeping enemies in four evenings (`20261212-022917`,
+  `20261212-100724`, `20261212-112815`, `20261213-135934`): 90 wakes by the owner's group, among them 5 by the
+  area heat proc on the owner's Hero's weapon (`ProcDirectDamageHeat71PBAOE`, radius 350). The owner: "I would
+  remove that weapon aoe proc".
+  - **Built:** `PvpTemplateOutfitter.KeepMagic` takes off a proc whose spell has a radius, on a weapon or on
+    armour, for bots and for a player made ready alike. Of the items of level 45 and over, 113 have such a proc
+    (107 weapons), seven spells in all (the scrim copy's item table). Procs on one target, ablatives and every
+    charge stay, as the owner had it on 2026-12-07.
+  - **The owner's own weapon keeps its proc** until the character is made ready again (`/8v8 ready <class>`
+    gives new pieces and puts the old in the pack); a bot's gear is made when the bot is.
+  - **The count:** the 5 wakes are `pvp_lines.py <rec> wake byTeam=QQ spell~PBAOE`. Which of the 90 were the
+    called target (19) was counted by a script that was not kept. The 48 wakes by the Animist's turret
+    (`Forest's Core`) were shown to the owner too; nothing was asked for them and nothing is built.
+  - **Not done** (the unit test `AProcThatStrikesAnAreaIsTakenOff` passes): `audit-builds` on the scrim copy for
+    a weapon that still lists an area proc.
+- [ ] **M13.88** (S) A cure reaches the member that has the thing, and the player is cured of nearsight in a
+  fight (2026-12-13; branch `cure-nearsight-reaches-the-nearsighted`). **Built and unit-tested on 2026-12-13
+  (4,059 passed, the three new ones of M13.88 and M13.89 among them) and tried on the scrim copy
+  (`scrim_test.py`, eight minutes of twelve groups a realm: passed). On the play install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"; backup `scrim-20261216-091745`, which puts `v0.1.25` with M13.87 back). Released as `v0.1.26` that day on the same word.** *Unticked until a recording has the player cured.* In the evening of 2026-12-13
+  (`20261213-155242`, `pvp_cures.py`) 37 of 45 finished Cure Nearsights went to a member that had it, 31 of 39
+  Cure Mezzes and 67 of 80 Cure Diseases; in the evening of bots before the fix (`20261212-204029`) it was 4 of
+  26, 22 of 26 and 11 of 45. Of the nearsights on healers and casters 33 of 56 were cured, against 4 of 31. An
+  evening of bots has no player: that the player is cured is the unit test's word only, until the owner plays a
+  caster. The owner: "If you review my fights, when I play a caster and get
+  nearsighted, how man time do I get cured?", and on the answer: "ah if they only cure bot [...] We ned to fix".
+  - **Counted** with `source/tools/pvp_cures.py` (new) over the 106 evenings the owner played in (47 hours,
+    2026-11-25 to 2026-12-13). On a caster (Cabalist, Sorcerer, Spiritmaster, Bonedancer, Theurgist) the owner was
+    nearsighted 31 times, for a median 71 seconds: cured once, died with it 9 times, and 21 times it ran out. On the
+    Cleric 42 times: cured 9 times, 5 of them by the owner's own cast. The healers and casters among the bots of
+    the owner's group: 1,104 times, cured 144.
+  - **Two causes.** (1) The in-fight Cure Nearsight chose among bots only, since it was written on 2026-11-18;
+    the player was on the list at rest alone (2026-11-24). (2) The game counts a cure among its healing
+    spells, and the sharing out of heals between a group's healers (`PvpSquad.AssignHeal`, M5.6) took a cure as a
+    heal: it was cast at whoever was most hurt, and not at all when nobody was. Of the cures every team finished
+    in those evenings, 4,669 of 7,134 Cure Nearsights went to a member that was not nearsighted, 7,273 of 20,589
+    Cure Mezzes to one that was awake and 27,093 of 47,588 Cure Diseases to one without a disease (the target's
+    snapshot when the cast began and when it ended; a mez shorter than a snapshot's second is missed). In one
+    evening (`20261210-141624`) 181 of 243 decisions to cure nearsight and 125 of 333 to cure mez carry
+    `moved`. The one cure the owner got on a caster was such a moved one. 84 of the 97 Cure Nearsights finished
+    at the owner were cast while the owner was not nearsighted, most at the Hero.
+  - **Built:** `PvpHealPlan.NearsightIsCured` (a healer or caster of the group, bot or player) and
+    `PvpHealPlan.IsCure`, which keeps a cure out of the sharing out. Game mechanics are untouched: which spell a
+    healer has, its cast time and its range are the game's.
+  - **What changes that was not asked for:** every team's cures for mez and disease now land on the member they
+    were chosen for, and a cure is cast when nobody is hurt (until now it was dropped then). Healers will spend
+    more casts on cures that do something; what that costs their healing is not measured.
+  - **2026-12-16, with M13.87 beside it.** The branch was cut from `main` before M13.87 was on it, so its build of
+    2026-12-13 would have taken the driver's fix off the play install. The two were put together on this branch
+    that day (the code merged by itself), built, unit-tested (4,060 passed) and tried on the scrim copy
+    (`scrim_test.py`, eight minutes of twelve groups a realm: passed, 17 fights, no fault;
+    `20261216-131231-prime-4zones`). In it 47 of 49 finished Cure Nearsights went to a member that had it, 24 of
+    26 Cure Mezzes and 57 of 58 Cure Diseases (`pvp_cures.py`); 45 of 105 nearsights on healers and casters were
+    cured. 19 procs struck and none has a radius (`pvp_lines.py <rec> hit spell~Proc --count spell`, each name
+    looked up in the scrim copy's spell table). `audit-builds` was not run.
+  - **To do:** no evening of bots has a player in it: that the owner is cured can be seen only in an evening
+    the owner plays a caster (`pvp_cures.py <the recording>`).
 - [x] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
   `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
-  ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Committed; not merged, not
-  released.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
+  ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Released as `v0.1.26`
+  on 2026-12-16 with M13.88 to M13.90.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
   (`scrim_test.py`: passed, 25 fights, no fault). The change itself was not exercised: see Tests.*
   - **The owner**, behind its Pacification Healer on Agramon as a Spiritmaster: "Healer is stuck between 2 log
     because there's a fight", and then: "driver, pac healer in this, was going back and forth between the same 2

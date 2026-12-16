@@ -163,6 +163,25 @@ namespace DOL.UnitTests
         }
 
         [Test]
+        public void AProcThatStrikesAnAreaIsTakenOff()
+        {
+            // The owner, 2026-12-13: "I would remove that weapon aoe proc". It had woken sleeping enemies that were not the called target.
+            DbInventoryItem hauberk = AHauberkWithProcsAndCharges();
+            PvpTemplateOutfitter.Apply(hauberk, ATemplatePiece, _ => true, spell => spell is 31001 or 31003);
+            Assert.That((hauberk.ProcSpellID, hauberk.ProcSpellID1), Is.EqualTo((0, 31002)), "the area proc goes, the other stays");
+            Assert.That((hauberk.SpellID, hauberk.Charges), Is.EqualTo((31003, 10)), "a charge with an area stays: its wearer chooses when");
+            Assert.That((hauberk.SpellID1, hauberk.Charges1), Is.EqualTo((31004, 3)));
+            // The second proc as well as the first.
+            hauberk = AHauberkWithProcsAndCharges();
+            PvpTemplateOutfitter.KeepMagic(hauberk, _ => true, spell => spell == 31002);
+            Assert.That((hauberk.ProcSpellID, hauberk.ProcSpellID1), Is.EqualTo((31001, 0)));
+            // Asked about spells only, a piece keeps an area proc: the rule is told what strikes an area.
+            hauberk = AHauberkWithProcsAndCharges();
+            PvpTemplateOutfitter.KeepMagic(hauberk, _ => true);
+            Assert.That((hauberk.ProcSpellID, hauberk.ProcSpellID1), Is.EqualTo((31001, 31002)));
+        }
+
+        [Test]
         public void An8v8BotDoesNotMakeItselfAMonsterToCharm()
         {
             // The owner, 2026-11-25: "sorc seems to have issue with it's controlled pet and losing speed".

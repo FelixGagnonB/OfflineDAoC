@@ -641,8 +641,10 @@ namespace DOL.GS
         public GameLiving AssignHeal(GameBot healer, Spell spell, GameLiving own)
         {
             // Only a single heal with a cast time is shared out: an instant lands at once, and a
-            // group heal or a heal over time is not for one patient.
-            if (own is not { } pick || !spell.IsHealing || spell.Target != eSpellTarget.REALM || spell.IsInstantCast || spell.Duration > 0)
+            // group heal or a heal over time is not for one patient. A cure is no heal: it stays on the
+            // member that has what it lifts (PvpHealPlan.IsCure).
+            if (own is not { } pick || !spell.IsHealing || PvpHealPlan.IsCure(spell.SpellType) || spell.Target != eSpellTarget.REALM ||
+                spell.IsInstantCast || spell.Duration > 0)
                 return own;
             PvpHealWeights weights = PvpWeights.Of(healer).Heal;
             int range = healer.castingComponent.CalculateSpellRange(spell);

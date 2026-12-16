@@ -1921,6 +1921,31 @@ namespace DOL.GS
             return zones;
         });
 
+        /// <summary>
+        /// Whether the player's group is on the field where its player stands: in a zone of this
+        /// evening, or in a frontier zone of the region its road is in (the zones of a frontier
+        /// lie side by side, and the player walks from one into the next). On any other ground
+        /// its seven wait off the field as they do while the player is in the capital, until
+        /// the player is in a zone of the evening (<c>/8v8 go</c>).
+        /// <para>
+        /// The owner, 2026-12-13, with an Albion Cleric: "With Albion, on agramon, it ran to
+        /// zone wall to get to their next leg ... We just hit the wall". The Cleric had logged
+        /// off in Agramon on an evening it was the 8v8 zone; this evening's was Breifine, so
+        /// the evening began in Forest Sauvage, where its last had (<see cref="BeginsIn"/>),
+        /// and the player was left where it stood. Agramon counted as frontier ground on every
+        /// evening, so its seven were made beside it there with Forest Sauvage's road, and the
+        /// companion at the wheel set off for Sauvage's south-west field (584016, 464560):
+        /// 38,700 units east of Agramon's Albion start, past the edge of the zone. In the
+        /// recording (20261213-154237) the group goes 3,500 units east in its first 150 seconds
+        /// and is given no leg of a road.
+        /// </para>
+        /// </summary>
+        /// <param name="ground">The frontier zone under the player (<see cref="FrontierUnder"/>); null: none.</param>
+        /// <param name="tonight">The zones of the evening.</param>
+        /// <param name="road">The zone the group's road is in.</param>
+        public static bool IsOnTheField(PvpRoamMap ground, IReadOnlyList<PvpRoamMap> tonight, PvpRoamMap road) =>
+            ground != null && (tonight?.Contains(ground) == true || road != null && ground.Region == road.Region);
+
         /// <summary>The frontier zone a player stands in: one of this evening's first, then any of the twelve (or the battleground); null anywhere else.</summary>
         public static PvpRoamMap FrontierUnder(GamePlayer player) =>
             player?.CurrentZone is { } under
@@ -2138,7 +2163,8 @@ namespace DOL.GS
                         say($"Prime time{(zones is { Count: > 1 } ? " in " + string.Join(", ", zones.Select(zone => zone.Name)) + (away || elsewhere != null ? string.Empty : "; you are in " + map.Name) : " in " + map.Name)}: " +
                             $"{prime} groups of each realm are out, yours one of them, the others guilds of every kind. " +
                             "Some walk in packs, some add, some do neither. Kills earn realm points that are kept" +
-                            (away ? $". You are not in the frontier: your companions join you there. /8v8 go {map.Id} takes you to your realm's start in {map.Name}, or walk in. "
+                            (away && elsewhere != null ? $". Your companions join you in a zone of the evening: /8v8 go {map.Id} takes you to your realm's start in {map.Name}. "
+                                  : away ? $". You are not in the frontier: your companions join you there. /8v8 go {map.Id} takes you to your realm's start in {map.Name}, or walk in. "
                                   : ", and a wipe puts your group back at your realm's start (so does /release). ") +
                             "/8v8 who, /8v8 go <zone>, /8v8 rivals.");
                         if (own != null)
@@ -2248,9 +2274,10 @@ namespace DOL.GS
                         (team.State, team.ComesOutAt, team.StateSince) = ("Away", now + 1000L * ComesOutAfterSeconds(before, map.Starts.ToList().IndexOf(start), real), now);
                         team.Team.Bots = [];
                     }
-                    else if (led && leader != null && FrontierUnder(leader) == null)
+                    else if (led && leader != null && !IsOnTheField(FrontierUnder(leader), maps, map))
                     {
-                        // Its player is not in the frontier: its seven wait off the field until it is (PresenceOf, in the tick).
+                        // Its player is not in the frontier, or on ground that is no zone of this evening (IsOnTheField): its
+                        // seven wait off the field until it is (PresenceOf, in the tick).
                         team.Team.Bots = [];
                         team.Team.Squad = NewSquad(team);
                         (team.Absent, team.State, team.StateSince) = (true, "Absent", now);
@@ -2526,7 +2553,7 @@ namespace DOL.GS
                     {
                         bool inTheWorld = itsPlayer.ObjectState == GameObject.eObjectState.Active;
                         PvpRoamMap ground = inTheWorld ? FrontierUnder(itsPlayer) : null;
-                        switch (PresenceOf(inTheWorld, ground != null, team.Absent))
+                        switch (PresenceOf(inTheWorld, IsOnTheField(ground, _maps, team.Map), team.Absent))
                         {
                             case Presence.Leaves:
                                 LeaveTheField(team, now);

@@ -64,8 +64,9 @@ A backup folder puts back **the build that was there before that install**:
 | (2026-12-11, 08:23) | Not tagged, the first of four builds that became `v0.1.25`; roadmap M13.84: nobody aims at a Necromancer's shade; your seven keep up when you lead; in the 8v8 zones a group roams by sight and stands by no fight; bots rest at a sitting player's pace and a rest waits for you; any character of your guild picks its emblem. | `scrim-20261211-090710` |
 | (2026-12-11, 09:07) | Not tagged, from your first evening on it: a companion does not walk to your side in a fight; healers and casters that fall back spread out; `/8v8 evening <zone>`. | `scrim-20261211-172817` |
 | (2026-12-11, 17:28) | Not tagged, M13.85: a group's plan from who is in it (the debuff for its own damage, nukes under it, a mezzer that nukes); a called target the group can reach; a sleeping servant is woken; a group that finds no way turns. | `scrim-20261212-062423` |
-| `v0.1.25` | Installed 2026-12-12 at 06:24: the three builds above and M13.86, a slow that stayed after its root is taken off. **The newest released version.** The tag has three notes in the code and the pages of 2026-12-12 more than the file that was installed, and nothing that changes the game. | `scrim-20261213-083355` |
-| (2026-12-13, 08:33) | Not tagged, roadmap M13.87, on your word: with a companion at the wheel your group turns back only from a fight its road passes, and no longer from one that is merely within 9,000 units. **Installed now.** Unit tests and an evening of bots passed; no evening of bots has a companion at the wheel, so the change itself has not been seen in play. | (made by the next install) |
+| `v0.1.25` | Installed 2026-12-12 at 06:24: the three builds above and M13.86, a slow that stayed after its root is taken off. The tag has three notes in the code and the pages of 2026-12-12 more than the file that was installed, and nothing that changes the game. | `scrim-20261213-083355` |
+| (2026-12-13, 08:33) | Not tagged, roadmap M13.87, on your word: with a companion at the wheel your group turns back only from a fight its road passes, and no longer from one that is merely within 9,000 units. In the nine evenings you played on it with a companion at the wheel the group turned back from no fight that was off its road. | `scrim-20261216-091745` |
+| `v0.1.26` | Installed 2026-12-16 at 09:17 on your word: the build above (M13.87) and M13.88 to M13.90. A cure goes to the member that has the thing, and you are cured of nearsight in a fight as a bot is; no piece of 8v8 gear has a proc that strikes an area; your group is on the field only in a zone of the evening or a frontier zone its road is in. **Installed now, and the newest released version.** The installed file is the one the unit tests (4,060) and an evening of bots ran on. | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -78,10 +79,25 @@ at a sitting player's pace.
 
 ## `v0.1.25`: what is on the game is what is released (2026-12-12)
 
-**Since 2026-12-13 the game has one build more than the release:** M13.87 (the driver turns back only from a
-fight its road passes), installed on your word and committed on the branch
-`driver-turns-only-when-its-road-passes`, not merged and not released. What follows is how `v0.1.25` itself
-was made.
+**Since 2026-12-16 the game and the release are `v0.1.26`:** `v0.1.25` with M13.87 (the driver turns back only
+from a fight its road passes, on the game since 2026-12-13) and M13.88 to M13.90 (a cure reaches the member that
+has the thing and you are cured of nearsight as a bot is; no proc that strikes an area on 8v8 gear; your group
+is on the field only where its road can be walked). It was built, unit-tested (4,060 passed) and tried in an
+evening of bots that morning, with the server and your game closed, and the file on the game has the checksum
+of that build. Nothing but its pages was changed between that build and the tag.
+
+- **Counted in evenings you played:** M13.87 only (nine evenings, no turn back from a fight off its road).
+- **Counted in evenings of bots only:** where cures went, and that no proc with a radius struck.
+- **Unit-tested only:** that you are cured of nearsight in a fight, and that your group stays off a field its
+  road is not on. Both take you in the game: `python source\tools\pvp_cures.py <the recording>` after an
+  evening as a caster shows the first.
+- **Your own weapon keeps its area proc** until you make the character ready again (`/8v8 ready <class>`).
+
+To go back to `v0.1.25` with M13.87 (server and game closed), from `C:\Workspace\OfflineDAoC\source\server`:
+
+    .\tools\deploy_scrim.ps1 -Runtime "D:\OfflineDAoC\runtime" -Rollback "D:\OfflineDAoC\deployment-backups\scrim-20261216-091745"
+
+What follows is how `v0.1.25` itself was made.
 
 Three steps of the roadmap (M13.84, M13.85, M13.86) were installed on the game you play on your
 word between 2026-12-11 and 12, one after the other, and released together as `v0.1.25` on
@@ -110,9 +126,9 @@ what `git status` lists before the second line; nothing of your game may be amon
     gh pr merge --merge
     git switch main
     git pull
-    git tag v0.1.26
-    git push origin v0.1.26
-    gh release create v0.1.26 --title "8v8 v0.1.26: <what it is>" --notes "<what it brought>"
+    git tag v0.1.27
+    git push origin v0.1.27
+    gh release create v0.1.27 --title "8v8 v0.1.27: <what it is>" --notes "<what it brought>"
 
 To go back to `v0.1.24` (server and game closed):
 
@@ -145,7 +161,7 @@ Try a build before it goes to the game you play, in one go:
 
     python source\tools\scrim_test.py
 
-It builds, runs the unit tests (4,021 at `v0.1.24`; 4,056 at `v0.1.25`), installs the build on the copy for trying
+It builds, runs the unit tests (4,021 at `v0.1.24`; 4,056 at `v0.1.25`; 4,060 at `v0.1.26`), installs the build on the copy for trying
 things (with a backup), starts that copy's server on its own ports (10310 and 10410, which no
 game client uses), runs an evening of bots for eight minutes, reads the server's log and the
 recording, stops everything again and says PASSED or FAILED; the same is kept in
@@ -420,6 +436,13 @@ are only test output.
 As of the morning of 2026-12-06, before your session of that day, with the builds since added on
 top. Built and tested by the automated tests and by fights and evenings of bots on the copy for
 trying things:
+
+- **`v0.1.26`, installed 2026-12-16 at 09:17 and not yet played (M13.88 to M13.90; its M13.87 you have
+  played nine evenings on):** a healer of your group curing you of nearsight in a fight when you play a
+  healer or a caster; cures landing on the member that is mezzed, diseased or nearsighted; no area proc on
+  a bot's weapon or on pieces from `/8v8 ready`; your seven waiting off the field while you stand in a
+  frontier zone that is not of the evening, and "/8v8 go <zone>" told to you there. Nobody has said how the
+  driver of M13.87 looked from behind it.
 
 - **`v0.1.25`, installed in four builds between 2026-12-11 08:23 and 2026-12-12 06:24 (M13.84 to
   M13.86):** you have played three evenings on them (a Cleric with a caster group twice on 2026-12-11, a Hero on 2026-12-12). What

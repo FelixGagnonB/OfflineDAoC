@@ -349,6 +349,20 @@ namespace DOL.UnitTests
             Assert.That(PvpRoam.PresenceOf(true, true, false), Is.EqualTo(PvpRoam.Presence.Stays));
             Assert.That(PvpRoam.PresenceOf(false, false, false), Is.EqualTo(PvpRoam.Presence.Stays), "while its client loads a zone nothing is decided");
             Assert.That(PvpRoam.PresenceOf(false, true, true), Is.EqualTo(PvpRoam.Presence.Stays));
+            // The owner, 2026-12-13, with an Albion Cleric that had logged off in Agramon: "With Albion, on agramon, it ran to zone
+            // wall to get to their next leg". Agramon was no zone of that evening (the 8v8 zone was Breifine) and the group's road
+            // was Forest Sauvage's, in another region: its seven wait off the field there, as they do while it is in the capital.
+            List<PvpRoamMap> tonight = [PvpRoam.Emain, PvpRoamZones.Breifine, PvpRoamZones.ForestSauvage];
+            Assert.That(PvpRoam.IsOnTheField(PvpRoamZones.Agramon, tonight, PvpRoamZones.ForestSauvage), Is.False);
+            Assert.That(PvpRoam.PresenceOf(true, PvpRoam.IsOnTheField(PvpRoamZones.Agramon, tonight, PvpRoamZones.ForestSauvage), absent: false),
+                Is.EqualTo(PvpRoam.Presence.Leaves));
+            Assert.That(PvpRoam.IsOnTheField(null, tonight, PvpRoamZones.ForestSauvage), Is.False, "in the capital");
+            // In a zone of the evening it is on the field, whichever zone its road was in: it is of that zone then (ReturnToTheField).
+            Assert.That(PvpRoam.IsOnTheField(PvpRoamZones.Breifine, tonight, PvpRoamZones.ForestSauvage), Is.True);
+            Assert.That(PvpRoam.IsOnTheField(PvpRoamZones.Agramon, [PvpRoam.Emain, PvpRoamZones.Agramon], PvpRoam.Emain), Is.True, "tonight's 8v8 zone");
+            // And in a frontier zone beside its road that is no zone of the evening, as before: the player walks from one into the next.
+            Assert.That(PvpRoamZones.Snowdonia.Region, Is.EqualTo(PvpRoamZones.ForestSauvage.Region));
+            Assert.That(PvpRoam.IsOnTheField(PvpRoamZones.Snowdonia, tonight, PvpRoamZones.ForestSauvage), Is.True);
             // "When the bot are done buffing, after we release, we are 'low' on hp ... We have to wait at the keep for full hp."
             Assert.That(PvpRoam.TopsUp(millisecondsSinceItStoodUp: 20_000, hasMetAnEnemy: false, memberIsInCombat: false), Is.True);
             Assert.That(PvpRoam.TopsUp(20_000, true, false), Is.False, "not once it has met somebody");
