@@ -4591,8 +4591,8 @@ kept; a way for a dead player to tell the group "just die".
     cured can be seen only in an evening the owner plays a caster (`pvp_cures.py <the recording>`).
 - [x] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
   `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
-  ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Committed; not merged, not
-  released.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
+  ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Merged into `main` on 2026-12-16;
+  not released.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
   (`scrim_test.py`: passed, 25 fights, no fault). The change itself was not exercised: see Tests.*
   - **The owner**, behind its Pacification Healer on Agramon as a Spiritmaster: "Healer is stuck between 2 log
     because there's a fight", and then: "driver, pac healer in this, was going back and forth between the same 2

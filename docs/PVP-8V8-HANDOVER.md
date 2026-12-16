@@ -80,7 +80,7 @@ at a sitting player's pace.
 
 **Since 2026-12-13 the game has one build more than the release:** M13.87 (the driver turns back only from a
 fight its road passes), installed on your word and committed on the branch
-`driver-turns-only-when-its-road-passes`, not merged and not released. In the nine evenings you played on it
+`driver-turns-only-when-its-road-passes`, merged into `main` on 2026-12-16 and not released. In the nine evenings you played on it
 with a companion at the wheel (2026-12-13 to 15) the group turned back from no fight that was off its road.
 
 **Built and tried on 2026-12-16, and not on the game:** M13.88 (a cure reaches the member that has the thing,
