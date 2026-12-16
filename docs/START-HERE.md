@@ -3,7 +3,8 @@
 Every documentation file of this repository, with one line on what is in it. Last gone through on
 2026-12-06 (8v8 `v0.1.22`); the 8v8 pages name `v0.1.23` and `v0.1.24` (both 2026-12-07) where they changed them.
 On 2026-12-12 the 8v8 pages were brought up to `v0.1.25` (roadmap M13.84 to M13.86), released that day, and
-the two settings pages were added.
+the two settings pages were added. On 2026-12-16 the roadmap and the handover were brought up to `v0.1.26`
+(M13.87 to M13.90).
 
 **What is unfinished** is one section: *What is open*, at the top of [PVP-8V8-ROADMAP.md](PVP-8V8-ROADMAP.md).
 
