@@ -20,7 +20,7 @@ backup `scrim-20261216-091745` puts `v0.1.25` with M13.87 back.
 | Step | What it is | Tested by | Still to hear |
 |---|---|---|---|
 | M13.87 | With a companion at the wheel the player's group turns back only from a fight its road passes | Unit tests; nine evenings the owner played on it from 2026-12-13 to 15: no turn back from a fight off its road in 36 turns (23 of 50 before) | Whether it looked right from behind the driver |
-| M13.88 | A cure reaches the member that has the thing; the player is cured of nearsight in a fight as a bot is | Unit tests; two evenings of bots (47 of 49 Cure Nearsights at a nearsighted member on 2026-12-16; 4 of 26 before the fix) | The owner cured of nearsight as a caster: no evening of bots has a player (`pvp_cures.py <the recording>`) |
+| M13.88 | A cure reaches the member that has the thing; the player is cured of nearsight in a fight as a bot is | Unit tests; two evenings of bots; the owner's evening as a Cabalist on 2026-12-16 (nearsighted 6 times, cured 4) | Nothing: "Oh ya, cure nearsight works great" (the owner, 2026-12-16) |
 | M13.89 | No proc that strikes an area on 8v8 gear | Unit test; two evenings of bots (49 and 19 procs struck, none with a radius). `audit-builds` was not run | The owner's own weapon keeps its proc until `/8v8 ready <class>` |
 | M13.90 | The player's group is on the field only where its road can be walked | Unit tests only: it takes a player standing in a zone that is not of the evening | That the group no longer runs for the wall |
 
@@ -4548,10 +4548,10 @@ kept; a way for a dead player to tell the group "just die".
     (`Forest's Core`) were shown to the owner too; nothing was asked for them and nothing is built.
   - **Not done** (the unit test `AProcThatStrikesAnAreaIsTakenOff` passes): `audit-builds` on the scrim copy for
     a weapon that still lists an area proc.
-- [ ] **M13.88** (S) A cure reaches the member that has the thing, and the player is cured of nearsight in a
+- [x] **M13.88** (S) A cure reaches the member that has the thing, and the player is cured of nearsight in a
   fight (2026-12-13; branch `cure-nearsight-reaches-the-nearsighted`). **Built and unit-tested on 2026-12-13
   (4,059 passed, the three new ones of M13.88 and M13.89 among them) and tried on the scrim copy
-  (`scrim_test.py`, eight minutes of twelve groups a realm: passed). On the play install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"; backup `scrim-20261216-091745`, which puts `v0.1.25` with M13.87 back). Released as `v0.1.26` that day on the same word.** *Unticked until a recording has the player cured.* In the evening of 2026-12-13
+  (`scrim_test.py`, eight minutes of twelve groups a realm: passed). On the play install since 2026-12-16 09:17 on the owner's word ("Yes you can proceed"; backup `scrim-20261216-091745`, which puts `v0.1.25` with M13.87 back). Released as `v0.1.26` that day on the same word.** *Ticked 2026-12-16 on the owner's word and the count of the owner's evening (below).* In the evening of 2026-12-13
   (`20261213-155242`, `pvp_cures.py`) 37 of 45 finished Cure Nearsights went to a member that had it, 31 of 39
   Cure Mezzes and 67 of 80 Cure Diseases; in the evening of bots before the fix (`20261212-204029`) it was 4 of
   26, 22 of 26 and 11 of 45. Of the nearsights on healers and casters 33 of 56 were cured, against 4 of 31. An
@@ -4587,8 +4587,14 @@ kept; a way for a dead player to tell the group "just die".
     26 Cure Mezzes and 57 of 58 Cure Diseases (`pvp_cures.py`); 45 of 105 nearsights on healers and casters were
     cured. 19 procs struck and none has a radius (`pvp_lines.py <rec> hit spell~Proc --count spell`, each name
     looked up in the scrim copy's spell table). `audit-builds` was not run.
-  - **To do:** no evening of bots has a player in it: that the owner is cured can be seen only in an evening
-    the owner plays a caster (`pvp_cures.py <the recording>`).
+  - **Seen in play, 2026-12-16.** The owner, after an evening as a Cabalist on `v0.1.26`: "Oh ya, cure nearsight
+    works great". In that evening (`20261216-170206-prime-play-4zones`, 0.6 hours; `pvp_cures.py`) the owner was
+    nearsighted 6 times: cured 4 times, died with it once, and once it ran out, for a median 16 seconds (on
+    casters before the fix: 31 times, cured once, a median 71 seconds). All 4 Cure Nearsights finished at the
+    owner found the owner nearsighted (before: 13 of 97). The bots of the owner's group: 28 times, cured 22. In
+    the owner's group 27 of 27 finished Cure Nearsights and 17 of 17 Cure Diseases went to a member that had it,
+    and 2 of 3 Cure Mezzes; over every team 290 of 336, 399 of 455 and 195 of 303. What the cures take from the
+    healers' heals is still not measured.
 - [x] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
   `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
   ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Released as `v0.1.26`
