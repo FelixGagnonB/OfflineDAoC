@@ -12,11 +12,11 @@ Written 2026-11-16 from a code assessment, when nothing in it had been built.
 Everything that is not finished, in one place. Read against the code, the play install and this file on
 2026-12-12, with nothing built or run that day: the owner was playing.
 
-**0. Built and tested by machine, not seen in play: M13.87.** The player's group with a companion at the wheel
-turns back only from a fight its road passes. On the play install since 2026-12-13 08:33 on the owner's word, and
-committed on the branch `driver-turns-only-when-its-road-passes`; not merged, not released. Unit tests and one
-evening of bots passed; no evening of bots has a companion at the wheel, so the change itself has not been seen to
-work. Still to hear: that the driver no longer goes back and forth by a fight that is off its road.
+**0. Counted in the owner's evenings, with no word from the owner: M13.87.** The player's group with a companion
+at the wheel turns back only from a fight its road passes. On the play install since 2026-12-13 08:33 on the
+owner's word. In the nine evenings the owner played with a companion at the wheel from then to 2026-12-15 the
+group turned back from no fight that was off its road (36 turns; 23 of 50 before). Still to hear: that it looked
+right from behind the driver.
 
 **1. Released as `v0.1.25`, and not yet said to work.** M13.84, M13.85 and M13.86 were one uncommitted working
 tree on the branch `shade-servant-target-and-player-wheel` until 2026-12-12, when the owner had them committed,
@@ -4497,7 +4497,7 @@ kept; a way for a dead player to tell the group "just die".
   - **The play install's recordings** (59 files, 12 GB): looked at, none deleted. The Herald needs a full
     recording only once, to make its slim copy; the handover page says when one can go.
   - **Races**: looked at, nothing changed; see the open question at the end of this file.
-- [ ] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
+- [x] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
   `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
   ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Committed; not merged, not
   released.** *Automated only: unit tests (4,057 passed) and an eight-minute evening of bots
@@ -4540,6 +4540,12 @@ kept; a way for a dead player to tell the group "just die".
     at a fight left alone, five back from a fight on their road, one round it, three on along a road the fight
     was off. The change itself shows in an evening the owner plays: `pvp_driver_turns.py` should count no turn
     back from a fight off its road.
+  - **Counted on 2026-12-16 in the owner's evenings on this build** (the 16 recordings of the play install from
+    `20261213-135934` to `20261215-102938`, nine of them with a companion at the wheel;
+    `python source/tools/pvp_driver_turns.py <the recordings>`): 36 turns at a fight left alone; in 21 the group
+    turned back from a fight on its road, in none from one off its road, and in 15 it walked on. Of its 124 legs
+    11 went over a way of one of its four legs before. Ticked on that count. The owner has not said how it
+    looked.
 - [x] **M13.86** (S) A slow that stays after its root; the rest's pace on the play install (2026-12-12; same
   branch, on top of M13.85). **On the play install since 2026-12-12 06:24 on the owner's word ("go ahead, you can
   deploy"; backup `scrim-20261212-062423`). Released as `v0.1.25` on 2026-12-12 on the owner's word.**
