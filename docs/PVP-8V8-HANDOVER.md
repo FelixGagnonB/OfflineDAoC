@@ -88,9 +88,9 @@ of that build. Nothing but its pages was changed between that build and the tag.
 
 - **Counted in evenings you played:** M13.87 only (nine evenings, no turn back from a fight off its road).
 - **Counted in evenings of bots only:** where cures went, and that no proc with a radius struck.
-- **Unit-tested only:** that you are cured of nearsight in a fight, and that your group stays off a field its
-  road is not on. Both take you in the game: `python source\tools\pvp_cures.py <the recording>` after an
-  evening as a caster shows the first.
+- **Seen by you the same day:** cured of nearsight in a fight ("Oh ya, cure nearsight works great"; as a
+  Cabalist you were nearsighted 6 times and cured 4, `python source\tools\pvp_cures.py <the recording>`).
+- **Unit-tested only:** that your group stays off a field its road is not on. It takes you in the game.
 - **Your own weapon keeps its area proc** until you make the character ready again (`/8v8 ready <class>`).
 
 To go back to `v0.1.25` with M13.87 (server and game closed), from `C:\Workspace\OfflineDAoC\source\server`:
@@ -437,9 +437,9 @@ As of the morning of 2026-12-06, before your session of that day, with the build
 top. Built and tested by the automated tests and by fights and evenings of bots on the copy for
 trying things:
 
-- **`v0.1.26`, installed 2026-12-16 at 09:17 and not yet played (M13.88 to M13.90; its M13.87 you have
-  played nine evenings on):** a healer of your group curing you of nearsight in a fight when you play a
-  healer or a caster; cures landing on the member that is mezzed, diseased or nearsighted; no area proc on
+- **`v0.1.26`, installed 2026-12-16 at 09:17 (M13.88 to M13.90; its M13.87 you have played nine evenings
+  on):** you played one evening on it as a Cabalist that day and said the cure of nearsight works great.
+  Nothing written down from you on the rest: cures landing on the member that is mezzed or diseased; no area proc on
   a bot's weapon or on pieces from `/8v8 ready`; your seven waiting off the field while you stand in a
   frontier zone that is not of the evening, and "/8v8 go <zone>" told to you there. Nobody has said how the
   driver of M13.87 looked from behind it.
