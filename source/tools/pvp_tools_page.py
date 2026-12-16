@@ -26,6 +26,7 @@ TOOLS = [
         ("pvp_roam.py", "The events and fights in order; a page to play the zone back; each two-team fight cut out as a match.", "python pvp_roam.py <rec> --html\npython pvp_roam.py <rec> --cut"),
         ("pvp_fight_draw.py", "A picture of one team's fight: where it stood and moved, and who was near.", 'python pvp_fight_draw.py <rec> "<guild>" 600 720 fight.png'),
         ("pvp_behind_driver.py", "How evenly the companion that drives ran, and how you followed.", "python pvp_behind_driver.py <rec>"),
+        ("pvp_driver_turns.py", "How often your driver turned back from a fight, whether that fight was on its road, and how often it walked the same leg again.", "python pvp_driver_turns.py <rec>\npython pvp_driver_turns.py <rec> --each"),
         ("pvp_lines.py", "Any lines of a recording, picked and counted: for a question no other tool answers.", "python pvp_lines.py <rec>\npython pvp_lines.py <rec> cast n=<bot> --count spell\npython pvp_lines.py <rec> hit d=<you> --sum dmg --count a"),
         ("pvp_stuck.py", "Bots that travelled far slower than their group with nothing holding them. None is the healthy answer.", "python pvp_stuck.py <rec>"),
         ("pvp_reach.py", "Whether a group's called target was in reach of those who would attack it.", "python pvp_reach.py <rec>"),

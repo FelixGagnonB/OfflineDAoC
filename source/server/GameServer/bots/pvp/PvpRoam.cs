@@ -1542,6 +1542,25 @@ namespace DOL.GS
             team.Draws.Where(draw => !draw.Value && draw.Key.Alive > 0 && Near(team, draw.Key, 12_000))
                 .Select(draw => MiddleOf(draw.Key.Fighting.Where(other => other.Alive > 0).Append(draw.Key).Select(other => other.Centre()))).ToList();
 
+        /// <summary>
+        /// Whether the way a team has left to its next point passes a fight it has left alone (<see cref="LegPassesAFight"/>);
+        /// a team with no road: yes. Only then does it turn back or go round. A group of bots has done so since 2026-12-11;
+        /// the player's group with a companion at the wheel turned back from every such fight within 9,000 units of it,
+        /// wherever its road led, and again each time the fight came back within that line. The owner, 2026-12-12, behind
+        /// its Pacification Healer on Agramon: "driver, pac healer in this, was going back and forth between the same 2
+        /// legs, because there was a fight near us". In its recording (`20261212-132143`, 444 to 600 s) the group turned
+        /// away five times and walked the leg between Midgard's start and the point south-west of it four times. Two
+        /// turns were from fights its road ran into (700 and 3,300 units from the way it had left to its point). Three
+        /// were from those same fights once it had walked off: the enemy group in them 8,750 to 8,900 units from it, the
+        /// fight 6,250 to 8,350 from its way (`source/tools/pvp_driver_turns.py`).
+        /// </summary>
+        private static bool ItsRoadPassesAFight(PvpRoamTeam team) =>
+            RoadPassesAFight(team.Centre(), team.Team.Route, team.Team.Waypoint, FightsLeftAlone(team));
+
+        /// <summary>See <see cref="ItsRoadPassesAFight"/>: from where the team is to the point of its road it walks to.</summary>
+        public static bool RoadPassesAFight((double X, double Y) at, IReadOnlyList<(int X, int Y)> road, int walksTo, IReadOnlyCollection<(double X, double Y)> fights) =>
+            road is not { Count: > 0 } || LegPassesAFight(((int)at.X, (int)at.Y), road[walksTo % road.Count], fights);
+
         /// <summary>Whether a place is nearer to one of those fights than a road may pass it (<see cref="PassesAFightAt"/>).</summary>
         private static bool IsByAFight(double x, double y, List<(double X, double Y)> fights) =>
             fights.Any(fight => Math.Sqrt(Math.Pow(x - fight.X, 2) + Math.Pow(y - fight.Y, 2)) < PassesAFightAt);
@@ -3272,8 +3291,11 @@ namespace DOL.GS
             if (PvpDriver.GoesOnPastAFight(driven, leftAFightNear, team.GaveUpWaiting))
             {
                 (team.GaveUpWaiting, team.GaveUpAt, team.AroundSide) = (true, now, 0);
-                bool back = TurnsAway(team);
-                Say($"{team.Name} {(back ? "turns away" : "walks on, round the fight")}", new { what = "turn", team = team.Name, turned = back, driven = true });
+                // (Only when its road passes that fight, as a group of bots: ItsRoadPassesAFight has the evening it did not.)
+                bool passes = ItsRoadPassesAFight(team);
+                bool back = passes && TurnsAway(team);
+                Say($"{team.Name} {(back ? "turns away" : passes ? "walks on, round the fight" : "walks on, the fight is off its road")}",
+                    new { what = "turn", team = team.Name, turned = back, passes, driven = true });
             }
             // (One that walks behind another goes where that goes, but not into a fight it has left alone: while the one it walks
             // behind is in that fight it stands by it, and does not give up waiting. WalksOnPastAFight.)
@@ -3285,9 +3307,7 @@ namespace DOL.GS
             {
                 (team.GaveUpWaiting, team.GaveUpAt, team.AroundSide, waits) = (true, now, 0, false);
                 // (Only a group whose road passes that fight turns back or goes round it: the others walk their road.)
-                (double atX, double atY) = team.Centre();
-                bool passes = team.Team.Route is not { Length: > 0 } way ||
-                    LegPassesAFight(((int)atX, (int)atY), way[team.Team.Waypoint % way.Length], FightsLeftAlone(team));
+                bool passes = ItsRoadPassesAFight(team);
                 bool turned = passes && TurnsAway(team);
                 Say($"{team.Name} {(turned ? "turns away" : passes ? "walks on, round the fight" : "walks on, the fight is off its road")}",
                     new { what = "turn", team = team.Name, turned, passes });
