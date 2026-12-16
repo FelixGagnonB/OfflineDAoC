@@ -60,11 +60,12 @@ A backup folder puts back **the build that was there before that install**:
 | `v0.1.21` | The casters among the 8v8 bots use Quickcast; a fight is found lost by who is left on each side, and a group that has lost keeps its realm abilities and instants for the next one. | `scrim-20261206-163537` |
 | `v0.1.22` | From your evening as a Cleric: the shield fighter does not stand idle while somebody is on the back line and stops them before it takes your called target; under Extend nobody pushes out of the healers' reach; a caster low on power keeps it for the kill and its mezzes; the Necromancer stays by its servant. | `scrim-20261207-095124` |
 | `v0.1.23` | A piece of the 8v8 gear keeps its procs and its charges; casters and healers wear two pieces that give power and discharge them, fighters two that give endurance and an elixir; a free Recharger beside your Alchemist, which your companions use too. | `scrim-20261207-195157` |
-| `v0.1.24` | A group that waits for a fight to end stands 5,000 units off it and no longer in sight of it; a group that walks behind another does not follow it into a fight it has left alone; a group that goes to rest takes no place beside such a fight. **The newest released version.** | `scrim-20261211-082301` |
+| `v0.1.24` | A group that waits for a fight to end stands 5,000 units off it and no longer in sight of it; a group that walks behind another does not follow it into a fight it has left alone; a group that goes to rest takes no place beside such a fight. | `scrim-20261211-082301` |
 | (2026-12-11, 08:23) | Not tagged, the first of four builds that became `v0.1.25`; roadmap M13.84: nobody aims at a Necromancer's shade; your seven keep up when you lead; in the 8v8 zones a group roams by sight and stands by no fight; bots rest at a sitting player's pace and a rest waits for you; any character of your guild picks its emblem. | `scrim-20261211-090710` |
 | (2026-12-11, 09:07) | Not tagged, from your first evening on it: a companion does not walk to your side in a fight; healers and casters that fall back spread out; `/8v8 evening <zone>`. | `scrim-20261211-172817` |
 | (2026-12-11, 17:28) | Not tagged, M13.85: a group's plan from who is in it (the debuff for its own damage, nukes under it, a mezzer that nukes); a called target the group can reach; a sleeping servant is woken; a group that finds no way turns. | `scrim-20261212-062423` |
-| `v0.1.25` | Installed 2026-12-12 at 06:24: the three builds above and M13.86, a slow that stayed after its root is taken off. **Installed now.** The tag has three notes in the code and the pages of 2026-12-12 more than the installed file, and nothing that changes the game. | (made by the next install) |
+| `v0.1.25` | Installed 2026-12-12 at 06:24: the three builds above and M13.86, a slow that stayed after its root is taken off. **The newest released version.** The tag has three notes in the code and the pages of 2026-12-12 more than the file that was installed, and nothing that changes the game. | `scrim-20261213-083355` |
+| (2026-12-13, 08:33) | Not tagged, roadmap M13.87, on your word: with a companion at the wheel your group turns back only from a fight its road passes, and no longer from one that is merely within 9,000 units. **Installed now.** Unit tests and an evening of bots passed; no evening of bots has a companion at the wheel, so the change itself has not been seen in play. | (made by the next install) |
 
 Going back past `v0.1.18` has not been tried with the files a newer build has written beside the
 server (`pvp-teams.json` holds each guild's bench since `v0.1.18`, `pvp-players.json` your own
@@ -77,6 +78,11 @@ at a sitting player's pace.
 
 ## `v0.1.25`: what is on the game is what is released (2026-12-12)
 
+**Since 2026-12-13 the game has one build more than the release:** M13.87 (the driver turns back only from a
+fight its road passes), installed on your word and committed on the branch
+`driver-turns-only-when-its-road-passes`, not merged and not released. What follows is how `v0.1.25` itself
+was made.
+
 Three steps of the roadmap (M13.84, M13.85, M13.86) were installed on the game you play on your
 word between 2026-12-11 and 12, one after the other, and released together as `v0.1.25` on
 2026-12-12 on your word ("Make sure that everything that is on play server has been committed, pushed, merged and released on github").
@@ -88,9 +94,10 @@ word between 2026-12-11 and 12, one after the other, and released together as `v
 - **It was released without a new build.** You were in the game, so nothing was built or tested
   on the day of the release; the last run of the unit tests (4,056 passed) and the last evening of
   bots were those of the build of 06:01. The three notes have not been compiled.
-- **`git stash list` shows one entry**, "M13.84 working tree before the caster plan": the work of
-  M13.84 without M13.85, kept in case the plan was to come out again. It is of no use now:
-  `git stash drop` removes it.
+- **`git stash list` shows two entries.** The newer, "draft, set aside 2026-12-12: a healer on its spot in a
+  kite ...", is a change that was written and never built: you were not sure it was needed (roadmap, *What is
+  open*). The older, "M13.84 working tree before the caster plan", is the work of M13.84 without M13.85,
+  kept in case the plan was to come out again. It is of no use now: `git stash drop stash@{1}` removes it.
 
 The steps of a release, for the next one, from `C:\Workspace\OfflineDAoC` in PowerShell (look at
 what `git status` lists before the second line; nothing of your game may be among it):

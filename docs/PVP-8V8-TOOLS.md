@@ -41,6 +41,7 @@ Start with the first that answers your question:
 | **Whether you, or anybody, got cured** | `python pvp_cures.py <recording, or the folder of them>`: every finished Cure Nearsight, Cure Mez and Cure Disease, and whether its target had the thing; every nearsight on a healer or caster and whether it was cured, the member died with it or it ran out, with yours apart. `--each` lists your own. |
 | **Whether calls were on targets the group could reach** | `python pvp_reach.py <recording>`. |
 | **Whether your driver ran evenly** | `python pvp_behind_driver.py <recording>`. |
+| **Whether your driver went back and forth by a fight** | `python pvp_driver_turns.py <recording> --each`: every turn of the group with a companion at the wheel, and how far the fight it turned from was from its way. A turn back from a fight off its road is a turn for nothing. |
 | **Many evenings at once** | The Herald (`C:\Workspace\daoc-herald`; handover page, *The recordings and the Herald*): guild standings, rosters, guild against guild, over every evening it has read. |
 
 **A fight of exactly two teams, second by second.** The older tools read a *match* (one fight of
@@ -164,6 +165,7 @@ found fastest with `pvp_lines.py <recording> <kind>`.
 | `pvp_roam.py` | The events and fights in order; `--html` a page to play back; `--cut` each two-team fight as a match. |
 | `pvp_fight_draw.py` | A picture of one team's fight. |
 | `pvp_behind_driver.py` | How evenly the companion that drives ran and how you followed. |
+| `pvp_driver_turns.py` | The driver's turns at fights it left alone: on its road or off it, and legs walked again (2026-12-12, roadmap M13.87). |
 | `pvp_lines.py` | Any lines of a recording, picked and counted (2026-12-12). |
 | `pvp_stuck.py` | Bots stuck slow with nothing holding them (2026-12-12, roadmap M13.86). |
 | `pvp_cures.py` | Whether cures reached a member that had the thing, and how each nearsight on a healer or caster ended (2026-12-13, roadmap M13.88). |

@@ -36,7 +36,7 @@ tbody tr:last-child td { border-bottom: 0; }
 <body>
 <main>
 <h1>8v8 tools</h1>
-<p>The 43 tools of the 8v8, each with what it is for and an example. Run them in a PowerShell window from
+<p>The 44 tools of the 8v8, each with what it is for and an example. Run them in a PowerShell window from
 <code>C:\Workspace\OfflineDAoC\source\tools</code>.</p>
 <p><b>&lt;rec&gt;</b> stands for the path of a recording, in quotes: the newest file in
 <code>D:\OfflineDAoC\runtime\server\logs\roams</code> is the evening you just played.
@@ -59,6 +59,8 @@ This page is written by <code>pvp_tools_page.py</code>.</p>
 python pvp_roam.py &lt;rec&gt; --cut</pre></td></tr>
 <tr><td class="tool">pvp_fight_draw.py</td><td class="what">A picture of one team&#x27;s fight: where it stood and moved, and who was near.</td><td><pre>python pvp_fight_draw.py &lt;rec&gt; &quot;&lt;guild&gt;&quot; 600 720 fight.png</pre></td></tr>
 <tr><td class="tool">pvp_behind_driver.py</td><td class="what">How evenly the companion that drives ran, and how you followed.</td><td><pre>python pvp_behind_driver.py &lt;rec&gt;</pre></td></tr>
+<tr><td class="tool">pvp_driver_turns.py</td><td class="what">How often your driver turned back from a fight, whether that fight was on its road, and how often it walked the same leg again.</td><td><pre>python pvp_driver_turns.py &lt;rec&gt;
+python pvp_driver_turns.py &lt;rec&gt; --each</pre></td></tr>
 <tr><td class="tool">pvp_lines.py</td><td class="what">Any lines of a recording, picked and counted: for a question no other tool answers.</td><td><pre>python pvp_lines.py &lt;rec&gt;
 python pvp_lines.py &lt;rec&gt; cast n=&lt;bot&gt; --count spell
 python pvp_lines.py &lt;rec&gt; hit d=&lt;you&gt; --sum dmg --count a</pre></td></tr>
