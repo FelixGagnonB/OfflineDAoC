@@ -66,10 +66,11 @@ word from the owner that any of the changes was seen to work.
 - *A member that started under the ground* (M13.84): the slope was read from the heights of the groups beside it,
   not measured; no evening since has had a group start there.
 - *Cures that went to the wrong member, and the player never cured of nearsight in a fight* (M13.88, 2026-12-13):
-  on the branch `cure-nearsight-reaches-the-nearsighted`, built, unit-tested and tried on the scrim copy on
-  2026-12-13 (37 of 45 Cure Nearsights went to a nearsighted member, 4 of 26 the evening before). Not installed;
-  no recording yet of the player being cured.
-- *No area proc on 8v8 gear* (M13.89, 2026-12-13): on the same branch, in the same state.
+  on the branch `cure-nearsight-reaches-the-nearsighted`, which has M13.87 in it since 2026-12-16. Built,
+  unit-tested and tried on the scrim copy again that day (47 of 49 Cure Nearsights went to a nearsighted member;
+  37 of 45 on 2026-12-13, 4 of 26 before the fix). Not installed; no recording yet of the player being cured.
+- *No area proc on 8v8 gear* (M13.89, 2026-12-13): on the same branch, in the same state (19 procs struck in the
+  evening of 2026-12-16, none with a radius).
 - *The group that ran to the wall of Agramon* (M13.90, 2026-12-13): its road was Forest Sauvage's. On the same
   branch, built and unit-tested; it takes the owner in the game to try.
 - *Healers of a group that falls back as one ran back and forth in a fight* (found 2026-12-12, not changed): in
@@ -4578,10 +4579,16 @@ kept; a way for a dead player to tell the group "just die".
   - **What changes that was not asked for:** every team's cures for mez and disease now land on the member they
     were chosen for, and a cure is cast when nobody is hurt (until now it was dropped then). Healers will spend
     more casts on cures that do something; what that costs their healing is not measured.
-  - **To do** (the unit tests `AHealerLiftsNearsightFromThePlayerAsFromABot` and `ACureIsNotSharedOutAsAHealIs`
-    pass): an evening of bots on the scrim copy read with `pvp_cures.py` (the share of
-    "had it not" should fall to what a snapshot misses), then the play install on the owner's word. No evening of
-    bots has a player in it: that the owner is cured can be seen only in an evening the owner plays.
+  - **2026-12-16, with M13.87 beside it.** The branch was cut from `main` before M13.87 was on it, so its build of
+    2026-12-13 would have taken the driver's fix off the play install. The two were put together on this branch
+    that day (the code merged by itself), built, unit-tested (4,060 passed) and tried on the scrim copy
+    (`scrim_test.py`, eight minutes of twelve groups a realm: passed, 17 fights, no fault;
+    `20261216-131231-prime-4zones`). In it 47 of 49 finished Cure Nearsights went to a member that had it, 24 of
+    26 Cure Mezzes and 57 of 58 Cure Diseases (`pvp_cures.py`); 45 of 105 nearsights on healers and casters were
+    cured. 19 procs struck and none has a radius (`pvp_lines.py <rec> hit spell~Proc --count spell`, each name
+    looked up in the scrim copy's spell table). `audit-builds` was not run.
+  - **To do:** the play install on the owner's word. No evening of bots has a player in it: that the owner is
+    cured can be seen only in an evening the owner plays a caster (`pvp_cures.py <the recording>`).
 - [x] **M13.87** (S) The driver turns back only from a fight its road passes (2026-12-12; branch
   `driver-turns-only-when-its-road-passes`). **On the play install since 2026-12-13 08:33 on the owner's word
   ("Yes you can proceed"; backup `scrim-20261213-083355`, which puts `v0.1.25` back). Committed; not merged, not

@@ -80,8 +80,23 @@ at a sitting player's pace.
 
 **Since 2026-12-13 the game has one build more than the release:** M13.87 (the driver turns back only from a
 fight its road passes), installed on your word and committed on the branch
-`driver-turns-only-when-its-road-passes`, not merged and not released. What follows is how `v0.1.25` itself
-was made.
+`driver-turns-only-when-its-road-passes`, not merged and not released. In the nine evenings you played on it
+with a companion at the wheel (2026-12-13 to 15) the group turned back from no fight that was off its road.
+
+**Built and tried on 2026-12-16, and not on the game:** M13.88 (a cure reaches the member that has the thing,
+and you are cured of nearsight in a fight as a bot is), M13.89 (no proc that strikes an area on 8v8 gear) and
+M13.90 (your group is on the field only where its road can be walked), on the branch
+`cure-nearsight-reaches-the-nearsighted`, which also holds M13.87. That build is on the copy for trying things
+and in `C:\Workspace\OfflineDAoC\source\server\Release`; the unit tests (4,060) and an evening of bots passed.
+To put it on the game you play (server and game closed), in PowerShell from
+`C:\Workspace\OfflineDAoC\source\server`:
+
+    git switch cure-nearsight-reaches-the-nearsighted
+    .\tools\deploy_scrim.ps1 -Runtime "D:\OfflineDAoC\runtime" -AllowPlayed -Apply
+
+The backup that install makes puts today's game (`v0.1.25` with M13.87) back. Your own weapon keeps its area
+proc until you make the character ready again (`/8v8 ready <class>`). What follows is how `v0.1.25` itself was
+made.
 
 Three steps of the roadmap (M13.84, M13.85, M13.86) were installed on the game you play on your
 word between 2026-12-11 and 12, one after the other, and released together as `v0.1.25` on
